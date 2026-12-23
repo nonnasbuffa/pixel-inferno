@@ -24,7 +24,7 @@ def patch(path, *pairs):
         if s.count(a) != n: sys.exit(f'{path} is different here ({s.count(a)}): {a}')
         s = s.replace(a, b)
     open(path, 'w', encoding='utf-8').write(s)
-patch(SDL + '/src/video/uikit/SDL_uikitopengles.m', ('scale = data.uiwindow.screen.nativeScale;', 'scale = data.uiwindow.screen.nativeScale; { CGSize b = data.uiwindow.screen.bounds.size; CGFloat low = SDL_min(b.width, b.height)*scale; if (low > 1080) scale *= 1080/low; } /* very sharp screens: draw a bit smaller */', 1))
+patch(SDL + '/src/video/uikit/SDL_uikitopengles.m', ('scale = data.uiwindow.screen.nativeScale;', 'scale = data.uiwindow.screen.nativeScale; { CGSize b = data.uiwindow.screen.bounds.size; CGFloat low = SDL_min(b.width, b.height)*scale; if (low > %d) scale *= %d/low; } /* very sharp screens: draw a bit smaller */' % ((400, 400) if TEST else (1080, 1080)), 1)) # the pretend iphone has no graphics chip and is very slow
 
 FINGERS = r'''
 #include <stdlib.h>
@@ -47,8 +47,9 @@ static void iosTaps(void)
 {
     static struct { float t, x, y, x2, y2, len; int st; } q[64]; static int n = -1; static double t0 = 0;
     if (n < 0) { n = 0; t0 = GetTime(); const char *s = getenv("PIXEL_TAPS"); while (s && (n < 64) && (sscanf(s, "%f %f %f %f %f %f", &q[n].t, &q[n].x, &q[n].y, &q[n].x2, &q[n].y2, &q[n].len) == 6)) { q[n++].st = 0; s = strchr(s, ';'); if (s) s++; } }
-    float t = (float)(GetTime() - t0); for (int k = 0; k < n; k++) { if ((q[k].st == 2) || (t < q[k].t)) continue; float f = (t - q[k].t)/q[k].len; if (f > 1) f = 1; float g = f*3 > 1 ? 1 : f*3;
-        iosFinger(1000 + k, q[k].x + (q[k].x2 - q[k].x)*g, q[k].y + (q[k].y2 - q[k].y)*g, q[k].st == 0 ? 1 : (f >= 1 ? 0 : 2)); q[k].st = (q[k].st == 0) ? 1 : (f >= 1 ? 2 : 1); }
+    static int calm = 0; float t = (float)(GetTime() - t0); calm++; for (int k = 0; k < n; k++) { if (q[k].st == 2) continue; if (q[k].st == 0) { if ((t < q[k].t) || (calm < 12)) return; q[k].t = t; printf("tap %d at %.1f\n", k, t); fflush(stdout); } calm = 0; float f = (t - q[k].t)/q[k].len; // one after the other, with some pictures in between
+        if (f > 1) f = 1; float g = f*3 > 1 ? 1 : f*3;
+        iosFinger(1000 + k, q[k].x + (q[k].x2 - q[k].x)*g, q[k].y + (q[k].y2 - q[k].y)*g, q[k].st == 0 ? 1 : (f >= 1 ? 0 : 2)); q[k].st = (q[k].st == 0) ? 1 : (f >= 1 ? 2 : 1); return; }
 }
 #endif
 static void iosFrame(void)
