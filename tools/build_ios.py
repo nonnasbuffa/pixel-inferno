@@ -3,7 +3,7 @@
 import os, sys, glob, shutil, subprocess, plistlib, urllib.request, hashlib, tarfile
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TEST = '--test' in sys.argv; OUT = os.path.join(ROOT, 'build_ios', 'test' if TEST else 'phone'); shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-VERSION = 4; NAME = '1.3'; MIN = '14.0'               # make VERSION one bigger for every new ipa that you give to people
+VERSION = 5; NAME = '1.4'; MIN = '14.0'               # make VERSION one bigger for every new ipa that you give to people
 SDK = 'iphonesimulator' if TEST else 'iphoneos'; TARGET = f'arm64-apple-ios{MIN}' + ('-simulator' if TEST else '')
 def run(*a, **k):
     p = subprocess.run([str(x) for x in a], capture_output=True, text=True, errors='replace', **k)
