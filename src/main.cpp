@@ -391,6 +391,7 @@ struct Chunk : Grid {
 
 struct Game {
     Mode mode = MODE_LIMITLESS;
+    bool free = false; // limitless on the whole earth: it runs like survival (mode = MODE_SURVIVAL), but everything is free and nothing can hurt you
     std::string savePath, worldName;
     Grid map;
     std::vector<Chunk> chunks;
@@ -407,12 +408,13 @@ struct Game {
     int tool = 0; // 0 flame, 1 draw, 2 erase
     int brushMat = M_WOOD; int brush = 6;
 } G;
+bool limitless(){ return G.mode == MODE_LIMITLESS || G.free; } // MODE_LIMITLESS alone = an old limitless world: a box of 1024 x 1024 pixels
 int slotOf(int w){ for (int k = 0; k < 10; k++) if (G.slot[k] == w) return k; return -1; } // which number key has this weapon, or -1
 void newSlot(int w){ // a new weapon gets a key. all full: it takes the place of the worst one
     if (slotOf(w) >= 0) return; bool sorted = true; int worst = 0, full = 0; for (int k = 0; k < 10; k++){ if (G.slot[k] < 0) continue; full++; if (k && G.slot[k-1] > G.slot[k]) sorted = false; if (G.slot[k] < G.slot[worst]) worst = k; } int at = worst; if (full < 10) for (at = 0; G.slot[at] >= 0;) at++; G.slot[at] = w;
     if (sorted) std::sort(G.slot, G.slot + 10, [](int a, int b){ return (a < 0 ? 999 : a) < (b < 0 ? 999 : b); }); // worst to best, like in the list
 }
-void bestSlots(){ static const int LIM[10] = {WP_CLASSIC, WP_SAKURA, WP_SHOTGUN, WP_INDUSTRIAL, WP_PLASMA, WP_DRAGON, WP_INFERNO, WP_RAINBOW, WP_SUN, WP_BANG}; for (int k = 0; k < 10; k++) G.slot[k] = G.mode == MODE_LIMITLESS ? LIM[k] : -1; if (G.mode != MODE_LIMITLESS) for (int k = 0; k < NW; k++) if (G.owned[k]) newSlot(k); }
+void bestSlots(){ static const int LIM[10] = {WP_CLASSIC, WP_SAKURA, WP_SHOTGUN, WP_INDUSTRIAL, WP_PLASMA, WP_DRAGON, WP_INFERNO, WP_RAINBOW, WP_SUN, WP_BANG}; for (int k = 0; k < 10; k++) G.slot[k] = limitless() ? LIM[k] : -1; if (!limitless()) for (int k = 0; k < NW; k++) if (G.owned[k]) newSlot(k); }
 std::vector<int> cuts;  // pixels destroyed since the last check for loose pieces
 std::vector<int> gems;  // pixels that twinkle
 
@@ -564,7 +566,7 @@ bool loadGame(const std::string& path){
     FILE* f = fopen(path.c_str(), "rb"); if (!f) return false;
     uint32_t magic, ver; int mode;
     if (fread(&magic,4,1,f)!=1 || magic != MAGIC){ fclose(f); return loadSurvival(path); } // survival worlds have their own kind of file
-    fread(&ver,4,1,f); fread(&mode,4,1,f); if (mode != MODE_LIMITLESS){ fclose(f); return false; } G.mode = MODE_LIMITLESS;
+    fread(&ver,4,1,f); fread(&mode,4,1,f); if (mode != MODE_LIMITLESS){ fclose(f); return false; } G.mode = MODE_LIMITLESS; G.free = false; // an old box
     char old[16]; fread(old,1,16,f);
     char all[5]; fread(all,1,5,f); for (bool& o : G.owned) o = true; int id = 0; fread(&id,4,1,f); G.equipped = byId(id); bestSlots(); fread(G.upg,4,NU,f);
     fread(&G.totalSolid,8,1,f); fread(&G.destroyed,8,1,f); fread(&G.pos,sizeof(Vector2),1,f);
@@ -576,12 +578,11 @@ bool loadGame(const std::string& path){
     unstick(); resetEffects();
     return true;
 }
+bool oldBox(const std::string& path){ uint32_t q = 0; FILE* f = fopen(path.c_str(), "rb"); if (!f) return false; bool ok = fread(&q, 4, 1, f) == 1 && q == MAGIC; fclose(f); return ok; } // a limitless world from before the whole earth
 void newGame(Mode m, const std::string& name){
     freeChunks(); Texture2D old = G.map.tex; G = Game(); G.map.tex = old; G.mode = m; G.worldName = name;
     G.savePath = "saves/" + std::string(MODE_PREFIX[m]) + name + ".sav";
-    if (m == MODE_LIMITLESS){ for (int k=0;k<NW;k++) G.owned[k]=true; G.equipped = WP_INDUSTRIAL; bestSlots(); }
-    if (m == MODE_SURVIVAL){ newSurvival(); saveGame(); return; }
-    generate(); G.totalSolid = 0; rebuildDerived(); resetEffects(); saveGame();
+    G.free = m == MODE_LIMITLESS; G.mode = MODE_SURVIVAL; newSurvival(); saveGame();
 }
 // "world 2" comes before "world 10"
 bool nameBefore(const std::string& a, const std::string& b){
@@ -889,7 +890,7 @@ void shoot(){ // one shot of a weapon that does not make a steady flame
 void stepSword(float dt){ // the blade swings left and right as long as you hold the button
     const Weapon& w = WEAPONS[WP_SWORD]; const float SPEED = 13; float before = swordOff, big = feverT > 0 ? 1.35f : 1.f; bool mid = false;
     if (A.fire){ float o = swordPhase; swordPhase += dt*SPEED; mid = floorf(o/PI) != floorf(swordPhase/PI); swordOff += (1.25f*sinf(swordPhase) - swordOff)*approach(40, dt); } else { swordPhase = 0; swordOff -= swordOff*approach(12, dt); }
-    float ang = A.gun + swordOff, spin = (swordOff - before)/dt, L = (A.fire ? w.range : 25.f)*big, room = L; Vector2 base = gunBase(), d = {cosf(ang), sinf(ang)}, side = {-d.y, d.x}; if (G.overheated || (G.mode == MODE_LIMITLESS && G.tool != 0)){ bladeLen -= bladeLen*approach(14, dt); return; }
+    float ang = A.gun + swordOff, spin = (swordOff - before)/dt, L = (A.fire ? w.range : 25.f)*big, room = L; Vector2 base = gunBase(), d = {cosf(ang), sinf(ang)}, side = {-d.y, d.x}; if (G.overheated || (limitless() && G.tool != 0)){ bladeLen -= bladeLen*approach(14, dt); return; }
     int hits = 0; for (float r = 5; r < L; r += 1.5f){ Vector2 q = base + d*r; if (!solidAt(q)) continue; if (!hits) room = r; if (!A.fire || ++hits > 2) break; // it cuts the first things it touches
         scorch(q, 2.8f, w.power*0.40f*dt*big*(feverT > 0 ? 1.7f : 1.f), w.tier, d*30 + side*(spin*3), (uint8_t)w.pal); if (hits == 1 && frand() < dt*60) addBit(B_SPARK, q - d*2, (side*(spin > 0 ? 1.f : -1.f) - d*0.4f + rndDir()*0.6f)*(60 + 110*frand()), 0.2f + 0.25f*frand(), 0.55f); }
     bladeLen += (std::min(L, room + 2) - bladeLen)*approach(30, dt); static float acc = 0; acc += dt*(A.fire ? w.rate*1.5f : 150.f); for (; acc > 1; acc -= 1){ float r = 8 + (L-8)*frand(); if (r > room - 1) continue; float thin = 1.15f - 0.75f*r/L; addFlame(WP_SWORD, base + d*r + rndDir()*(0.7f*thin), side*(spin*r*0.16f) + d*14 + G.vel*0.9f, (A.fire ? 0.20f : 0.13f)*(0.7f + 0.6f*frand()), 1.7f*thin, 2.6f*thin, 0, A.fire ? 0.62f : 0.5f); }
@@ -1223,11 +1224,12 @@ void stepPlayer(float dt, Vector2 in){
 }
 
 // ---------------- limitless: painting ----------------
+void glowNew(int i); // this pixel gives light
 void paint(Vector2 wp, bool erase){
     int cx=(int)floorf(wp.x), cy=(int)floorf(wp.y), r=G.brush;
     for (int y=cy-r;y<=cy+r;y++) for (int x=cx-r;x<=cx+r;x++){
         if (x<0||y<0||x>=W||y>=H||(x-cx)*(x-cx)+(y-cy)*(y-cy)>r*r) continue;
-        int i=y*W+x; if (erase){ if (G.map.mat[i]) clearCell(G.map, i); } else if (G.map.mat[i]!=G.brushMat){ setCell(i, G.brushMat); painted++; }
+        int i=y*W+x; if (erase){ if (G.map.mat[i]){ clearCell(G.map, i); if (G.mode == MODE_SURVIVAL) markPiece(i); } } else if (G.map.mat[i]!=G.brushMat){ setCell(i, G.brushMat); painted++; if (G.free && G.brushMat == M_CRYSTAL) glowNew(i); }
     }
     if (erase) for (auto& b : G.chunks) if (len(b.pos - wp) < b.rad + r) for (int i = 0; i < b.w*b.h; i++) if (b.mat[i] && len(cellPos(b, &b, i) - wp) <= r){ clearCell(b, i); b.changed = true; }
 }
@@ -1859,6 +1861,7 @@ void drawSaves(){
         float e = easeOut(menuT*3 - std::min(k,12)*0.08f); bx = sw/2 - bw/2 + (1-e)*80;
         std::string nm = fs::path(saves[k]).stem().string().substr(strlen(MODE_PREFIX[menuMode]));
         panel({bx,y,bw,56}, e); float nf = std::min(24.f, 24.f*(bw-402)/std::max(1, tw(nm.c_str(), 24))); txt(nm.c_str(), bx+22, y+27-nf/2, nf, fade(RAYWHITE, e)); // long names get smaller
+        if (menuMode == MODE_LIMITLESS && oldBox(saves[k]) && nm.size() < 14) txtR("(old small map)", bx+34 + tw(nm.c_str(), nf), y+19, 17, fade(Color{190,160,150,255}, e));
         if (button({bx+bw-250,y+8,110,38}, "rename", inside)) { naming = 2; nameOld = saves[k]; nameHint = nameText = nm; nameBad.clear(); }
         if (button({bx+bw-370,y+8,110,38}, "play", inside)) { if (loadGame(saves[k])) { go(S_GAME); paused=false; } }
         if (button({bx+bw-130,y+8,120,38}, deleteArmed==k ? "sure?" : "delete", inside)) {
@@ -1877,7 +1880,7 @@ void drawSaves(){
 int keyOf(int k){ return k == 9 ? KEY_ZERO : KEY_ONE + k; } // the number keys: 1 2 3 ... 9 0
 void equip(int k){ if (G.equipped == k) return; sfx(SX_THUD, 0.35f, 9); G.equipped = k; A.pop.v += 9; A.kick.v -= 14; A.squash.v += 1.5f; }
 const int PALETTE[] = { M_GRASS, M_LEAF, M_WOOD, M_ICE, M_SAND, M_ROCK, M_STONE, M_ORE, M_SHINY, M_METAL, M_CRYSTAL, M_WATER };
-bool barOpen = true; float limK(){ return TC.on ? std::max(0.5f, std::min(GetScreenHeight()/620.f, GetScreenWidth()/1120.f)) : bigK(); }
+bool barOpen = true; void openFree(int k); float limK(){ return TC.on ? std::max(0.5f, std::min(GetScreenHeight()/620.f, GetScreenWidth()/1120.f)) : bigK(); }
 void drawLimitlessBar(){
     int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
     Rectangle r = { sw/2.f - 430, TC.on ? 10.f : (float)sh - 170, 860, 158 }; touchUI({r.x*uiK, r.y*uiK, r.width*uiK, r.height*uiK}); panel(r);
@@ -1891,6 +1894,7 @@ void drawLimitlessBar(){
     const char* over = nullptr; float ox = 0; for (int k = 0; k < NW; k++){ Rectangle br = { r.x+145+(k%18)*39.2f, r.y+80+(k/18)*36, 37, 33 }; bool hov = CheckCollisionPointRec(mouseUi(), br), on = G.equipped == k; DrawRectangleRounded(br, 0.2f, 6, on ? Color{84,48,24,255} : (hov ? Color{66,38,30,255} : Color{40,23,22,255})); drawGunAt(k, {br.x + (k == WP_LIGHTER ? 4.f : 7.f), br.y + 20}, -0.3f, k == WP_LIGHTER ? 3.0f : 2.1f, false, true); if (on) DrawRectangleRoundedLinesEx(br, 0.2f, 6, 2, ACC);
         if (hov){ over = WEAPONS[k].name; ox = br.x; if (tapped()){ equip(k); G.tool = 0; } } }
     txtR(over ? over : TextFormat(say("now: %s    keys 1 to 0: ten favorites", "now: %s"), WEAPONS[G.equipped].name), (int)r.x+(TC.on ? 340 : 300), (int)r.y+56, 16, over ? ACC : LIGHTGRAY); (void)ox;
+    if (G.free){ const char* t[] = {say("map (m)", "map"), say("space (r)", "space"), say("blocks (g)", "blocks")}; for (int k = 0; k < 3; k++) if (button({r.x+r.width-112, r.y+8+k*24.f, 102, 22}, t[k], true, 15)) openFree(k); return; }
     if (button({r.x+r.width-110, r.y+8, 100, 28}, "new map", true, 16)) { generate(); G.totalSolid=0; G.destroyed=0; rebuildDerived(); Clr.at = G.pos; Clr.reveal = 0; }
     if (button({r.x+r.width-110, r.y+42, 100, 28}, "clear all", true, 16)) { freeChunks(); G.map.mat.assign(W*H,0); G.totalSolid=0; G.destroyed=0; rebuildDerived(); G.totalSolid=0; }
 }
@@ -1907,16 +1911,16 @@ void animatePlayer(float dt, bool wasFire){
     if (len(G.pos - A.lastGhost) > 6.5f){ A.lastGhost = G.pos; if (!inBoat && (dashT > 0 || len(G.vel) > 260)) A.trail.push_back({{G.pos.x, G.pos.y + A.bob}, 0}); if (frand() < 0.5f) addBit(B_HOT, G.pos + rndDir()*3, G.vel*-0.12f + rndDir()*6, 0.4f + 0.4f*frand(), 0.6f, WHITE, 0.7f); }
     // small flame at the gun, steam and sweat when it is too hot
     Vector2 tip = nozzle(), dir = {cosf(A.gun), sinf(A.gun)}; static float pilot = 0; pilot += dt*34;
-    for (; pilot > 1; pilot -= 1) if (!A.fire && !G.overheated && WEAPONS[G.equipped].kind != K_SWORD && WEAPONS[G.equipped].kind != K_WAVE && WEAPONS[G.equipped].kind != K_DISC && !(G.mode == MODE_LIMITLESS && G.tool != 0)){ bool l = G.equipped == 0; addPuff(P_FIRE, tip + dir*0.8f, dir*(l ? 4.f : 9.f) + G.vel*0.8f + Vector2{frandS()*3, l ? -12.f : -3.f}, 0.16f + 0.1f*frand(), 1.0f, l ? 2.0f : 1.5f, 1, 0.75f, (uint8_t)WEAPONS[G.equipped].pal); }
+    for (; pilot > 1; pilot -= 1) if (!A.fire && !G.overheated && WEAPONS[G.equipped].kind != K_SWORD && WEAPONS[G.equipped].kind != K_WAVE && WEAPONS[G.equipped].kind != K_DISC && !(limitless() && G.tool != 0)){ bool l = G.equipped == 0; addPuff(P_FIRE, tip + dir*0.8f, dir*(l ? 4.f : 9.f) + G.vel*0.8f + Vector2{frandS()*3, l ? -12.f : -3.f}, 0.16f + 0.1f*frand(), 1.0f, l ? 2.0f : 1.5f, 1, 0.75f, (uint8_t)WEAPONS[G.equipped].pal); }
     if (G.overheated){ if (frand() < dt*16) addPuff(P_STEAM, tip, dir*6 + Vector2{frandS()*6, -16}, 0.6f + 0.5f*frand(), 1.2f, 5, 1, 0.55f); if (frand() < dt*6) addBit(B_DROP, G.pos + Vector2{frandS()*4, -4}, {frandS()*26, -26}, 0.4f, 0.9f, Color{140,205,255,255}); }
 }
-void mixFire(); bool busyNow(); // mixFire: how loud the fire is. busyNow: a bad moment for saving (boss fight, traveling)
+void mixFire(); bool barShown(); bool busyMove(); bool busyNow(); // mixFire: how loud the fire is. busyNow: a bad moment for saving (boss fight, traveling)
 Vector2 touchAim(){ // where the right stick points to. when you draw or build: the finger
     if (TC.mode == 2 && TC.drawing) return TC.world; float u = uS(); Vector2 me = FX.cam.zoom > 0 ? GetWorldToScreen2D(G.pos, FX.cam) : Vector2{GetScreenWidth()/2.f, GetScreenHeight()/2.f}; static float far = 150; if (TC.aiming) far = 90 + 230*TC.pull; return me + TC.dir*(far*u);
 }
-int touchMode(){ if (screen != S_GAME || paused || craftOpen || mapOpen || pauseAnim > 0.3f) return 0; return buildOn || (G.mode == MODE_LIMITLESS && G.tool != 0) ? 2 : 1; }
+int touchMode(){ if (screen != S_GAME || paused || craftOpen || mapOpen || pauseAnim > 0.3f) return 0; return buildOn || (limitless() && G.tool != 0) ? 2 : 1; }
 void gameUpdate(float dt){
-    int sh = GetScreenHeight(), sw = GetScreenWidth(); bool lim = G.mode == MODE_LIMITLESS, surv = G.mode == MODE_SURVIVAL; menuT += dt; if (slowT > 0){ slowT -= dt; dt *= 0.3f; } // slow motion for big moments
+    int sh = GetScreenHeight(), sw = GetScreenWidth(); bool lim = limitless(), surv = G.mode == MODE_SURVIVAL; menuT += dt; if (slowT > 0){ slowT -= dt; dt *= 0.3f; } // slow motion for big moments
     if (surv) survivalMenus(dt); else if (keyHit(KEY_ESCAPE)) paused = !paused;
     pauseAnim += ((paused ? 1.f : 0.f) - pauseAnim) * std::min(1.f, dt*12);
     Vector2 mouse = TC.on ? touchAim() : mouseAt();
@@ -1935,18 +1939,18 @@ void gameUpdate(float dt){
     C.want = std::clamp(C.want, surv ? std::max(sw/736.f, 2.6f*zs) : 0.7f*zs, 9.f*zs);
     for (int k=0;k<10;k++) if (G.slot[k] >= 0 && keyHit(keyOf(k)) && G.owned[G.slot[k]] && !buildOn) { equip(G.slot[k]); if (lim) G.tool = 0; }
     if (lim){
-        if (keyHit(KEY_F)) G.tool=0; if (keyHit(KEY_B)) G.tool=1; if (keyHit(KEY_X)) G.tool=2;
+        if (keyHit(KEY_F)) G.tool = 0, buildOn = false; if (keyHit(KEY_B)) G.tool = 1, buildOn = false; if (keyHit(KEY_X)) G.tool = 2, buildOn = false;
         if (keyHit(KEY_LEFT_BRACKET)) G.brush = std::max(1, G.brush-1);
         if (keyHit(KEY_RIGHT_BRACKET)) G.brush = std::min(60, G.brush+1);
     }
     bool press = aimHeld() && !overUI;
-    if (lim && G.tool != 0){ if (press) paint(mouseW, G.tool==2); if (rightHeld() && !overUI) paint(mouseW, true); press = false; }
+    if (lim && G.tool != 0 && !buildOn && !(surv && busyMove())){ if (press) paint(mouseW, G.tool==2); if (rightHeld() && !overUI) paint(mouseW, true); press = false; }
     if (surv) press = survivalKeys(in, press);
 
     // heat of the weapon
     const Weapon& w = WEAPONS[G.equipped]; if (lim){ G.heat = 0; G.overheated = false; }
     A.fire = press && !G.overheated;
-    float burnt = w.shot > 0 ? shotHeat : (A.fire ? dt : 0.f); shotHeat = 0; if (surv && feverT <= 0 && !coolFire) G.heat += burnt/(w.heat*(1 + 0.25f*G.upg[0])); // weapons with single shots pay for every shot
+    float burnt = w.shot > 0 ? shotHeat : (A.fire ? dt : 0.f); shotHeat = 0; if (surv && !lim && feverT <= 0 && !coolFire) G.heat += burnt/(w.heat*(1 + 0.25f*G.upg[0])); // weapons with single shots pay for every shot
     if (A.fire || burnt > 0){ C.shake = std::max(C.shake, w.shake);
         if (G.heat >= 1){ G.heat = 1; G.overheated = true; A.kick.v += 40; A.squash.v += 5; jolt(0.3f); sfx(SX_OVER); for (int k = 0; k < 14; k++) addPuff(P_STEAM, nozzle(), rndDir()*(10+20*frand()), 0.6f + 0.7f*frand(), 1.5f, 6, 1.4f, 0.6f); } }
     else { G.heat -= dt*(1.f/8.f)*(1 + 0.15f*G.upg[1]) * (G.overheated ? 1.f : 1.6f); if (G.heat <= 0){ G.heat = 0; G.overheated = false; } }
@@ -1977,7 +1981,7 @@ void gameUpdate(float dt){
 bool flying();
 void drawCrosshair(){
     bool aim = !overUI && !paused && !buildOn && !flying() && (!TC.on || TC.aiming || TC.drawing); if (aim && !IsCursorHidden()) HideCursor(); if (!aim && IsCursorHidden()) ShowCursor(); if (!aim) return;
-    Vector2 m = TC.on ? touchAim() : mouseAt(); float k = TC.on ? uS() : FX.sh/1080.f; bool paintTool = G.mode == MODE_LIMITLESS && G.tool != 0; Color c = G.overheated ? Color{255,80,60,255} : Color{255,246,226,255};
+    Vector2 m = TC.on ? touchAim() : mouseAt(); float k = TC.on ? uS() : FX.sh/1080.f; bool paintTool = limitless() && G.tool != 0; Color c = G.overheated ? Color{255,80,60,255} : Color{255,246,226,255};
     if (paintTool){ BeginMode2D(FX.cam); DrawRing(mouseW, (float)G.brush, G.brush + 1.4f/C.zoom*k, 0, 360, 48, G.tool==2 ? Color{255,90,80,255} : WHITE); EndMode2D(); DrawCircleV(m, 2.5f*k, WHITE); return; }
     float gap = (6 + 5*A.firing + A.pickup*2)*k, l = 7*k, t = 2.4f*k;
     for (int pass = 0; pass < 2; pass++){ float o = pass ? 0 : 1.4f*k; Color q = pass ? c : Color{0,0,0,150};
@@ -1990,7 +1994,7 @@ void drawCrosshair(){
 void soundSliders(float x, float y, float w); void checkAchs(float dt); void drawAchNews();
 void drawTouch(float dt);
 void gameDraw(float dt){
-    bool lim = G.mode == MODE_LIMITLESS, surv = G.mode == MODE_SURVIVAL; checkAchs(dt); drawWorld(); if (surv) survivalScreen(dt);
+    bool lim = G.mode == MODE_LIMITLESS, surv = G.mode == MODE_SURVIVAL; checkAchs(dt); drawWorld(); if (surv) survivalScreen(dt); if (barShown()){ UiZoom z(limK()); drawLimitlessBar(); }
     { UiZoom z(TC.on ? (surv ? uS() : limK()) : surv ? std::max(1.f, GetScreenHeight()/1080.f) : bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
     float slide = (1-easeOut(menuT*2.2f - 0.3f))*110; // the hud slides in
     if (lim){
@@ -2000,7 +2004,7 @@ void gameDraw(float dt){
     if (!surv && !TC.on) txtR("wasd move   mouse aim   click fire   wheel zoom   esc menu", 18, 70 - slide, 15, Color{150,150,170,170});
     if (toast > 0){ toast -= dt; toastAge += dt;
         float e = easeOut(toastAge*5) * std::min(1.f, toast*3); float ts = 24; int w = tw(toastMsg.c_str(), ts) + 50; if (w > sw-20){ ts *= (sw-70)/(float)(w-50); w = sw-20; }
-        Rectangle tr = { sw/2.f - w/2, -50 + e*(TC.on ? (surv ? 140 : barOpen ? 232 : 80) : 80), (float)w, 46 };
+        Rectangle tr = { sw/2.f - w/2, -50 + e*(TC.on ? (surv && !barShown() ? 140 : barOpen ? 232 : 80) : 80), (float)w, 46 };
         panel(tr, e); txt(toastMsg.c_str(), tr.x+25, tr.y+23-ts/2, ts, fade(ACC, e)); }
     }
     if (TC.on) drawTouch(dt); drawAchNews();
@@ -2013,7 +2017,7 @@ void gameDraw(float dt){
         if (paused && button({bx,by,300,50}, "resume")) paused = false;
         if (button({bx,by+64,300,50}, "save")) { bool ok = saveGame(); toastSay(ok ? "saved" : "could not save! is the disk full?", ok ? 1.5f : 3); }
         if (paused && button({bx,by+128,300,50}, "characters")) openChars(S_GAME);
-        if (button({bx,by+192,300,50}, "save & quit to menu")) { if (saveGame()){ onlineSaved(); menuMode = G.mode; go(S_SAVES); paused = false; mixFire(); } else toastSay("could not save! is the disk full?", 3); }
+        if (button({bx,by+192,300,50}, "save & quit to menu")) { if (saveGame()){ onlineSaved(); menuMode = limitless() ? MODE_LIMITLESS : G.mode; go(S_SAVES); paused = false; mixFire(); } else toastSay("could not save! is the disk full?", 3); }
         soundSliders(bx, by+264, 300);
     }
     if (screen == S_GAME) drawCrosshair(); else if (IsCursorHidden()) ShowCursor();
@@ -2643,6 +2647,7 @@ static inline int landKey(int cx, int cy){ return cy*CW + ((cx%CW)+CW)%CW; }
 static inline bool emits(int m){ return m == M_STARCORE || m == M_LAMP || m == M_CAMP || m == M_FORGE || m == M_SHROOM || m == M_CRYSTAL || m == M_ALTAR; }
 struct Globe { std::unordered_map<int, Pack> packs; std::vector<int> packAge; std::unordered_map<int, uint8_t> tiles; std::vector<Camp> camps; int home = 0; std::vector<uint8_t> seen; } globes[PL_COUNT]; // what the game remembers about the planets where you are not right now
 static inline uint32_t earthHash(int i){ return hash2((SV.ox + i%W) % WW, SV.oy + i/W, 9); }
+void glowNew(int i){ glows.push_back(i); }
 void markPiece(int i){ pieceDirty[(i/W/CS)*PN + (i%W)/CS] = 1; }
 Color floorColor(int f, int gx, int gy, uint32_t h){
     const FloorInfo& fi = FLOORS[f]; float v = ((h&255)/255.f-0.5f)*fi.vary; uint8_t k = fi.kind;
@@ -2683,12 +2688,12 @@ void packSome(int most){ for (auto& l : lands) if (l.second->changed && !l.secon
 void tidyLands(){ // ten times per second: pieces that are far away are forgotten, or stored small if you changed them
     int cy = SV.oy/CS, work = 0; for (auto it = lands.begin(); it != lands.end();){ int kx = it->first%CW, ky = it->first/CW, rx = (int)(wrapD((float)(kx*CS - SV.ox))/CS); bool far = rx < -6 || rx > PN+5 || ky < cy-6 || ky > cy+PN+5;
         bool todo = it->second->changed && !it->second->packed; if (!far || (todo && work >= 5)){ ++it; continue; } if (todo){ work++; packPiece(it->first, *it->second); } it = lands.erase(it); }
-    static size_t at = 0; for (int k = 0; k < 40 && !packAge.empty(); k++){ if (at >= packAge.size()) at = 0; auto it = packs.find(packAge[at]); if (it == packs.end() || it->second.old){ packAge[at] = packAge.back(); packAge.pop_back(); continue; } if (SV.time - it->second.when < 480 || lands.count(packAge[at])){ at++; continue; } // burned plants are back: maybe there is nothing left to remember
+    static size_t at = 0; for (int k = 0; k < 40 && !packAge.empty() && !G.free; k++){ if (at >= packAge.size()) at = 0; auto it = packs.find(packAge[at]); if (it == packs.end() || it->second.old){ packAge[at] = packAge.back(); packAge.pop_back(); continue; } if (SV.time - it->second.when < 480 || lands.count(packAge[at])){ at++; continue; } // burned plants are back: maybe there is nothing left to remember
         static Land L, fresh; makeLand(it->first%CW, it->first/CW, fresh); L = fresh; unpackLand(it->second, L); growBack(L, fresh); Pack p = packLand(it->first, L); p.old = true; if (p.data.empty()) packs.erase(it); else it->second = std::move(p); break; }
 }
 void loadPiece(int px, int py){ // from the earth into the window
     int cx = SV.ox/CS + px, cy = SV.oy/CS + py; Land& L = landAt(cx, cy); Grid& g = G.map; static uint8_t life[256]; if (!life[M_WOOD]) for (int m = 0; m < M_COUNT; m++) life[m] = (uint8_t)MATS[m].hp;
-    if (L.changed && !L.built && SV.time - L.when > 480){ static Land fresh; makeLand(((cx%CW)+CW)%CW, cy, fresh); growBack(L, fresh); L.when = SV.time; L.painted = L.packed = false; }
+    if (L.changed && !L.built && !G.free && SV.time - L.when > 480){ static Land fresh; makeLand(((cx%CW)+CW)%CW, cy, fresh); growBack(L, fresh); L.when = SV.time; L.painted = L.packed = false; }
     if (!L.painted) paintLand(L, cx, cy);
     for (int y = 0; y < CS; y++){ int i = (py*CS+y)*W + px*CS, q = y*CS; memcpy(&g.mat[i], &L.mat[q], CS); memcpy(&g.tone[i], &L.tone[q], CS); memset(&g.burn[i], 0, CS); memset(&g.temp[i], 0, CS); memcpy(&ground.mat[i], &L.fl[q], CS); memcpy(&g.pix[i], &L.pm[q], CS*sizeof(Color)); memcpy(&ground.pix[i], &L.pf[q], CS*sizeof(Color)); for (int x = 0; x < CS; x++) g.hp[i+x] = life[L.mat[q+x]]; }
     for (int q : L.gem) gems.push_back((py*CS + q/CS)*W + px*CS + q%CS); for (int q : L.glow) glows.push_back((py*CS + q/CS)*W + px*CS + q%CS);
@@ -2774,7 +2779,7 @@ void lightTick(){ // 30 times per second
 
 
 // ---------------- collecting: burned pixels fly to you ----------------
-struct Wipe { bool on = false, moved = false; float t = 0; Vector2 to{0,0}; std::string text; int fly = -1, from = 0; } wipe; void travelTo(Vector2 e, const std::string& text); // the screen burns away and you are somewhere else
+struct Wipe { bool on = false, moved = false; float t = 0; Vector2 to{0,0}; std::string text; int fly = -1, from = 0; bool jump = false; } wipe; void travelTo(Vector2 e, const std::string& text); // the screen burns away and you are somewhere else
 float maxHp(){ return 100.f + 20*SV.gear[GE_HEART]; }
 float lootRange(){ return 130.f + 32*SV.gear[GE_MAGNET]; }
 struct Pot { float n = 0, rate = 0, sum = 0, idle = 9, pop = 0; Vector2 p{0,0}; } pots[R_COUNT]; // n = burned but not flying yet, sum = the number that counts up on the screen
@@ -2785,15 +2790,15 @@ bool noLoot = false; struct Later { int i; float t; uint8_t m, step; bool ore; }
 struct Ring { Vector2 p; float r, most, w; Color c; }; std::vector<Ring> rings;
 bool isOre(int m){ return isJewel(m) || (m >= M_COAL && m <= M_TITAN) || m == M_ORE || m == M_SHINY || m == M_CRYSTAL; }
 void gainRes(int r, int n, Vector2 at){
-    if (r < 0 || r >= R_COUNT) return; SV.res[r] += n; chipPulse[r] = 1; if (chipPulse[r] > 0) resWhen[r] = SV.time; if (isWoodRes(r)) SV.stat[ST_WOOD] += n;
+    if (r < 0 || r >= R_COUNT || G.free) return; SV.res[r] += n; chipPulse[r] = 1; if (chipPulse[r] > 0) resWhen[r] = SV.time; if (isWoodRes(r)) SV.stat[ST_WOOD] += n;
     if (noteT <= 0){ noteT = 0.045f; sfx(SX_PICK, 0.5f, (float)noteStep); noteStep = std::min(noteStep + 1, 24); } // the notes climb as long as you keep going
 }
 void spawnLoot(Vector2 p, int r, int n, Vector2 push){
-    if (n <= 0) return; if (bits.size() > MAX_BITS - 600){ gainRes(r, n, p); return; } Color c = RES[r].col; int k = (int)(frandS()*16); auto cl = [&](int v){ return (unsigned char)std::clamp(v+k, 0, 255); };
+    if (n <= 0 || G.free) return; if (bits.size() > MAX_BITS - 600){ gainRes(r, n, p); return; } Color c = RES[r].col; int k = (int)(frandS()*16); auto cl = [&](int v){ return (unsigned char)std::clamp(v+k, 0, 255); };
     addBit(B_LOOT, p, push + rndDir()*(16 + 44*frand()), 9, std::min(2.6f, 0.95f + 0.28f*sqrtf((float)n-1)), Color{cl(c.r), cl(c.g), cl(c.b), 255}, (float)n, (uint8_t)(r+1));
 }
 void lootPixel(Vector2 p, int m, Vector2 push){
-    const Drop& d = DROPS[m]; Vector2 to = p - G.pos; float R = lootRange(); if (d.res < 0 || noLoot || dot(to, to) > R*R) return;
+    const Drop& d = DROPS[m]; Vector2 to = p - G.pos; float R = lootRange(); if (d.res < 0 || noLoot || G.free || dot(to, to) > R*R) return;
     float n = d.amount*(feverT > 0 ? 2 : 1); Pot& q = pots[d.res]; q.n += n; q.rate += n; q.sum += n; q.idle = 0; q.pop = std::min(1.f, q.pop + 0.12f); q.p = q.sum <= n*1.01f ? p : q.p + (p - q.p)*0.06f;
     float unit = std::clamp(q.rate/70, 1.f, 30.f); if (q.n < unit) return; int k = (int)q.n; q.n -= k; spawnLoot(p, d.res, k, push*0.4f);
 }
@@ -2805,7 +2810,7 @@ void stepLoot(float dt){
     for (auto& q : pots){ q.rate *= expf(-1.6f*dt); q.idle += dt; q.pop *= expf(-9*dt); if (q.idle > 1.5f) q.sum = 0; } for (float& c : chipPulse) c = std::max(0.f, c - dt*3.5f);
     noteT -= dt; static float quiet = 0; quiet = noteT > -0.4f ? 0 : quiet + dt; if (quiet > 0.5f) noteStep = 0;
     for (size_t k = 0; k < rings.size();){ Ring& r = rings[k]; r.r += (r.most*1.15f - r.r)*approach(7, dt); if (r.r > r.most){ rings[k] = rings.back(); rings.pop_back(); } else k++; }
-    // fever: how much are you burning, compared to what this weapon can do
+    if (G.free){ fever = feverT = 0; return; } // fever: how much are you burning, compared to what this weapon can do
     burnRate *= expf(-1.4f*dt); float q = clamp01(burnRate*1.4f/WEAPONS[G.equipped].good);
     if (feverT > 0){ feverT -= dt; fever = std::max(0.f, feverT/8); if (feverT <= 0){ fever = 0; sfx(SX_COOL, 0.6f); } }
     else { fever += (q > 0.12f ? 0.10f*q : -0.05f)*dt; fever = std::max(0.f, fever); if (fever >= 1){ feverT = 8; SV.stat[ST_FEVER]++; toastSay("FEVER!  no overheating, double loot", 2.2f); sfx(SX_FEVER); jolt(0.5f); A.happy = 1.2f; rings.push_back({G.pos, 6, 130, 7, Color{255,150,40,255}}); G.heat = 0; G.overheated = false; } }
@@ -2825,7 +2830,7 @@ void openChest(Vector2 p, int lvl, bool big){
     struct Give { int r, a, b; }; static const Give T[5][6] = { {{R_COPPER,200,400},{R_COAL,150,350},{R_IRON,100,220},{R_GOLD,40,100},{R_SCRAP,20,45},{R_EMBER,8,18}}, {{R_COPPER,300,600},{R_IRON,250,500},{R_GOLD,120,280},{R_SCRAP,30,60},{R_EMBER,14,30},{R_CRYSTAL,40,100}}, {{R_IRON,400,800},{R_GOLD,220,480},{R_CRYSTAL,150,350},{R_TITAN,100,250},{R_EMBER,24,50},{R_GLASS,100,250}},
         {{R_GOLD,350,700},{R_CRYSTAL,300,600},{R_TITAN,220,500},{R_OBSIDIAN,80,180},{R_EMBER,40,80},{R_IRON,450,900}}, {{R_CRYSTAL,600,1100},{R_TITAN,500,1000},{R_OBSIDIAN,180,360},{R_EMBER,70,140},{R_GOLD,600,1200},{R_ICE,300,600}} };
     const Give* g = T[std::clamp(lvl, 1, 5)-1]; for (int k = 0; k < 6; k++){ if (k > 1 && rnd32()%3 == 0 && !big) continue; int n = g[k].a + (int)(frand()*(g[k].b - g[k].a)); if (big) n *= 2; int bitsN = std::min(n, 14); for (int j = 0; j < bitsN; j++) spawnLoot(p + rndDir()*3, g[k].r, n/bitsN + (j < n%bitsN), rndDir()*(50 + 60*frand())); Pot& q = pots[g[k].r]; q.sum += n; q.idle = 0; q.p = p + rndDir()*14; q.pop = 1; }
-    if (rnd32()%3 == 0 || big){ SV.bombs += 2; toastSay("chest: 2 bombs  (q to throw)", 2); } else if (rnd32()%3 == 0){ SV.chili++; toastSay("chest: a chili  (f to eat, heals)", 2); }
+    if (G.free){} else if (rnd32()%3 == 0 || big){ SV.bombs += 2; toastSay("chest: 2 bombs  (q to throw)", 2); } else if (rnd32()%3 == 0){ SV.chili++; toastSay("chest: a chili  (f to eat, heals)", 2); }
     if (planet) for (int r : PLANETS[planet].res) for (int j = 0; j < 8; j++) spawnLoot(p + rndDir()*3, r, 6 + rnd32()%9, rndDir()*(50 + 60*frand())); SV.stat[ST_CHESTS]++; sfx(SX_CHEST); jolt(0.25f); rings.push_back({p, 3, 46, 4, Color{255,220,110,255}}); for (int k = 0; k < 46; k++) addBit(B_SPARK, p, rndDir()*(60 + 150*frand()), 0.3f + 0.5f*frand(), 0.7f, Color{255,226,130,255}, 0);
 }
 void smash(int i, int m){ // one pixel of a crate or chest broke: the whole thing opens
@@ -2887,6 +2892,7 @@ void stepBombs(float dt){
     for (size_t k = 0; k < bombs.size();){ Bomb& b = bombs[k]; b.t -= dt; b.v = b.v*expf(-1.9f*dt); Vector2 o = b.p + b.v*dt; if (solidW((int)o.x, (int)b.p.y)) b.v.x *= -0.5f; else b.p.x = o.x; if (solidW((int)b.p.x, (int)o.y)) b.v.y *= -0.5f; else b.p.y = o.y;
         if (frand() < dt*50) addBit(B_SPARK, b.p + Vector2{1.5f,-3}, rndDir()*(20 + 40*frand()), 0.2f + 0.2f*frand(), 0.6f); if (b.t <= 0){ Vector2 p = b.p; bombs[k] = bombs.back(); bombs.pop_back(); explode(p, 25, 3); } else k++; }
     // sometimes a meteor falls close to you. it is full of good stuff
+    if (G.free && !meteor.on) return; // it could fall on something you made
     if (!meteor.on){ meteorWait -= dt*(indoor < 0.2f && deadT < 0 && !wipe.on && !gasPlanet(planet) && planet != PL_SUN); if (meteorWait <= 0){ meteorWait = 260 + 240*frand(); Vector2 t = G.pos + rndDir()*(80 + 50*frand()); int i = std::clamp((int)t.y,0,H-1)*W + std::clamp((int)t.x,0,W-1); if (!watery(ground.mat[i]) && !roofWin[(i/W/LC)*LW + (i%W)/LC]){ meteor = {t, 2.2f, true}; sfx(SX_FALL); toastSay("look up, a meteor!", 2); } } return; }
     meteor.t -= dt; Vector2 at = meteor.to + Vector2{0.55f,-1}*(meteor.t*190); for (int k = 0; k < 3; k++) if (frand() < dt*160) addPuff(P_FIRE, at + rndDir()*3, rndDir()*14 + Vector2{10,-20}, 0.4f + 0.5f*frand(), 5, 2, 1, 0.6f); if (frand() < dt*70) addBit(B_HOT, at, rndDir()*30, 0.8f + frand(), 1);
     if (meteor.t <= 0){ meteor.on = false; explode(meteor.to, 22, 2); int r = 9; for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++){ float d = sqrtf((float)(x*x+y*y)) + 2.4f*vnoise(x*0.4f+20, y*0.4f+20, (int)(gameTime*10)); int px = (int)meteor.to.x+x, py = (int)meteor.to.y+y; if (d > r || (unsigned)px >= (unsigned)W || (unsigned)py >= (unsigned)H) continue; int i = py*W+px; setCell(i, d > r*0.72f ? M_BASALT : (d > r*0.42f ? (rnd32()%3 ? M_IRON : M_GOLD) : (rnd32()%3 ? M_METEORITE : M_TITAN))); heatCell(G.map, i, 255, 255); showHeat(G.map, i); } }
@@ -2935,7 +2941,7 @@ void drawAir(float u){ // bubbles over his head
 
 // ---------------- getting hurt, healing, coming back ----------------
 void hurtPlayer(float dmg, Vector2 from){
-    if (hurtCd > 0 || safeT > 0 || deadT >= 0 || dashT > 0 || wipe.on) return; dmg *= 1 - 0.13f*SV.gear[GE_ARMOR]; SV.hp -= dmg; fightHits++; hurtCd = 0.7f; healT = 0; A.hurt = 0.35f; A.squash.v += 6; jolt(0.35f); sfx(SX_HURT); G.vel = G.vel + norm(G.pos - from)*150;
+    if (G.free || hurtCd > 0 || safeT > 0 || deadT >= 0 || dashT > 0 || wipe.on) return; dmg *= 1 - 0.13f*SV.gear[GE_ARMOR]; SV.hp -= dmg; fightHits++; hurtCd = 0.7f; healT = 0; A.hurt = 0.35f; A.squash.v += 6; jolt(0.35f); sfx(SX_HURT); G.vel = G.vel + norm(G.pos - from)*150;
     for (int k = 0; k < 14; k++) addBit(B_CHIP, G.pos + rndDir()*4, rndDir()*(30 + 60*frand()), 0.4f + 0.4f*frand(), 1, k%3 ? CHARS[skin].y : CHARS[skin].s);
     if (SV.hp > 0) return; byWater = false; die();
 }
@@ -3316,19 +3322,19 @@ void wallGone(int b, int ex, int ey){ // a forge or a campfire that is not there
     for (size_t k = 0; k < SV.camps.size(); k++) if (abs(SV.camps[k].x-mx) < 6 && abs(SV.camps[k].y-my) < 6 && SV.camps.size() > 1){ SV.camps.erase(SV.camps.begin()+k); SV.home = std::max(0, std::min(SV.home - (SV.home >= (int)k), (int)SV.camps.size()-1)); break; }
 }
 bool canBuild(int b, Vector2 c){
-    if (c.x < 8 || c.y < 8 || c.x > W-16 || c.y > H-16 || len(c + Vector2{4,4} - G.pos) > 120) return false;
+    if (c.x < 8 || c.y < 8 || c.x > W-16 || c.y > H-16 || len(c + Vector2{4,4} - G.pos) > (G.free ? 400 : 120)) return false;
     if (BLOCKS[b].floor){ int same = 0; for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++) same += ground.mat[((int)c.y+y)*W + (int)c.x+x] == tileCell(b, x, y); return same < 40; }
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int m = G.map.mat[((int)c.y+y)*W + (int)c.x+x]; if (m && !isPlant(m) && m != M_SNOW) return false; } Vector2 q = { std::clamp(G.pos.x, c.x, c.x+TS), std::clamp(G.pos.y, c.y, c.y+TS) }; return len(q - G.pos) > PR - 0.5f;
 }
 void removeTile(Vector2 c, bool wall){ // takes away the wall or the floor. you get back what is left of it
-    if (c.x < 0 || c.y < 0 || c.x > W-TS || c.y > H-TS || len(c + Vector2{4,4} - G.pos) > 130) return; int ex = SV.ox + (int)c.x, ey = SV.oy + (int)c.y, key = tileKey(ex, ey); uint8_t t = tileNow(c); if (wall != wallAt(c)) return;
+    if (c.x < 0 || c.y < 0 || c.x > W-TS || c.y > H-TS || len(c + Vector2{4,4} - G.pos) > (G.free ? 410 : 130)) return; int ex = SV.ox + (int)c.x, ey = SV.oy + (int)c.y, key = tileKey(ex, ey); uint8_t t = tileNow(c); if (wall != wallAt(c)) return;
     if (!wall && wallOf(t) != 15){ wallGone(wallOf(t), ex, ey); t |= 15; if (t == 255) tiles.erase(key); else tiles[key] = t; } int b = wall ? wallOf(t) : floorOf(t), left = 0, all = 0; if (b == 15) return;
     t |= wall ? 15 : 240; if (t == 255) tiles.erase(key); else tiles[key] = t; static Land fresh; if (!wall) makeLand(((ex%WW)+WW)%WW/CS, ey/CS, fresh);
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int i = ((int)c.y+y)*W + (int)c.x+x, q = ((ey+y)%CS)*CS + (((ex+x)%CS)+CS)%CS; if (BLOCKS[b].floor){ all++; left++; setFloor(i, fresh.fl[q]); } else if (int m = tileCell(b, x, y)){ all++; if (G.map.mat[i] == m || (b == BL_FIRE && G.map.mat[i])){ left++; clearCell(G.map, i); } } markPiece(i); }
     for (auto& k : BLOCKS[b].cost) if (k.n) spawnLoot(c + Vector2{4,4}, k.res, k.n*left/std::max(1, all), {0,0}); sfx(SX_THUD, 0.6f, 4); if (wall) wallGone(b, ex, ey);
 }
 void placeTile(Vector2 c){
-    int b = buildBlock; if (!canBuild(b, c)) return; std::vector<Cost> v; for (auto& k : BLOCKS[b].cost) if (k.n) v.push_back(k); static float said = -9; if (!canPay(v)){ if (gameTime - said > 1.5f){ said = gameTime; std::string s = "you need"; for (auto& k : v) if (SV.res[k.res] < k.n) s += " " + std::to_string(k.n) + " " + RES[k.res].name; toastSay(s, 1.4f); sfx(SX_NO); } return; }
+    int b = buildBlock; if (!canBuild(b, c)) return; std::vector<Cost> v; for (auto& k : BLOCKS[b].cost) if (k.n) v.push_back(k); static float said = -9; if (G.free) v.clear(); if (!canPay(v)){ if (gameTime - said > 1.5f){ said = gameTime; std::string s = "you need"; for (auto& k : v) if (SV.res[k.res] < k.n) s += " " + std::to_string(k.n) + " " + RES[k.res].name; toastSay(s, 1.4f); sfx(SX_NO); } return; }
     pay(v); int ex = SV.ox + (int)c.x, ey = SV.oy + (int)c.y; uint8_t t = tileNow(c); if (BLOCKS[b].floor) t = (uint8_t)((t & 15) | b << 4); else { if (wallOf(t) != 15) wallGone(wallOf(t), ex, ey); t = (uint8_t)((t & 240) | b); } tiles[tileKey(ex, ey)] = t; SV.stat[ST_BUILT]++; landAt(((ex%WW)+WW)%WW/CS, ey/CS).built = true;
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int i = ((int)c.y+y)*W + (int)c.x+x, m = tileCell(b, x, y); if (isPlant(G.map.mat[i])) destroyCell(G.map, nullptr, i, rndDir()*24, 0); if (BLOCKS[b].floor) setFloor(i, m); else { if (G.map.mat[i]) clearCell(G.map, i); if (m){ setCell(i, m); if (emits(m)) glows.push_back(i); } } markPiece(i); }
     for (int k = 0; k < (BLOCKS[b].floor ? 6 : 14); k++){ int e = k%4; Vector2 p = c + Vector2{ e == 0 ? 0.f : (e == 1 ? 8.f : 8*frand()), e == 2 ? 0.f : (e == 3 ? 8.f : 8*frand()) }; addBit(B_CHIP, p, norm(p - c - Vector2{4,4})*(18 + 26*frand()), 0.3f + 0.3f*frand(), 1, Color{214,206,190,255}); } jolt(0.05f); sfx(SX_THUD, 0.7f);
@@ -3400,7 +3406,7 @@ const Goal GOALS[] = {
 };
 const int NGOAL = (int)(sizeof GOALS/sizeof *GOALS); float goalFlash = 0; int goalShown = 0;
 void checkGoals(float dt){
-    static float t = 0; t += dt; goalFlash = std::max(0.f, goalFlash - dt*0.7f); if (t < 0.4f || deadT >= 0) return; t = 0;
+    if (G.free){ goalShown = -1; return; } static float t = 0; t += dt; goalFlash = std::max(0.f, goalFlash - dt*0.7f); if (t < 0.4f || deadT >= 0) return; t = 0;
     for (int k = 0; k < NGOAL; k++){ if (SV.goals>>k & 1) continue; if (GOALS[k].now() < GOALS[k].need) continue; SV.goals |= 1ull<<k; goalFlash = 1; toastSay(std::string("goal done: ") + GOALS[k].text, 2.6f); sfx(SX_GOAL); A.happy = 1.5f; for (int j = 0; j < 10; j++) spawnLoot(G.pos + rndDir()*12, GOALS[k].gift, GOALS[k].much/10 + (j < GOALS[k].much%10), rndDir()*80); break; }
     goalShown = -1; static_assert(sizeof GOAL_ORDER == sizeof GOALS/sizeof *GOALS, "every goal needs a place in GOAL_ORDER"); for (int k : GOAL_ORDER) if (goalShown < 0 && !(SV.goals>>k & 1)) goalShown = k;
 }
@@ -3455,7 +3461,7 @@ void drawNewThing(){ // the big moment after you crafted a weapon
 Vector2 mapSpot(Rectangle r, Vector2 e){ return { r.x + e.x/WW*r.width, r.y + e.y/WH*r.height }; }
 void drawMap(){
     int sw = GetScreenWidth(), sh = GetScreenHeight(); float u = uS(), e = easeOut(mapAnim); if (earthTexOld || !earthTex.id) makeEarthPicture(); DrawRectangle(0, 0, sw, sh, Color{0,0,0,(unsigned char)(190*e)}); float mw = std::min(sw*0.94f, (sh - 150*u)*2), mh = mw/2; Rectangle r = { sw/2.f - mw/2, sh/2.f - mh/2 + 18*u + (1-e)*60, mw, mh }; Vector2 m = mouseAt();
-    if (TC.on && button({r.x + r.width - 52*u, r.y - 58*u, 52*u, 48*u}, "x", true, (int)(24*u))) mapOpen = false; txt(PLANETS[planet].name, r.x, r.y - 52*u, 36*u, fade(ACC, e)); const char* tip = says("click a campfire to travel there. move the mouse over the land to see what is there"); txtR(tip, r.x + r.width - (TC.on ? 66*u : 0) - tw(tip, 20*u), r.y - 38*u, 20*u, fade(LIGHTGRAY, e)); DrawRectangleRec({r.x-4*u, r.y-4*u, r.width+8*u, r.height+8*u}, fade(Color{120,62,34,255}, e)); DrawTexturePro(earthTex, {0,0,(float)EW,(float)EH}, r, {0,0}, 0, fade(WHITE, e));
+    if (TC.on && button({r.x + r.width - 52*u, r.y - 58*u, 52*u, 48*u}, "x", true, (int)(24*u))) mapOpen = false; txt(PLANETS[planet].name, r.x, r.y - 52*u, 36*u, fade(ACC, e)); const char* tip = G.free ? say("click anywhere to travel there", "tap anywhere to travel there") : says("click a campfire to travel there. move the mouse over the land to see what is there"); txtR(tip, r.x + r.width - (TC.on ? 66*u : 0) - tw(tip, 20*u), r.y - 38*u, 20*u, fade(LIGHTGRAY, e)); DrawRectangleRec({r.x-4*u, r.y-4*u, r.width+8*u, r.height+8*u}, fade(Color{120,62,34,255}, e)); DrawTexturePro(earthTex, {0,0,(float)EW,(float)EH}, r, {0,0}, 0, fade(WHITE, e));
     for (int k = 0; k < 96 && !planet; k++){ float s = sunAt((k+0.5f)/96*WW), x0 = roundf(r.x + k*r.width/96), x1 = roundf(r.x + (k+1)*r.width/96); DrawRectangleRec({x0, r.y, x1-x0, r.height}, fade(Color{4,6,26,255}, 0.42f*(1-s)*e)); } // night
     std::string tag; Vector2 tagAt{0,0}; float best = (TC.on ? 26 : 16)*u; auto hover = [&](Vector2 p, const std::string& s){ float d = len(m - p); if (d < best){ best = d; tag = s; tagAt = p; } };
     for (int k = 0; k < NCITY; k++) if (SV.city[k] && !planet){ Vector2 p = mapSpot(r, lonlat(CITIES[k].lon, CITIES[k].lat)); float s = 4*u; DrawRectangleRec({p.x-s-1, p.y-s-1, 2*s+2, 2*s+2}, BLACK); DrawRectangleRec({p.x-s, p.y-s, 2*s, 2*s}, Color{255,240,210,255}); hover(p, CITIES[k].name); }
@@ -3466,11 +3472,13 @@ void drawMap(){
     for (int k = 0; k < (int)SV.camps.size(); k++){ Vector2 p = mapSpot(r, {(float)SV.camps[k].x, (float)SV.camps[k].y}); float s = (k == camp ? 40 : 30)*u*(1 + 0.05f*sinf((float)GetTime()*6 + k)); DrawCircleGradient((int)p.x, (int)p.y, s*1.1f, Color{255,150,40,110}, Color{255,120,30,0}); icon(IC_CAMP, p.x - s/2, p.y - s*0.6f, s); }
     Vector2 me = mapSpot(r, earthPos(G.pos)); float s = 26*u + 3*u*sinf((float)GetTime()*5); DrawCircleV(me, s*0.72f, Color{0,0,0,150}); drawHead(skin, {me.x-s/2, me.y-s/2}, s/13, s/13, 0, 0, 0, false, 0);
     if (camp >= 0){ Vector2 e2 = {(float)SV.camps[camp].x, (float)SV.camps[camp].y}; tag = "travel to: " + whereAmI(e2); tagAt = mapSpot(r, e2); if (mapOpen && tapped() && !wipe.on && fight.boss < 0){ mapOpen = false; SV.home = camp; travelTo({e2.x, e2.y + 14}, whereAmI(e2)); } }
+    else if (G.free && mapOpen && tapped() && !wipe.on && fight.boss < 0 && CheckCollisionPointRec(m, r)){ Vector2 to = { (m.x - r.x)/r.width*WW, std::clamp((m.y - r.y)/r.height*WH, 40.f, WH - 40.f) }; mapOpen = false; travelTo(to, whereAmI(to)); }
     if (planet && tag.empty() && CheckCollisionPointRec(m, r)){ Vector2 ep = { (m.x - r.x)/r.width*WW, (m.y - r.y)/r.height*WH }; std::string nm = whereAmI(ep); const std::vector<int>& v = PLANETS[planet].res; float w = tw(nm.c_str(), 21*u); for (int k : v) w = std::max(w, 34*u + tw(RES[k].name, 18*u)); w += 28*u; float hh = (40 + v.size()*28)*u; Rectangle q = { std::clamp(TC.on ? m.x - w/2 : m.x + 18*u, 8.f, sw - w - 8.f), TC.on ? std::max(8.f, m.y - hh - 40*u) : std::clamp(m.y + 18*u, 8.f, sh - hh - 8.f), w, hh }; panel(q); txt(nm.c_str(), q.x + 14*u, q.y + 9*u, 21*u, RAYWHITE); for (int k = 0; k < (int)v.size(); k++){ icon(v[k], q.x + 14*u, q.y + (37 + k*28)*u, 23*u); txtR(RES[v[k]].name, q.x + 46*u, q.y + (39 + k*28)*u, 18*u, RES[v[k]].col); } }
     if (!planet && tag.empty() && CheckCollisionPointRec(m, r)){ Vector2 ep = { (m.x - r.x)/r.width*WW, (m.y - r.y)/r.height*WH }; int i = earthDot(ep.x, ep.y), bi = E.biome[i]; if (E.coast[i] > 0 || bi == BI_REEF || E.coast[i] > -120){ // the place under the mouse: its name, its wood and its stones
         static const int8_t WOODS[BI_COUNT] = {R_PALM, R_WOOD, R_WOOD, R_WOOD, R_ACACIA, -1, R_ACACIA, -1, R_PINE, R_PINE, -1, R_WOOD, R_CHERRY, R_BIRCH, R_BAMBOO, R_REDWOOD, R_MAPLE, R_ROSEWOOD, R_EBONY, R_MANGROVE, -1, -1, -1, -1, R_BAOBAB, -1, R_MANGROVE, R_BIRCH, R_CORAL}; int res[6], n = 0; if ((E.coast[i] > 0 || bi == BI_REEF) && WOODS[bi] >= 0) res[n++] = WOODS[bi]; uint8_t g[4]; int ng = gemsAt(ep.x, ep.y, g, 4); for (int k = 0; k < ng; k++) if ((g[k] == M_PEARL) == (E.coast[i] < 0)) res[n++] = DROPS[g[k]].res;
         std::string nm = whereAmI(ep); float w = tw(nm.c_str(), 21*u); for (int k = 0; k < n; k++) w = std::max(w, 34*u + tw(RES[res[k]].name, 18*u)); w += 28*u; float hh = (40 + n*28)*u; Rectangle q = { std::clamp(TC.on ? m.x - w/2 : m.x + 18*u, 8.f, sw - w - 8.f), TC.on ? std::max(8.f, m.y - hh - 40*u) : std::clamp(m.y + 18*u, 8.f, sh - hh - 8.f), w, hh }; panel(q); txt(nm.c_str(), q.x + 14*u, q.y + 9*u, 21*u, RAYWHITE); for (int k = 0; k < n; k++){ icon(res[k], q.x + 14*u, q.y + (37 + k*28)*u, 23*u); txtR(RES[res[k]].name, q.x + 46*u, q.y + (39 + k*28)*u, 18*u, RES[res[k]].col); } } }
     if (!tag.empty()){ float w = tw(tag.c_str(), 22*u) + 28*u; Rectangle q = { std::clamp(tagAt.x - w/2, 8.f, sw - w - 8.f), tagAt.y - 62*u, w, 38*u }; panel(q); txt(tag.c_str(), q.x + 14*u, q.y + 7*u, 22*u, RAYWHITE); }
+    if (G.free) return;
     if (planet){ txtR(TextFormat("%s%% of %s seen", seenText().c_str(), PLANETS[planet].name), r.x, r.y + r.height + 14*u, 20*u, fade(LIGHTGRAY, e)); return; } int left = earthDone() ? 0 : EW*EH - SV.seenN; std::string dots = left && left < 60000 ? TextFormat(" (%d dots left)", left) : "";
     txtR(TextFormat("%s%% of the earth seen%s     %d of %d cities     %d of %d famous places     %d of %d climates", seenText().c_str(), dots.c_str(), (int)countOf(SV.city, NCITY), NCITY, (int)famousFound(), NFAMOUS, biomesSeen(), BI_COUNT-1), r.x, r.y + r.height + 14*u, 20*u, fade(LIGHTGRAY, e));
 }
@@ -3504,16 +3512,17 @@ void drawRocket(Vector2 b, float s, uint32_t parts, float flame){ // b = the gro
 }
 void swapGlobeData(int p){ // puts away the planet you are on and takes out another one. the pieces of land must be packed before
     auto turn = [](Globe& g){ g.packs.swap(packs); g.packAge.swap(packAge); g.tiles.swap(tiles); g.camps.swap(SV.camps); std::swap(g.home, SV.home); g.seen.swap(SV.seen); };
-    turn(globes[planet]); planet = p; turn(globes[p]); if (SV.seen.size() != EW*EH) SV.seen.assign(EW*EH, 0); SV.seenN = countSeen(SV.seen); if (p) earthSeenN = countSeen(globes[0].seen);
+    turn(globes[planet]); planet = p; turn(globes[p]); if (SV.seen.size() != EW*EH || G.free) SV.seen.assign(EW*EH, G.free ? 1 : 0); SV.seenN = countSeen(SV.seen); if (p) earthSeenN = countSeen(globes[0].seen);
     if (SV.camps.empty() && p){ Vector2 a = padOf(p); SV.camps.push_back({(int)a.x + 44, (int)a.y + 4}); } SV.home = std::clamp(SV.home, 0, std::max(0, (int)SV.camps.size()-1)); forges = 0; for (auto& t : tiles) forges += wallOf(t.second) == BL_FORGE;
 }
 void swapGlobe(int p){ if (p == planet) return; storeAll(); packSome(1<<30); lands.clear(); swapGlobeData(p); earthTexOld = true; planetRows = 0; }
-void flyTo(int p){ if (wipe.on || p == planet) return; wipe = Wipe(); wipe.on = true; wipe.fly = p; wipe.from = planet; mapOpen = buildOn = craftOpen = false; sfx(SX_WHOOSH, 1, -10); sfx(SX_OVER, 0.6f, -8); }
+void flyTo(int p){ if (wipe.on || p == planet || fight.boss >= 0) return; const bool jump = G.free && !nearShip(); wipe = Wipe(); if (jump){ wipe.jump = true; wipe.t = FLY1 - 0.45f; } // limitless: you don't have to walk to the rocket
+    wipe.on = true; wipe.fly = p; wipe.from = planet; mapOpen = buildOn = craftOpen = false; sfx(SX_WHOOSH, 1, -10); sfx(SX_OVER, 0.6f, -8); }
 float flyHigh(){ float t = wipe.t; if (t < FLY1){ float q = clamp01((t - 0.55f)/(FLY1 - 0.55f)); return 460*q*q*q; } if (t < FLY2) return 460; float q = clamp01(1 - (t - FLY2)/(FLY3 - 0.35f - FLY2)); return 460*q*q; } // how high the rocket is
 void stepFlight(float dt){
     float before = wipe.t; wipe.t += dt; if (wipe.moved && wipe.t < FLY2 && wipe.t > FLY1 + 0.5f && (tapped() || keyHit(KEY_SPACE) || keyHit(KEY_ENTER))) wipe.t = FLY2;
     if (!wipe.moved && wipe.t > FLY1 + 0.1f){ wipe.moved = true; bool first = !(SV.landed>>wipe.fly & 1); wipe.text = first ? std::string("welcome to ") + PLANETS[wipe.fly].name + "!" : PLANETS[wipe.fly].name; swapGlobe(wipe.fly); SV.landed |= 1u<<planet; enterWorld(padOf(planet) + Vector2{0, 12}); roofR = -30; makeEarthPicture(); }
-    bool ground2 = wipe.t < FLY1 || wipe.t > FLY2; Vector2 pad = windowPos(padOf(planet)); G.vel = {0,0}; G.pos = G.pos + (pad + Vector2{0, 12} - G.pos)*approach(6, dt); safeT = 2; hurtCd = 0;
+    if (wipe.jump && !wipe.moved){ G.vel = {0,0}; safeT = 2; return; } bool ground2 = wipe.t < FLY1 || wipe.t > FLY2; Vector2 pad = windowPos(padOf(planet)); G.vel = {0,0}; G.pos = G.pos + (pad + Vector2{0, 12} - G.pos)*approach(6, dt); safeT = 2; hurtCd = 0;
     if (ground2){ float h = flyHigh(); Vector2 at = pad + Vector2{0, 7 - h}; static float acc = 0; acc += dt*150; for (; acc > 1; acc -= 1){ addPuff(P_FIRE, at + Vector2{frandS()*3, 2}, {frandS()*(16 + 130*clamp01(1 - h/26)), std::min(90 + 50*frand(), h*3.5f)}, 0.35f + 0.3f*frand(), 4, 3, 2, 0.9f); if (h < 90 && frand() < 0.5f) addPuff(P_STEAM, pad + Vector2{frandS()*8, 10}, {frandS()*150, frandS()*26}, 0.9f + 0.8f*frand(), 3, 9, 1.6f, 0.6f); if (frand() < 0.3f) addBit(B_HOT, at, {frandS()*60, 40 + 60*frand()}, 0.7f, 1, WHITE, 1); } C.shake = std::max(C.shake, 0.32f*clamp01(1 - h/300)); }
     if (before < FLY2 && wipe.t >= FLY2) sfx(SX_WHOOSH, 1, -7);
     if (wipe.t >= FLY3){ wipe.on = false; wipe.fly = -1; jolt(0.4f); sfx(SX_THUD, 1, -8); sfx(SX_GOAL); A.happy = 2; placeT = 0; toastSay(wipe.text, 3); G.pos = pad + Vector2{0, 24}; unstick(); rings.push_back({pad, 6, 60, 6, Color{255,220,150,255}}); G.autosave = 57; }
@@ -3566,8 +3575,8 @@ void drawShip(){ // the window of the rocket: first the parts you have to build,
 }
 Rectangle buildSlot(int k){ float u = uS(), s = 62*u, w = BL_COUNT*(s + 8*u); return { GetScreenWidth()/2.f - w/2 + k*(s + 8*u), GetScreenHeight() - s - 26*u, s, s }; }
 void drawBuildBar(float dt){
-    float u = uS(); Rectangle a = buildSlot(0), z = buildSlot(BL_COUNT-1); panel({a.x - 14*u, a.y - 44*u, z.x + z.width - a.x + 28*u, a.height + 58*u}); const BlockInfo& bi = BLOCKS[buildBlock]; txt(bi.name, a.x, a.y - 36*u, 22*u, ACC); std::vector<Cost> v; for (auto& c : bi.cost) if (c.n) v.push_back(c); costChips(v, a.x + tw(bi.name, 22*u) + 18*u, a.y - 37*u, u);
-    touchUI({a.x - 14*u, a.y - 44*u, z.x + z.width - a.x + 28*u, a.height + 70*u}); std::string d = bi.desc[0] ? bi.desc : TC.on ? (TC.erase ? "tap what you want to remove" : "tap where you want it") : "left click: place   right click: remove   b: done"; txtR(d.c_str(), z.x + z.width - tw(d.c_str(), 16*u), a.y - 32*u, 16*u, Color{150,152,172,255});
+    float u = uS(); Rectangle a = buildSlot(0), z = buildSlot(BL_COUNT-1); panel({a.x - 14*u, a.y - 44*u, z.x + z.width - a.x + 28*u, a.height + 58*u}); const BlockInfo& bi = BLOCKS[buildBlock]; txt(bi.name, a.x, a.y - 36*u, 22*u, ACC); std::vector<Cost> v; for (auto& c : bi.cost) if (c.n && !G.free) v.push_back(c); costChips(v, a.x + tw(bi.name, 22*u) + 18*u, a.y - 37*u, u);
+    touchUI({a.x - 14*u, a.y - 44*u, z.x + z.width - a.x + 28*u, a.height + 70*u}); std::string d = bi.desc[0] ? bi.desc : TC.on ? (TC.erase ? "tap what you want to remove" : "tap where you want it") : G.free ? "left click: place   right click: remove   g: done" : "left click: place   right click: remove   b: done"; txtR(d.c_str(), z.x + z.width - tw(d.c_str(), 16*u), a.y - 32*u, 16*u, Color{150,152,172,255});
     for (int k = 0; k < BL_COUNT; k++){ Rectangle r = buildSlot(k); bool on = k == buildBlock; DrawRectangleRounded(r, 0.18f, 6, on ? Color{70,44,24,255} : Color{44,26,24,255}); float c = r.width*0.62f/TS; for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int m = tileCell(k, x, y); if (!m) continue; Color q = BLOCKS[k].floor ? floorColor(m, x, y, hash2(x,y,4)) : MATS[m].col; q.a = 255; float sh2 = (int)(hash2(x,y,5)%30) - 15; auto f = [&](int o){ return (unsigned char)std::clamp((int)(o + sh2), 0, 255); }; DrawRectangleRec({r.x + r.width*0.19f + x*c, r.y + r.width*0.24f + y*c, c+0.5f, c+0.5f}, {f(q.r),f(q.g),f(q.b),255}); }
         if (!TC.on) txtR(TextFormat("%d", (k+1)%10), r.x + 6*u, r.y + 3*u, 15*u, on ? ACC : Color{150,152,172,255}); if (on) DrawRectangleRoundedLinesEx(r, 0.18f, 6, 2*u, ACC); if (!paused && !craftOpen && !mapOpen && CheckCollisionPointRec(mouseAt(), r) && tapped()){ buildBlock = k; TC.erase = false; sfx(SX_TICK); } }
     drawTip(u);
@@ -3577,14 +3586,15 @@ void drawTileGhost(){ // the block under the mouse, before you place it
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++) if (int m = tileCell(buildBlock, x, y)){ Color q = BLOCKS[buildBlock].floor ? FLOORS[m].col : MATS[m].col; DrawRectangleRec({c.x+x, c.y+y, 1, 1}, fade(ok ? q : Color{255,70,60,255}, ok ? a : 0.35f)); } DrawRectangleLinesEx({c.x-0.4f, c.y-0.4f, TS+0.8f, TS+0.8f}, 0.4f, ok ? Color{180,255,180,255} : (mine ? Color{120,220,255,255} : Color{255,90,80,255}));
 }
 void drawHud(float dt){
-    int sw = GetScreenWidth(), sh = GetScreenHeight(); float u = uS(), slide = (1-easeOut(menuT*2.2f - 0.3f))*150*u, T = (float)GetTime(), m = 16*u, L = m + TC.edge; drawAir(u); const bool behind = paused || craftOpen || mapOpen; // a window is open on top: fingers there are not for the things below
+    int sw = GetScreenWidth(), sh = GetScreenHeight(); float u = uS(), slide = (1-easeOut(menuT*2.2f - 0.3f))*150*u + (TC.on && barShown() ? 4000 : 0), T = (float)GetTime(), m = 16*u, L = m + TC.edge; drawAir(u); const bool behind = paused || craftOpen || mapOpen; // a window is open on top: fingers there are not for the things below
     if (hurtCd > 0.2f || SV.hp < maxHp()*0.3f){ float a = std::max(clamp01((hurtCd-0.2f)*2)*0.5f, SV.hp < maxHp()*0.3f && deadT < 0 ? 0.22f + 0.12f*sinf(T*6) : 0.f); int b = (int)(sh*0.22f); Color c = fade(Color{200,20,20,255}, a), z = fade(c, 0); DrawRectangleGradientV(0,0,sw,b,c,z); DrawRectangleGradientV(0,sh-b,sw,b,z,c); DrawRectangleGradientH(0,0,b,sh,c,z); DrawRectangleGradientH(sw-b,0,b,sh,z,c); }
     if (feverT > 0){ float a = std::min(1.f, feverT)*(0.30f + 0.06f*sinf(T*9)); int b = (int)(sh*0.16f); Color c = fade(Color{255,130,20,255}, a), z = fade(c, 0); DrawRectangleGradientV(0,0,sw,b,c,z); DrawRectangleGradientH(0,0,b,sh,c,z); DrawRectangleGradientH(sw-b,0,b,sh,z,c); hudFire.step(paused ? 0 : dt, 0.75f*std::min(1.f, feverT)); hudFire.draw({0, sh - hudFire.h*(float)sw/hudFire.w, (float)sw, hudFire.h*(float)sw/hudFire.w}, 0.9f); }
     // place, time, health, fever
-    float pw = 380*u; panel({L, m-slide, pw, 118*u}); txt(placeName.c_str(), L + 18*u, m + 11*u - slide, std::min(26*u, 26*u*(pw - 150*u)/std::max(1.f, (float)tw(placeName.c_str(), 26*u))), ACC); float h = hourAt(earthPos(G.pos).x); const char* clock = TextFormat("%02d:%02d", (int)h, (int)(fmodf(h,1)*6)*10); if (!planet) txtR(clock, L + pw - 18*u - tw(clock, 20*u), m + 14*u - slide, 20*u, LIGHTGRAY);
+    float pw = 380*u; panel({L, m-slide, pw, (G.free ? 50 : 118)*u}); txt(placeName.c_str(), L + 18*u, m + 11*u - slide, std::min(26*u, 26*u*(pw - 150*u)/std::max(1.f, (float)tw(placeName.c_str(), 26*u))), ACC); float h = hourAt(earthPos(G.pos).x); const char* clock = TextFormat("%02d:%02d", (int)h, (int)(fmodf(h,1)*6)*10); if (!planet) txtR(clock, L + pw - 18*u - tw(clock, 20*u), m + 14*u - slide, 20*u, LIGHTGRAY);
     { Vector2 c = { L + pw - 92*u, m + 24*u - slide }; float s = sunAt(earthPos(G.pos).x); DrawCircleV(c, 8*u, lerpC(Color{170,186,230,255}, Color{255,214,80,255}, s)); if (s < 0.4f) DrawCircleV(c + Vector2{4*u,-3*u}, 7*u, UI_BG); }
-    int hearts = (int)(maxHp()/20); static float shownHp = 100; shownHp += (SV.hp - shownHp)*approach(10, dt); for (int k = 0; k < hearts; k++){ float f = clamp01(shownHp/20 - k), s = 27*u*(1 + (f > 0 && f < 1 ? 0.08f*sinf(T*8) : 0) + 0.25f*std::max(0.f, A.hurt)); float hx = L + 18*u + k*33*u, hy = m + 47*u - slide; DrawTexturePro(iconTex.id ? iconTex : (makeIcons(), iconTex), {IC_HEARTS*10.f,0,9,9}, {hx, hy, 27*u, 27*u}, {0,0}, 0, Color{60,40,60,255}); if (f > 0) DrawTexturePro(iconTex, {IC_HEARTS*10.f,0,9*f,9}, {hx - (s-27*u)/2, hy - (s-27*u)/2, s*f, s}, {0,0}, 0, WHITE); }
-    txtR(feverT > 0 ? "FEVER" : "fever", L + 18*u, m + 84*u - slide, 18*u, feverT > 0 ? Color{255,200,90,255} : Color{170,170,190,255}); bar({L + 80*u, m + 88*u - slide, pw - 100*u, 12*u}, fever, feverT > 0 ? lerpC(Color{255,120,20,255}, Color{255,230,120,255}, 0.5f + 0.5f*sinf(T*14)) : Color{255,120,40,255});
+    if (G.free && !TC.on) txtO("f flame   b draw   x erase   g blocks   q bomb   m map   r space   space dash", L + 4*u, m + 62*u - slide, 20*u, Color{230,218,208,245});
+    if (!G.free){ int hearts = (int)(maxHp()/20); static float shownHp = 100; shownHp += (SV.hp - shownHp)*approach(10, dt); for (int k = 0; k < hearts; k++){ float f = clamp01(shownHp/20 - k), s = 27*u*(1 + (f > 0 && f < 1 ? 0.08f*sinf(T*8) : 0) + 0.25f*std::max(0.f, A.hurt)); float hx = L + 18*u + k*33*u, hy = m + 47*u - slide; DrawTexturePro(iconTex.id ? iconTex : (makeIcons(), iconTex), {IC_HEARTS*10.f,0,9,9}, {hx, hy, 27*u, 27*u}, {0,0}, 0, Color{60,40,60,255}); if (f > 0) DrawTexturePro(iconTex, {IC_HEARTS*10.f,0,9*f,9}, {hx - (s-27*u)/2, hy - (s-27*u)/2, s*f, s}, {0,0}, 0, WHITE); }
+    txtR(feverT > 0 ? "FEVER" : "fever", L + 18*u, m + 84*u - slide, 18*u, feverT > 0 ? Color{255,200,90,255} : Color{170,170,190,255}); bar({L + 80*u, m + 88*u - slide, pw - 100*u, 12*u}, fever, feverT > 0 ? lerpC(Color{255,120,20,255}, Color{255,230,120,255}, 0.5f + 0.5f*sinf(T*14))  : Color{255,120,40,255}); }
     // what you carry: only the things you got last, everything is in the craft window (e)
     float ry = m + 132*u, rx = L - slide; static bool show[R_COUNT]; { int room = std::max(4, (int)((sh - (TC.on ? 300 : 150)*u - ry)/(36*u))), n = 0; int o[R_COUNT]; for (int k = 0; k < R_COUNT; k++){ show[k] = false; if (SV.res[k]) o[n++] = k; } std::stable_sort(o, o + n, [](int a, int b){ return resWhen[a] > resWhen[b]; }); for (int k = 0; k < std::min(n, room); k++) show[o[k]] = true; }
     for (int k = 0; k < R_COUNT; k++){ if (!SV.res[k] || !show[k]) continue; float p = chipPulse[k]; std::string s = fmt((double)SV.res[k]); if (ry > sh - (TC.on ? 290 : 150)*u){ ry = m + 132*u; rx += 124*u; } DrawRectangleRounded({rx, ry, 116*u + 6*u*p, 32*u}, 0.4f, 6, lerpC(Color{27,15,15,195}, fade(RES[k].col, 0.75f), p*0.55f)); float is = (24 + 8*p)*u; icon(k, rx + 18*u - is/2, ry + 16*u - is/2, is); txt(s.c_str(), rx + 38*u, ry + (6 - 2*p)*u, (20 + 3*p)*u, lerpC(Color{226,228,240,255}, WHITE, p)); ry += 36*u; }
@@ -3601,15 +3611,15 @@ void drawHud(float dt){
     // the next goal
     if (goalShown >= 0){ const Goal& g = GOALS[goalShown]; double v = std::min(g.need, g.now()); float gw = 344*u, gh = (g.hint[0] ? 92 : 70)*u; Rectangle r = { sw - gw - L, mr.y + mm + 16*u, gw, gh }; panel(r); if (goalFlash > 0) DrawRectangleRounded(r, 0.2f, 8, fade(Color{255,220,110,255}, goalFlash*0.6f)); float ts = std::min(21*u, 21*u*(gw - 32*u)/std::max(1.f, (float)tw(g.text, 21*u))); txt(g.text, r.x + 16*u, r.y + 11*u, ts, RAYWHITE); if (g.hint[0]){ float hs = std::min(16*u, 16*u*(gw - 32*u)/std::max(1.f, (float)tw(says(g.hint), 16*u))); txtR(says(g.hint), r.x + 16*u, r.y + 38*u, hs, Color{164,166,186,255}); }
         bar({r.x + 16*u, r.y + gh - 22*u, gw - 32*u - 70*u, 9*u}, (float)(v/g.need), Color{255,190,70,255}); std::string s = g.need > 1 ? fmt(v) + "/" + fmt(g.need) : (gm >= 0 ? TextFormat("%.0f px", len({wrapD(lonlat(MARKS[gm].lon,MARKS[gm].lat).x - me.x), lonlat(MARKS[gm].lon,MARKS[gm].lat).y - me.y})) : ""); txtR(s.c_str(), r.x + gw - 16*u - tw(s.c_str(), 16*u), r.y + gh - 26*u, 16*u, LIGHTGRAY); }
-    if (nearShip() && !behind && !TC.on){ const char* k = rocketDone() ? "press r to fly" : "press r to build the rocket"; float f = 28*u; txtO(k, sw/2.f - tw(k, f)/2, sh - 190*u + 3*u*sinf(T*4), f, Color{255,226,150,255}); }
+    if (nearShip() && !behind && !TC.on && !G.free){ const char* k = rocketDone() ? "press r to fly" : "press r to build the rocket"; float f = 28*u; txtO(k, sw/2.f - tw(k, f)/2, sh - 190*u + 3*u*sinf(T*4), f, Color{255,226,150,255}); }
     // weapons and the heat bar
-    if (buildOn) drawBuildBar(dt); else { int slot[12], n = 0, last = 4; for (int k = 0; k < 10; k++) if (G.slot[k] >= 0) last = std::max(last, k); for (; n <= last; n++) slot[n] = G.slot[n]; const int guns = n; if (!TC.on){ slot[n++] = NW; slot[n++] = NW + 1; } float s = (TC.on ? 54 : n > 9 ? 58 : 66)*u, gap = (n > 9 ? 6 : 8)*u, w = n*s + (n-1)*gap + (TC.on ? 0 : 20*u), x = sw/2.f - w/2, y = sh - s - 18*u + slide; panel({x - 12*u, y - 34*u, w + 24*u, s + 46*u}); touchUI({x - 12*u, y - 12*u, w + 24*u, s + 40*u});
+    if (buildOn) drawBuildBar(dt); else if (!G.free){ int slot[12], n = 0, last = 4; for (int k = 0; k < 10; k++) if (G.slot[k] >= 0) last = std::max(last, k); for (; n <= last; n++) slot[n] = G.slot[n]; const int guns = n; if (!TC.on){ slot[n++] = NW; slot[n++] = NW + 1; } float s = (TC.on ? 54 : n > 9 ? 58 : 66)*u, gap = (n > 9 ? 6 : 8)*u, w = n*s + (n-1)*gap + (TC.on ? 0 : 20*u), x = sw/2.f - w/2, y = sh - s - 18*u + slide; panel({x - 12*u, y - 34*u, w + 24*u, s + 46*u}); touchUI({x - 12*u, y - 12*u, w + 24*u, s + 40*u});
         Color hc = G.overheated ? lerpC(RED, MAROON, 0.5f+0.5f*sinf(T*18)) : lerpC(Color{255,210,60,255}, Color{255,60,30,255}, G.heat); bar({x + (G.overheated ? sinf(T*60)*1.5f : 0), y - 22*u, w, 12*u}, G.heat, hc);
         for (int j = 0; j < n; j++){ const int k = slot[j]; float sx = x + j*(s + gap) + (j >= guns ? 20*u : 0); Rectangle r = { sx, y, s, s }; bool on = k >= 0 && k == G.equipped; if (TC.on && k >= 0 && k < NW && pressedNow() && !behind && CheckCollisionPointRec(mouseAt(), {sx - gap/2, y - 10*u, s + gap, s + 30*u})) tapKey(keyOf(j)); DrawRectangleRounded(r, 0.2f, 6, on ? Color{76,46,24,255} : Color{44,26,24,255}); if (on) DrawRectangleRoundedLinesEx(r, 0.2f, 6, 2.2f*u, ACC);
             if (k < NW){ if (k >= 0){ BeginScissorMode((int)r.x, (int)r.y, (int)r.width, (int)r.height); drawGunAt(k, {sx + (k ? 9 : 4)*u, y + s*0.6f}, -0.35f, (k == 0 ? 4.6f : 3.0f)*u*(1 + (on ? A.pop.x : 0)), false, true); EndScissorMode(); } if (!TC.on) txtR(TextFormat("%d", (j+1)%10), sx + 6*u, y + 3*u, 15*u, on ? ACC : Color{150,152,172,255}); }
             else { int n = k == NW ? SV.bombs : SV.chili; icon(k == NW ? IC_BOMB : IC_CHILI, sx + s*0.21f, y + s*0.18f, s*0.58f, n ? 1 : 0.35f); txtR(k == NW ? "q" : "f", sx + 6*u, y + 3*u, 15*u, Color{150,152,172,255}); std::string c = std::to_string(n); txt(c.c_str(), sx + s - 7*u - tw(c.c_str(), 19*u), y + s - 24*u, 19*u, n ? RAYWHITE : GRAY); } }
         if (G.overheated){ float f = 34*u*(1 + 0.08f*sinf(T*14)); txtO("OVERHEAT!", sw/2.f - tw("OVERHEAT!", f)/2, y - 84*u, f, Color{255,80,60,255}); } }
-    if (!TC.on){ const char* k = "e craft    b build    m map    c characters    space dash"; float w = (float)tw(k, 17*u); txtR(k, sw - w - m, sh - 34*u + slide, 17*u, Color{170,170,190,200}); }
+    if (!TC.on && !G.free){ const char* k = "e craft    b build    m map    c characters    space dash"; float w = (float)tw(k, 17*u); txtR(k, sw - w - m, sh - 34*u + slide, 17*u, Color{170,170,190,200}); }
     // the boss
     if (fight.boss >= 0){ float w = (TC.on ? 500 : 640)*u, a = clamp01(fight.t); const char* n = BOSS_NAME[fight.boss]; txtO(n, sw/2.f - tw(n, 28*u)/2, 96*u, 28*u, fade(RAYWHITE, a)); bar({sw/2.f - w/2, 134*u, w, 18*u}, fight.shown*a, RES[CORE[fight.boss]].col);
         if (fight.title > 0){ float t = 3.4f - fight.title, q = easeOut(t*2.4f)*clamp01(fight.title*1.6f), f = 86*u*(1.3f - 0.3f*easeOut(t*2.4f)); txtO(n, sw/2.f - tw(n, f)/2, sh*0.36f, f, fade(RES[CORE[fight.boss]].col, q)); } }
@@ -3618,6 +3628,7 @@ void drawHud(float dt){
     if (deadT > 0.3f){ float q = easeOut((deadT-0.3f)*2); const char* n = byWater ? "you drowned" : "you burned out"; txtO(n, sw/2.f - tw(n, 64*u)/2, sh*0.36f, 64*u, fade(Color{255,90,70,255}, q)); const char* o = byWater ? "nothing is lost. a boat keeps you dry" : "nothing is lost"; txtO(o, sw/2.f - tw(o, 28*u)/2, sh*0.36f + 78*u, 28*u, fade(RAYWHITE, q)); }
 }
 void drawPots(){ // the numbers that count up while you burn
+    if (G.free) return;
     float u = uS(); for (int k = 0; k < R_COUNT; k++){ Pot& q = pots[k]; if (q.sum < 1) continue; float a = q.idle < 0.9f ? 1 : 1 - (q.idle-0.9f)/0.6f; if (a <= 0) continue; Vector2 s = GetWorldToScreen2D(q.p, FX.cam); s.y -= (26 + 40*easeOut(q.idle*0.8f))*u + (k%3)*26*u; { Vector2 me = GetWorldToScreen2D(G.pos, FX.cam); float near = clamp01(2 - 2*fabsf(s.x - me.x)/(140*u)), dy = s.y - me.y, gap = (66 + (k%3)*26)*u; if (fabsf(dy) < gap) s.y += ((dy <= 0 ? -gap : gap) - dy)*near; } float f = (20 + std::min(16.f, sqrtf(q.sum)*0.9f))*u*(1 + 0.28f*q.pop); std::string t = "+" + fmt(q.sum); float w = MeasureTextEx(fTitle, t.c_str(), f, 0).x, x = s.x - (w + f)/2, o = std::max(1.f, f*0.08f);
         icon(k, x, s.y - f/2, f, a); for (int e = 0; e < 4; e++) DrawTextEx(fTitle, t.c_str(), {x + f*1.15f + DX8[e]*o, s.y - f/2 + DY8[e]*o}, f, 0, fade(Color{20,10,10,255}, a)); DrawTextEx(fTitle, t.c_str(), {x + f*1.15f, s.y - f/2}, f, 0, fade(RES[k].col, a)); }
 }
@@ -3645,16 +3656,16 @@ void drawTouch(float dt){
     float u = uS(), sw = (float)GetScreenWidth() - TC.edge, sh = (float)GetScreenHeight(); Vector2 a = { TC.edge + 132*u, sh - 140*u }, b = { sw - 132*u, sh - 140*u }; if (!buildOn) TC.erase = false;
     drawStick(TC.moving ? TC.moveBase : a, TC.moving ? TC.moveKnob : a, TC.moving, Color{255,214,150,255});
     if (TC.mode != 2) drawStick(TC.aiming ? TC.aimBase : b, TC.aiming ? TC.aimKnob : b, TC.aiming, G.overheated ? Color{255,70,50,255} : Color{255,120,40,255});
-    float bw = 78*u, bh = 50*u, x = surv ? sw - 16*u - 208*u - 14*u - bw : sw - 14*u - bw, y = 12*u; if (touchButton({x, y, bw, bh}, "menu", -1, 20*u)) tapKey(KEY_ESCAPE);
-    if (surv){ if (touchButton({x - 86*u, y, bw, bh}, "map", -1, 20*u)) tapKey(KEY_M); if (touchButton({x - 172*u, y, bw, bh}, "build", -1, 20*u, buildOn)) tapKey(KEY_B); if (touchButton({x - 258*u, y, bw, bh}, "craft", -1, 20*u)) tapKey(KEY_E); }
+    const bool tools = barShown(); float bw = 78*u, bh = 50*u, x = surv && !tools ? sw - 16*u - 208*u - 14*u - bw : sw - 14*u - bw, y = 12*u; if (touchButton({x, y, bw, bh}, "menu", -1, 20*u)) tapKey(KEY_ESCAPE);
+    if (surv && !tools){ if (touchButton({x - 86*u, y, bw, bh}, "map", -1, 20*u)) tapKey(KEY_M); if (touchButton({x - 172*u, y, bw, bh}, G.free ? "blocks" : "build", -1, 20*u, buildOn)) tapKey(G.free ? KEY_G : KEY_B); if (G.free){ if (touchButton({x - 258*u, y, bw, bh}, "space", -1, 20*u)) tapKey(KEY_R); if (touchButton({x - 344*u, y, bw, bh}, "tools", -1, 20*u)){ barOpen = true; buildOn = false; sfx(SX_TICK); } } else if (touchButton({x - 258*u, y, bw, bh}, "craft", -1, 20*u)) tapKey(KEY_E); }
     else if (touchButton({TC.edge + 14*u, y, bw, bh}, "tools", -1, 20*u, barOpen)){ barOpen = !barOpen; sfx(SX_TICK); }
     float zy = y + bh + 10*u; if (touchButton({x + bw - 48*u, zy, 48*u, 44*u}, "+", -1, 26*u)) C.want *= 1.25f; if (touchButton({x + bw - 48*u, zy + 52*u, 48*u, 44*u}, "-", -1, 26*u)) C.want /= 1.25f;
     if (!surv) return;
-    if (buildOn){ Rectangle z = buildSlot(BL_COUNT-1); float bx = z.x + z.width + 26*u, w = std::min(150*u, sw - bx - 14*u); if (touchButton({bx, sh - 146*u, w, 56*u}, "remove", -1, 21*u, TC.erase)){ TC.erase = !TC.erase; sfx(SX_TICK); } if (touchButton({bx, sh - 80*u, w, 56*u}, "done", -1, 21*u)) tapKey(KEY_B); return; }
-    if (nearShip() && touchButton({sw/2 + TC.edge/2 - 90*u, sh - 176*u, 180*u, 64*u}, rocketDone() ? "fly" : "rocket", -1, 26*u, true)) tapKey(KEY_R);
+    if (buildOn){ Rectangle z = buildSlot(BL_COUNT-1); float bx = z.x + z.width + 26*u, w = std::min(150*u, sw - bx - 14*u); if (touchButton({bx, sh - 146*u, w, 56*u}, "remove", -1, 21*u, TC.erase)){ TC.erase = !TC.erase; sfx(SX_TICK); } if (touchButton({bx, sh - 80*u, w, 56*u}, "done", -1, 21*u)) tapKey(G.free ? KEY_G : KEY_B); return; }
+    if (!G.free && nearShip() && touchButton({sw/2 + TC.edge/2 - 90*u, sh - 176*u, 180*u, 64*u}, rocketDone() ? "fly" : "rocket", -1, 26*u, true)) tapKey(KEY_R);
     if (touchButton({b.x - 176*u, sh - 92*u, 76*u, 72*u}, "dash", -1, 22*u, dashCd > 0)) tapKey(KEY_SPACE);
-    auto many = [&](Rectangle r, int ic, int n){ bool hit = touchButton(r, "", ic, 0); std::string c = std::to_string(n); txt(c.c_str(), r.x + r.width - 8*u - tw(c.c_str(), 19*u), r.y + r.height - 23*u, 19*u, n ? RAYWHITE : GRAY); return hit; };
-    if (many({b.x - 176*u, sh - 176*u, 70*u, 70*u}, IC_BOMB, SV.bombs)) tapKey(KEY_Q); if (many({b.x - 150*u, sh - 260*u, 70*u, 70*u}, IC_CHILI, SV.chili)) tapKey(KEY_F);
+    auto many = [&](Rectangle r, int ic, int n){ bool hit = touchButton(r, "", ic, 0); if (G.free) return hit; std::string c = std::to_string(n); txt(c.c_str(), r.x + r.width - 8*u - tw(c.c_str(), 19*u), r.y + r.height - 23*u, 19*u, n ? RAYWHITE : GRAY); return hit; };
+    if (many({b.x - 176*u, sh - 176*u, 70*u, 70*u}, IC_BOMB, SV.bombs)) tapKey(KEY_Q); if (!G.free && many({b.x - 150*u, sh - 260*u, 70*u, 70*u}, IC_CHILI, SV.chili)) tapKey(KEY_F);
 }
 
 // ---------------- traveling: the screen burns away and you are somewhere else ----------------
@@ -3717,9 +3728,12 @@ void growWorld(int old, Vector2& at){ // the earth became bigger: everything you
         tiles[tileKey(nx, ny)] = q.second; int w = wallOf(q.second), fl = floorOf(q.second); for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++) put(nx+x, ny+y, w == 15 ? 0 : tileCell(w, x, y), fl == 15 ? -1 : tileCell(fl, x, y)); }
     SV.camps = now; for (auto& c : SV.camps) c.x = ((c.x%WW)+WW)%WW; SV.lonTrip *= f; SV.home = std::clamp(SV.home, 0, (int)now.size()-1); at = { (float)now[SV.home].x, now[SV.home].y + 14.f };
 }
+void freeWorld(){ // limitless: you have everything, you know every place, and the rocket is ready
+    for (bool& o : G.owned) o = true; for (int k = 0; k < GE_COUNT; k++) SV.gear[k] = GEARS[k].max; syncGear(); SV.hp = maxHp(); SV.nasa = true; SV.parts = 63; SV.seen.assign(EW*EH, 1); SV.seenN = EW*EH; SV.city.assign(NCITY, 1); SV.mark.assign(NMARK, 1); SV.biomes = ~0u; earthTexOld = true; goalShown = -1;
+}
 bool loadSurvival(const std::string& path){
     Blob f; { FILE* i = fopen(path.c_str(), "rb"); if (!i) return false; fseek(i, 0, SEEK_END); long n = ftell(i); fseek(i, 0, SEEK_SET); f.v.resize(n > 0 ? n : 0); size_t got = n > 0 ? fread(f.v.data(), 1, n, i) : 0; fclose(i); f.v.resize(got); } if (f.v.size() < 8 || f.get<uint32_t>() != MAGIC_S) return false; f.get<uint32_t>();
-    freeChunks(); clearWorld(); G.mode = MODE_SURVIVAL; G.savePath = path; G.worldName = fs::path(path).stem().string().substr(strlen(MODE_PREFIX[MODE_SURVIVAL])); G.chunks.clear(); G.level = 1; G.totalSolid = G.destroyed = 0; for (bool& o : G.owned) o = false; G.owned[0] = true; G.equipped = 0; Vector2 at = {HOME.x, HOME.y}; float hp = 100; int deg = 128, here = 0; Vector2 hereAt{0,0}; bool hasSlots = false; auto sane = [](double v, double low, double high, double other){ return v >= low && v <= high ? v : other; }; // a damaged file can't break the game
+    freeChunks(); clearWorld(); G.mode = MODE_SURVIVAL; G.savePath = path; { std::string n = fs::path(path).stem().string(); G.free = n.rfind(MODE_PREFIX[MODE_LIMITLESS], 0) == 0; G.worldName = n.substr(strlen(MODE_PREFIX[G.free ? MODE_LIMITLESS : MODE_SURVIVAL])); G.tool = 0; } G.chunks.clear(); G.level = 1; G.totalSolid = G.destroyed = 0; for (bool& o : G.owned) o = false; G.owned[0] = true; G.equipped = 0; Vector2 at = {HOME.x, HOME.y}; float hp = 100; int deg = 128, here = 0; Vector2 hereAt{0,0}; bool hasSlots = false; auto sane = [](double v, double low, double high, double other){ return v >= low && v <= high ? v : other; }; // a damaged file can't break the game
     while (f.at + 8 <= f.v.size()){
         std::string tag((const char*)&f.v[f.at], 4); f.at += 4; uint32_t n = f.get<uint32_t>(); if (f.at + n > f.v.size()) break; Blob b; b.v.assign(f.v.begin()+f.at, f.v.begin()+f.at+n); f.at += n;
         if (tag == "BASE"){ SV.seed = b.get<uint32_t>(); SV.time = sane(b.get<double>(), 0, 1e10, 0); at.x = b.get<float>(); at.y = b.get<float>(); hp = (float)sane(b.get<float>(), 1, 1e4, 100); SV.bombs = (int)sane(b.get<int>(), 0, 1e6, 0); SV.chili = (int)sane(b.get<int>(), 0, 1e6, 0); SV.home = b.get<int>(); SV.bosses = b.get<uint32_t>(); SV.goals |= b.get<uint32_t>(); SV.lonTrip = (float)sane(b.get<float>(), -1e9, 1e9, 0); G.equipped = byId(b.get<int>()); fever = (float)sane(b.get<float>(), 0, 1, 0); }
@@ -3731,12 +3745,12 @@ bool loadSurvival(const std::string& path){
         if (tag == "PLND" && n >= 14 && deg == DEG){ int pl = b.get<uint8_t>(), key = b.get<int>(); Pack p; p.built = b.get<uint8_t>() != 0; p.when = b.get<double>(); p.data.assign(b.v.begin()+b.at, b.v.end()); if (pl > 0 && pl < PL_COUNT && key >= 0 && key < CW*CH){ if (!p.built) globes[pl].packAge.push_back(key); globes[pl].packs[key] = std::move(p); } }
         if (tag == "LAND" && n >= 13 && deg == DEG){ int key = b.get<int>(); Pack p; p.built = b.get<uint8_t>() != 0; p.when = b.get<double>(); p.data.assign(b.v.begin()+b.at, b.v.end()); if (key >= 0 && key < CW*CH){ if (!p.built) packAge.push_back(key); packs[key] = std::move(p); } } }
     landSeed = SV.seed; if (deg != DEG) growWorld(deg, at);
-    if (!(fabsf(at.x) < 1e6f) || !(fabsf(at.y) < 1e6f)) at = HOME; at = { wrapX(at.x), std::clamp(at.y, 8.f, WH-8.f) }; if (SV.camps.empty()) SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.home = std::clamp(SV.home, 0, (int)SV.camps.size()-1); landSeed = SV.seed; SV.hp = std::clamp(hp, 1.f, maxHp()); G.owned[0] = true; if (!G.owned[G.equipped]) G.equipped = 0; for (int k = 0; k < 10; k++) if (G.slot[k] >= 0 && (!G.owned[G.slot[k]] || slotOf(G.slot[k]) != k)) G.slot[k] = -1; if (!hasSlots) bestSlots(); syncGear(); SV.seenN = countSeen(SV.seen);
+    if (!(fabsf(at.x) < 1e6f) || !(fabsf(at.y) < 1e6f)) at = HOME; at = { wrapX(at.x), std::clamp(at.y, 8.f, WH-8.f) }; if (SV.camps.empty()) SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.home = std::clamp(SV.home, 0, (int)SV.camps.size()-1); landSeed = SV.seed; SV.hp = std::clamp(hp, 1.f, maxHp()); G.owned[0] = true; if (!G.owned[G.equipped]) G.equipped = 0; for (int k = 0; k < 10; k++) if (G.slot[k] >= 0 && (!G.owned[G.slot[k]] || slotOf(G.slot[k]) != k)) G.slot[k] = -1; if (!hasSlots) bestSlots(); syncGear(); SV.seenN = countSeen(SV.seen); if (G.free) freeWorld();
     if (here > 0 && here < PL_COUNT && rocketDone() && deg == DEG){ swapGlobeData(here); at = fabsf(hereAt.x) < 1e6f && fabsf(hereAt.y) < 1e6f ? Vector2{ wrapX(hereAt.x), std::clamp(hereAt.y, 8.f, WH-8.f) } : padOf(here); } // you were on another planet
     resetEffects(); enterWorld(at); checkGoals(9); if (deg != DEG) toastSay("the earth is bigger now! your things and buildings came with you", 7); return true;
 }
 void newSurvival(){
-    clearWorld(); SV.seed = landSeed = rnd32() | 1; SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.mark.assign(NMARK, 0); for (int k = 0; k < NW; k++) G.owned[k] = k == 0; G.equipped = 0; bestSlots(); syncGear(); resetEffects(); enterWorld(HOME); goalShown = 0;
+    clearWorld(); SV.seed = landSeed = rnd32() | 1; SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.mark.assign(NMARK, 0); for (int k = 0; k < NW; k++) G.owned[k] = k == 0; G.equipped = 0; if (G.free){ freeWorld(); G.equipped = WP_INDUSTRIAL; } bestSlots(); syncGear(); resetEffects(); enterWorld(HOME); goalShown = G.free ? -1 : 0;
 }
 
 // ---------------- the little life around you ----------------
@@ -3765,27 +3779,31 @@ void soundLevels(float dt){ // tells the sound section how loud the fire, the se
 // ---------------- one moment of survival ----------------
 void uploadGround(){ uploadGrid(ground); }
 bool busyNow(){ return fight.boss >= 0 || deadT >= 0 || wipe.on; }
-bool survivalUI(Vector2 m){ if (craftOpen || mapOpen || paused) return true; if (buildOn){ Rectangle a = buildSlot(0), z = buildSlot(BL_COUNT-1); return CheckCollisionPointRec(m, {a.x-14*uS(), a.y-44*uS(), z.x+z.width-a.x+28*uS(), a.height+70*uS()}); } return false; }
+void openFree(int k){ // the buttons of limitless: 0 map, 1 space, 2 blocks
+    if (paused || busyNow()) return; sfx(SX_WHOOSH, 0.35f, 6); if (k == 2){ buildOn = true; G.tool = 0; return; } mapOpen = true; mapKind = k; shipSel = -1; }
+bool busyMove(){ return deadT >= 0 || wipe.on; } // you are traveling
+bool barShown(){ return G.free && !buildOn && !wipe.on && !mapOpen && mapAnim < 0.05f && (barOpen || !TC.on); } // the tools of limitless
+bool survivalUI(Vector2 m){ if (craftOpen || mapOpen || paused) return true; if (barShown() && m.y > GetScreenHeight() - 176*bigK() && fabsf(m.x - GetScreenWidth()/2.f) < 435*bigK()) return true; if (buildOn){ Rectangle a = buildSlot(0), z = buildSlot(BL_COUNT-1); return CheckCollisionPointRec(m, {a.x-14*uS(), a.y-44*uS(), z.x+z.width-a.x+28*uS(), a.height+70*uS()}); } return false; }
 void survivalMenus(float dt){ // keys that open and close things. also runs while the game is paused
     bool still = wipe.on || deadT >= 0; if (keyHit(KEY_ESCAPE)){ if (craftOpen) craftOpen = false; else if (mapOpen) mapOpen = false; else if (buildOn) buildOn = false; else paused = !paused; sfx(SX_TICK, 0.7f); }
-    if (!paused && !still){ if (keyHit(KEY_E)){ craftOpen = !craftOpen; mapOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 8); } if (keyHit(KEY_R) && (nearShip() || (mapOpen && mapKind))){ mapOpen = !mapOpen; mapKind = 1; shipSel = -1; craftOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 8); } if (keyHit(KEY_M) || keyHit(KEY_TAB)){ mapOpen = !mapOpen; if (mapOpen) mapKind = 0; craftOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 5); } } if (still) craftOpen = mapOpen = buildOn = false;
+    if (!paused && !still){ if (keyHit(KEY_E) && !G.free){ craftOpen = !craftOpen; mapOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 8); } if (keyHit(KEY_R) && (nearShip() || (mapOpen && mapKind) || (G.free && fight.boss < 0))){ mapOpen = !(mapOpen && mapKind); mapKind = 1; shipSel = -1; craftOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 8); } if (keyHit(KEY_M) || keyHit(KEY_TAB)){ mapOpen = !mapOpen; if (mapOpen) mapKind = 0; craftOpen = buildOn = false; sfx(SX_WHOOSH, 0.35f, 5); } } if (still) craftOpen = mapOpen = buildOn = false;
     craftAnim += ((craftOpen ? 1.f : 0.f) - craftAnim)*approach(14, dt); mapAnim += ((mapOpen ? 1.f : 0.f) - mapAnim)*approach(14, dt); if (!paused) stepForging(dt);
 }
 bool survivalKeys(Vector2& in, bool press){ // returns if the weapon may fire
     if (deadT >= 0 || wipe.on){ in = {0,0}; buildOn = false; return false; } bool right = rightHit();
     static int taking = 0; if (!rightHeld()) taking = 0; // right click takes walls or floors, whatever was there first
-    if (keyHit(KEY_B) || (right && !buildOn && !overUI)){ buildOn = !buildOn; sfx(SX_TICK, 0.8f); right = false; }
+    if (keyHit(G.free ? KEY_G : KEY_B) || (right && !buildOn && !overUI && !G.free)){ buildOn = !buildOn; if (G.free) G.tool = 0; sfx(SX_TICK, 0.8f); right = false; }
     if (buildOn){ for (int k = 0; k < BL_COUNT; k++) if (keyHit(k == 9 ? KEY_ZERO : KEY_ONE+k)){ buildBlock = k; sfx(SX_TICK, 0.7f); } if (!overUI){ Vector2 c = tileAt(mouseW); if (right) taking = wallAt(c) ? 1 : 2; static Vector2 lastM{0,0}; static int lastBtn = 0; int btn = taking ? 2 : (aimHeld() ? 1 : 0); Vector2 a = btn == lastBtn && len(mouseW - lastM) < 90 ? lastM : mouseW; int n = (int)(len(mouseW - a)/4) + 1; // no holes when you move the mouse fast
         for (int k = 1; k <= n && btn; k++){ c = tileAt(a + (mouseW - a)*(k/(float)n)); if (btn == 2) removeTile(c, taking == 1); else placeTile(c); } lastM = mouseW; lastBtn = btn; } press = false; }
     if (keyHit(KEY_SPACE) && dashCd <= 0){ if (swimming) air = std::max(0.f, air - 0.12f); dashDir = len(in) > 0 ? in : Vector2{cosf(A.gun), sinf(A.gun)}; dashT = 0.17f; dashCd = 0.85f - 0.07f*SV.gear[GE_BOOTS]; sfx(SX_DASH, 0.8f); A.squash.v += 3; rings.push_back({G.pos, 3, 20, 3, Color{255,170,70,255}}); }
-    if (keyHit(KEY_Q)){ if (SV.bombs > 0){ SV.bombs--; SV.stat[ST_BOMBS]++; Vector2 d = mouseW - G.pos; float l = std::min(len(d), 130.f); bombs.push_back({G.pos, norm(d)*(l*1.95f), 0.95f}); sfx(SX_WHOOSH, 0.5f, 3); } else { toastSay("no bombs. craft some  (e)", 1.4f); sfx(SX_NO); } }
-    if (keyHit(KEY_F)){ if (SV.chili > 0 && SV.hp < maxHp()){ SV.chili--; SV.hp = std::min(maxHp(), SV.hp + 50); sfx(SX_EAT); A.happy = 1.4f; for (int k = 0; k < 22; k++) addBit(B_SPARK, G.pos + rndDir()*5, rndDir()*(20 + 50*frand()), 0.5f, 0.9f, Color{255,90,60,255}, 0); } else { toastSay(SV.chili > 0 ? "you are not hurt" : "no chilis. craft some  (e)", 1.4f); sfx(SX_NO); } }
+    if (keyHit(KEY_Q)){ if (SV.bombs > 0 || G.free){ if (!G.free) SV.bombs--; SV.stat[ST_BOMBS]++; Vector2 d = mouseW - G.pos; float l = std::min(len(d), 130.f); bombs.push_back({G.pos, norm(d)*(l*1.95f), 0.95f}); sfx(SX_WHOOSH, 0.5f, 3); } else { toastSay("no bombs. craft some  (e)", 1.4f); sfx(SX_NO); } }
+    if (keyHit(KEY_F) && !G.free){ if (SV.chili > 0 && SV.hp < maxHp()){ SV.chili--; SV.hp = std::min(maxHp(), SV.hp + 50); sfx(SX_EAT); A.happy = 1.4f; for (int k = 0; k < 22; k++) addBit(B_SPARK, G.pos + rndDir()*5, rndDir()*(20 + 50*frand()), 0.5f, 0.9f, Color{255,90,60,255}, 0); } else { toastSay(SV.chili > 0 ? "you are not hurt" : "no chilis. craft some  (e)", 1.4f); sfx(SX_NO); } }
     return press && dashT <= 0;
 }
 float cruise = 0; // 0..1: flying without shooting gets faster and faster
 void stepCruise(float dt){
     bool go = len(G.vel) > 80 && !A.fire && indoor < 0.4f && hurtCd <= 0 && fight.boss < 0 && deadT < 0 && !swimming; cruise = std::clamp(cruise + (go ? dt/2.4f : -dt*2.2f), 0.f, 1.f); playerSpeed = 1.2f*(1 + 0.14f*SV.gear[GE_BOOTS])*(1 + 2.0f*cruise*cruise); if (swimming) playerSpeed = 0.62f; if (inBoat){ static const float K[4] = {1, 1.05f, 1.25f, 1.5f}; playerSpeed *= K[SV.gear[GE_BOAT]]; }
-    if (cruise < 0.5f || !SV.gear[GE_BOOTS]) return; Vector2 d = norm(G.vel), c = G.pos + d*5; int n = 0; // with jet boots you smash through trees at full speed
+    if (cruise < 0.5f || !SV.gear[GE_BOOTS] || (G.free && (G.tool || buildOn))) return; Vector2 d = norm(G.vel), c = G.pos + d*5; int n = 0; // with jet boots you smash through trees at full speed
     for (int y = (int)c.y-9; y <= c.y+9; y++) for (int x = (int)c.x-9; x <= c.x+9; x++){ if (!solidW(x, y) || !isPlant(G.map.mat[y*W+x]) || len(Vector2{x+0.5f, y+0.5f} - c) > 9.2f) continue; destroyCell(G.map, nullptr, y*W+x, d*(40 + 70*frand()) + rndDir()*40, 0); n++; }
     if (n > 12) jolt(0.07f); if (cruise > 0.85f && frand() < dt*70) addPuff(P_FIRE, G.pos - d*6 + rndDir()*3, d*-26 + rndDir()*8, 0.3f + 0.2f*frand(), 3.4f, 1, 1, 0.55f);
 }
@@ -3851,7 +3869,7 @@ void loadChars(const char* path = "saves/characters.txt", int join = 0){ // join
 void openChars(Screen back){ charsBack = back; go(S_CHARS); sfx(SX_WHOOSH, 0.35f, 8); }
 void checkAchs(float dt){ // looks a few times per second if you did something great
     static float t = 0; t += dt; if (!achNews.empty() && !craftOpen && !mapOpen){ achT += dt; if (achT > 4.2f){ achNews.erase(achNews.begin()); achT = 0; } } if (t < 0.3f) return; t = 0; bool got = false;
-    for (int k = 1; k < NCHAR; k++){ AchState& a = achs[k]; if (a.open || ACHS[k].mode != G.mode) continue; a.best = std::max(a.best, ACHS[k].now()); if (a.best < ACHS[k].need) continue; a.best = ACHS[k].need; a.open = got = true; if (achNews.empty()) achT = 0; achNews.push_back(k); }
+    for (int k = 1; k < NCHAR; k++){ AchState& a = achs[k]; if (a.open || ACHS[k].mode != (limitless() ? MODE_LIMITLESS : MODE_SURVIVAL)) continue; a.best = std::max(a.best, ACHS[k].now()); if (a.best < ACHS[k].need) continue; a.best = ACHS[k].need; a.open = got = true; if (achNews.empty()) achT = 0; achNews.push_back(k); }
     if (got){ saveChars(); sfx(SX_WIN, 0.8f); A.happy = 2; }
 }
 void drawAchNews(){ // slides in from the right: you have a new character
