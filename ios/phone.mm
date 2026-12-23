@@ -40,17 +40,17 @@ void phoneQuit(){} // iphone apps never close themselves
 
 // ---- a window with the keyboard
 static std::mutex lockText; static std::string written; static bool hasText = false, asking = false;
-void phoneAsk(const char* title, const std::string& text, bool digits){
+void phoneAsk(const char* title, const std::string& text, int kind){
     if (asking || !win.rootViewController) return; asking = true;
     UIAlertController* a = [UIAlertController alertControllerWithTitle:@(title) message:nil preferredStyle:UIAlertControllerStyleAlert]; NSString* old = @(text.c_str());
-    [a addTextFieldWithConfigurationHandler:^(UITextField* f){ f.text = old; f.keyboardType = digits ? UIKeyboardTypeNumberPad : UIKeyboardTypeEmailAddress; f.textContentType = digits ? UITextContentTypeOneTimeCode : UITextContentTypeEmailAddress;
+    [a addTextFieldWithConfigurationHandler:^(UITextField* f){ f.text = old; f.keyboardType = kind == 1 ? UIKeyboardTypeNumberPad : kind == 2 ? UIKeyboardTypeASCIICapable : UIKeyboardTypeEmailAddress; if (kind != 2) f.textContentType = kind == 1 ? UITextContentTypeOneTimeCode : UITextContentTypeEmailAddress;
         f.autocapitalizationType = UITextAutocapitalizationTypeNone; f.autocorrectionType = UITextAutocorrectionTypeNo; f.returnKeyType = UIReturnKeyDone; }];
     __weak UIAlertController* w = a;
     [a addAction:[UIAlertAction actionWithTitle:@"cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction*){ asking = false; }]];
     UIAlertAction* ok = [UIAlertAction actionWithTitle:@"ok" style:UIAlertActionStyleDefault handler:^(UIAlertAction*){ NSString* s = w.textFields.firstObject.text ?: @""; if (s.length > 100) s = [s substringToIndex:100]; std::lock_guard<std::mutex> g(lockText); written = s.UTF8String ?: ""; hasText = true; asking = false; }];
     [a addAction:ok]; a.preferredAction = ok; [win.rootViewController presentViewController:a animated:YES completion:nil];
 #ifdef TEST_TAPS // the test can't use the keyboard, so the text writes itself
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5*NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ std::lock_guard<std::mutex> g(lockText); written = digits ? "123456" : "me@test.dev"; hasText = true; asking = false; [a dismissViewControllerAnimated:YES completion:nil]; });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5*NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ std::lock_guard<std::mutex> g(lockText); written = kind == 1 ? "123456" : kind == 2 ? "Fire Land" : "me@test.dev"; hasText = true; asking = false; [a dismissViewControllerAnimated:YES completion:nil]; });
 #endif
 }
 bool phoneAnswer(std::string& text){ std::lock_guard<std::mutex> g(lockText); if (!hasText) return false; text = written; hasText = false; return true; }

@@ -1727,6 +1727,7 @@ void drawEmbers(float dt, int sw, int sh, float rate){
     embers.erase(std::remove_if(embers.begin(), embers.end(), [](const Ember& e){ return e.life <= 0; }), embers.end());
 }
 
+bool field(Rectangle r, std::string& s, const char* hint, size_t most, int kind, float f); void center(const char* t, float x, float y, float f, Color c, bool bold = false);
 int charsOpen(); void openChars(Screen back); void drawOnlineChip(float u, float e), onlineDeleted(const std::string& path), onlineSaved(); std::string onlineLine();
 void drawMenu(){
     int sw = GetScreenWidth(), sh = GetScreenHeight(); float t = (float)GetTime(), u = std::min(sh/1080.f, sw/1300.f); menuT += uiDt; // u: the whole menu grows with the window
@@ -1762,16 +1763,36 @@ void drawMenu(){
     drawOnlineChip(u, easeOut(menuT*2.f - 0.8f));
     const char* beta = say("beta build  -  f11 fullscreen", "beta build"); float f = std::max(14.f, 20*u); panel({14*u, sh - f*2.4f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 14*u + 0.8f*f, sh - f*2.0f, f, Color{220,196,180,220});
 }
+// ---- the name of a world is the name of its file
+std::string namePath(Mode m, const std::string& name){ return "saves/" + std::string(MODE_PREFIX[m]) + name + ".sav"; }
+std::string cleanName(std::string s){ size_t a = s.find_first_not_of(' '); if (a == std::string::npos) return ""; s = s.substr(a, s.find_last_not_of(' ') - a + 1); for (size_t k; (k = s.find("  ")) != std::string::npos; ) s.erase(k, 1); return s; }
+bool renameWorld(const std::string& from, const std::string& to){ // for the internet it is: the old world is deleted, a new one is there
+    std::error_code ec; if (fs::exists(to, ec)) return false; fs::rename(from, to, ec); if (ec) return false;
+    if (fs::exists(from + ".old", ec) && !fs::exists(to + ".old", ec)) fs::rename(from + ".old", to + ".old", ec); // the copy from the small earth moves too
+    onlineDeleted(from); onlineSaved(); return true; }
+int naming = 0; std::string nameText, nameHint, nameOld, nameBad; // 1 a new world, 2 another name for an old one (nameOld = its file)
+void drawNaming(){ // the window where you write the name
+    float sw = GetScreenWidth()/uiK, sh = GetScreenHeight()/uiK, x = sw/2, y = std::max(10.f, sh/2 - 190); panel({x-300, y, 600, 300}); center(naming == 1 ? "name your new world" : "rename your world", x, y+26, 36, ACC, true);
+    std::string was = nameText; bool en = field({x-240, y+88, 480, 58}, nameText, nameHint.c_str(), 24, 2, 26); if (nameText != was) nameBad.clear();
+    if (!nameBad.empty()) center(nameBad.c_str(), x, y+158, 18, Color{255,130,100,255}); else center("letters, numbers, spaces and - _ ( )", x, y+158, 17, Color{186,160,150,255});
+    bool ok = button({x+10, y+204, 230, 56}, naming == 1 ? "start" : "save", true, 22) || en; if (button({x-240, y+204, 230, 56}, "cancel", true, 22) || keyHit(KEY_ESCAPE)){ naming = 0; return; } if (!ok) return;
+    std::string n = cleanName(nameText); if (n.empty()) n = nameHint; std::string p = namePath(menuMode, n); std::error_code ec;
+    if (naming == 2 && p == namePath(menuMode, nameHint)){ naming = 0; return; } // the same name
+    if (fs::exists(p, ec)){ nameBad = "you already have a world with this name"; return; }
+    if (naming == 1){ naming = 0; newGame(menuMode, n); go(S_GAME); paused = false; }
+    else if (renameWorld(nameOld, p)){ naming = 0; deleteArmed = -1; } else nameBad = "this did not work. try another name";
+}
 void drawSaves(){
     { int sw = GetScreenWidth(), sh = GetScreenHeight(); menuT += uiDt; float fh = menuFire.h*(float)sw/menuFire.w; menuFire.step(uiDt, 0.45f); menuFire.draw({0, sh-fh, (float)sw, fh}, 0.55f);
     drawEmbers(uiDt, sw, sh, 8); }
     UiZoom z(bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
+    if (menuT < 0.1f) naming = 0; if (naming){ drawNaming(); return; }
     std::string h = std::string(MODE_NAME[menuMode]);
     float he = easeOut(menuT*3);
     txt(h.c_str(), sw/2 - tw(h.c_str(),44)/2, 40 - (1-he)*20, 44, fade(ACC, he));
     txtR("your worlds", sw/2 - tw("your worlds",20)/2, 92, 20, fade(Color{170,170,190,255}, he));
     auto saves = listSaves(menuMode);
-    float bw = 560, bx = sw/2 - bw/2; const float top = 130, bottom = sh-150.f;
+    float bw = std::min(720.f, sw - 40.f), bx = sw/2 - bw/2; const float top = 130, bottom = sh-150.f;
     if (saves.empty()) txtR("no worlds yet - make one!", sw/2 - tw("no worlds yet - make one!",20)/2, 155, 20, GRAY);
     // the list scrolls with the mouse wheel
     static float scroll = 0, scrollTo = 0; float most = std::max(0.f, saves.size()*66.f - (bottom-top)); if (menuT < 0.1f) scroll = scrollTo = 0;
@@ -1781,8 +1802,9 @@ void drawSaves(){
         float y = top + 5 + k*66 - scroll; if (y < top-66 || y > bottom) continue; bool inside = y > top-10 && y+56 < bottom+10;
         float e = easeOut(menuT*3 - std::min(k,12)*0.08f); bx = sw/2 - bw/2 + (1-e)*80;
         std::string nm = fs::path(saves[k]).stem().string().substr(strlen(MODE_PREFIX[menuMode]));
-        panel({bx,y,bw,56}, e); txt(nm.c_str(), bx+22, y+15, 24, fade(RAYWHITE, e));
-        if (button({bx+bw-250,y+8,110,38}, "play", inside)) { if (loadGame(saves[k])) { go(S_GAME); paused=false; } }
+        panel({bx,y,bw,56}, e); float nf = std::min(24.f, 24.f*(bw-402)/std::max(1, tw(nm.c_str(), 24))); txt(nm.c_str(), bx+22, y+27-nf/2, nf, fade(RAYWHITE, e)); // long names get smaller
+        if (button({bx+bw-250,y+8,110,38}, "rename", inside)) { naming = 2; nameOld = saves[k]; nameHint = nameText = nm; nameBad.clear(); }
+        if (button({bx+bw-370,y+8,110,38}, "play", inside)) { if (loadGame(saves[k])) { go(S_GAME); paused=false; } }
         if (button({bx+bw-130,y+8,120,38}, deleteArmed==k ? "sure?" : "delete", inside)) {
             if (deleteArmed==k){ fs::remove(saves[k]); onlineDeleted(saves[k]); deleteArmed=-1; } else deleteArmed=k; }
     }
@@ -1791,7 +1813,7 @@ void drawSaves(){
     bx = sw/2 - bw/2;
     if (button({bx, (float)sh-130, bw, 54}, "+  new world", true, 22)){
         int n = 1; while (fs::exists("saves/" + std::string(MODE_PREFIX[menuMode]) + "world " + std::to_string(n) + ".sav")) n++;
-        newGame(menuMode, "world " + std::to_string(n)); go(S_GAME); paused=false;
+        naming = 1; nameHint = "world " + std::to_string(n); nameText.clear(); nameBad.clear(); // nothing written = this name
     }
     { std::string l = onlineLine(); if (!l.empty()) txtR(l.c_str(), bx + 180, sh-52.f, 17, Color{190,170,160,255}); }
     if (button({bx, (float)sh-66, 160, 46}, "back") || keyHit(KEY_ESCAPE)) go(S_MENU);
@@ -1915,7 +1937,7 @@ void gameDraw(float dt){
     { UiZoom z(TC.on ? (surv ? uS() : limK()) : surv ? std::max(1.f, GetScreenHeight()/1080.f) : bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
     float slide = (1-easeOut(menuT*2.2f - 0.3f))*110; // the hud slides in
     if (lim){
-        if (!TC.on){ panel({14,14-slide,360,48}); txt(("LIMITLESS  -  " + G.worldName).c_str(), 30, 27-slide, 20, ACC); }
+        if (!TC.on){ std::string l = "LIMITLESS  -  " + G.worldName; panel({14, 14-slide, std::max(360.f, tw(l.c_str(), 20) + 32.f), 48}); txt(l.c_str(), 30, 27-slide, 20, ACC); }
         if (barOpen || !TC.on) drawLimitlessBar();
     }
     if (!surv && !TC.on) txtR("wasd move   mouse aim   click fire   wheel zoom   esc menu", 18, 70 - slide, 15, Color{150,150,170,170});
@@ -3669,7 +3691,7 @@ void onlineStart(){ if (onlineUrl.empty()) return; std::string z; if (!readAll("
 
 std::string ago(double s){ if (s < 90) return "just now"; char b[40]; if (s < 5400) snprintf(b, 40, "%.0f minutes ago", s/60); else if (s < 129600) snprintf(b, 40, "%.0f hours ago", s/3600); else snprintf(b, 40, "%.0f days ago", s/86400); return b; }
 double utcSec(const std::string& w){ int y, mo, d, h, m, s; if (sscanf(w.c_str(), "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &m, &s) != 6) return 0; y -= mo <= 2; int era = y/400, yo = y - era*400, doy = (153*(mo + (mo > 2 ? -3 : 9)) + 2)/5 + d-1, doe = yo*365 + yo/4 - yo/100 + doy; return (era*146097.0 + doe - 719468)*86400 + h*3600 + m*60 + s; }
-void center(const char* t, float x, float y, float f, Color c, bool bold = false){ if (bold) txt(t, x - tw(t, f)/2.f, y, f, c); else txtR(t, x - MeasureTextEx(fReg, t, f, f*0.02f).x/2, y, f, c); }
+void center(const char* t, float x, float y, float f, Color c, bool bold){ if (bold) txt(t, x - tw(t, f)/2.f, y, f, c); else txtR(t, x - MeasureTextEx(fReg, t, f, f*0.02f).x/2, y, f, c); }
 void pageBack(){ int sw = GetScreenWidth(), sh = GetScreenHeight(); menuT += uiDt; float fh = menuFire.h*(float)sw/menuFire.w; menuFire.step(uiDt, 0.45f); menuFire.draw({0, sh-fh, (float)sw, fh}, 0.55f); drawEmbers(uiDt, sw, sh, 8); }
 void drawAsk(){ // the same world was played on two devices
     pageBack(); UiZoom z(bigK()); float sw = GetScreenWidth()/uiK, sh = GetScreenHeight()/uiK, x = sw/2, y = sh/2 - 200; Ask a = asks[0]; std::string nm = a.name.substr(0, a.name.size()-4); size_t u = nm.find('_'); nm = nm.substr(0, u) + ": " + nm.substr(u+1); double now = (double)time(0); panel({x-330, y, 660, 400}); center("which one do you want?", x, y+26, 34, ACC, true); center(nm.c_str(), x, y+76, 24, RAYWHITE, true); center("this world was played on two devices", x, y+112, 19, Color{216,190,176,255});
@@ -3679,9 +3701,9 @@ void drawAsk(){ // the same world was played on two devices
     else { std::error_code ec; if (pick == 2) ok = putAway(a.name); else { std::string s = "saves/" + a.name.substr(0, a.name.size()-4) + " copy", to = s + ".sav"; for (int n = 2; fs::exists(to, ec) && n < 999; n++) to = s + " " + std::to_string(n) + ".sav"; fs::rename(old, to, ec); ok = !ec; } if (ok) known.erase(a.name); }
     if (ok){ asks.erase(asks.begin()); saveKnown(); syncWant = true; syncNext = 0; }
 }
-bool field(Rectangle r, std::string& s, const char* hint, size_t most, bool digits, float f){ // a box to write in. true = enter
-    auto add = [&](int c){ if (s.size() < most && (digits ? c >= '0' && c <= '9' : c > 32 && c < 127)) s += (char)tolower(c); }; for (int c; (c = GetCharPressed()) > 0; ) add(c); if ((keyHit(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) && !s.empty()) s.pop_back(); if ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && keyHit(KEY_V)){ const char* c = GetClipboardText(); for (int k = 0; c && c[k] && k < 200; k++) add((unsigned char)c[k]); }
-    if (TC.on){ if (tapped() && CheckCollisionPointRec(mouseUi(), r)) phoneAsk(hint, s, digits); std::string a; if (phoneAnswer(a)){ s.clear(); for (unsigned char c : a) add(c); } }
+bool field(Rectangle r, std::string& s, const char* hint, size_t most, int kind, float f){ // a box to write in. kind: 0 email, 1 numbers, 2 name of a world. true = enter
+    const bool digits = kind == 1;     auto add = [&](int c){ if (s.size() < most && (digits ? c >= '0' && c <= '9' : kind == 2 ? c > 0 && c < 127 && (isalnum(c) || strchr(" ()_-", c)) : c > 32 && c < 127)) s += (char)tolower(c); }; for (int c; (c = GetCharPressed()) > 0; ) add(c); if ((keyHit(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) && !s.empty()) s.pop_back(); if ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && keyHit(KEY_V)){ const char* c = GetClipboardText(); for (int k = 0; c && c[k] && k < 200; k++) add((unsigned char)c[k]); }
+    if (TC.on){ if (tapped() && CheckCollisionPointRec(mouseUi(), r)) phoneAsk(kind == 2 ? "name of the world" : hint, s, kind); std::string a; if (phoneAnswer(a)){ s.clear(); for (unsigned char c : a) add(c); } }
     DrawRectangleRounded(r, 0.3f, 8, Color{12,8,10,255}); DrawRectangleRoundedLinesEx(r, 0.3f, 8, 2, ACC); float w = (float)tw(s.c_str(), f), x = std::min(r.x + 18, r.x + r.width - 24 - w), y = r.y + r.height/2 - f/2; if (digits) x = r.x + r.width/2 - w/2; BeginScissorMode((int)((r.x+6)*uiK), (int)(r.y*uiK), (int)((r.width-12)*uiK), (int)(r.height*uiK)); if (s.empty()) center(hint, r.x + r.width/2, y, f, Color{130,110,106,255}); else txt(s.c_str(), x, y, f, RAYWHITE); if (fmodf((float)GetTime(), 1) < 0.55f && !s.empty()) DrawRectangleRec({x + w + 3, y, 2, f}, ACC); EndScissorMode(); return keyHit(KEY_ENTER) || keyHit(KEY_KP_ENTER); }
 std::string mailText, codeText; bool wipeSure = false;
 std::string onlineState(){ return job && job->kind == J_SYNC ? "saving online ..." : onlineBad ? onlineMsg : !asks.empty() ? "please choose a world" : syncLast < 0 ? "not saved online yet" : "saved online " + ago(clockSec() - syncLast); }
@@ -3692,9 +3714,9 @@ void drawAccount(){
     else if (acc.in()){ center("your account", x, y+30, 38, ACC, true); center(acc.email.c_str(), x, y+92, 24, RAYWHITE, true); std::string st = onlineState(); center(st.c_str(), x, y+130, 18, onlineBad ? Color{255,130,100,255} : soft); center("sign in with the same email on another device to play there", x, y+162, 17, soft);
         if (button({x-240, y+204, 480, 54}, "save online now", !busy, 22)){ syncWant = true; syncNext = 0; onlineBad = false; onlineMsg.clear(); } if (button({x-240, y+274, 230, 50}, "sign out", !busy)){ startJob(J_OUT); launch(); }
         if (button({x+10, y+274, 230, 50}, wipeSure ? "really delete?" : "delete account", !busy)){ if (wipeSure){ startJob(J_WIPE); launch(); wipeSure = false; } else wipeSure = true; } center(wipeSure ? "this deletes your email and all online worlds forever. this device keeps its worlds" : "signing out keeps your worlds on this device", x, y+346, 15, wipeSure ? Color{255,150,120,255} : soft); }
-    else if (codeSent < 0){ center("sign in", x, y+30, 38, ACC, true); center("play on all your devices with the same progress", x, y+86, 19, soft); bool en = field({x-240, y+134, 480, 58}, mailText, "your email", 100, false, 24), good = mailText.find('@') != std::string::npos && mailText.find('@') > 0 && mailText.rfind('.') != std::string::npos && mailText.rfind('.') > mailText.find('@')+1 && mailText.back() != '.';
+    else if (codeSent < 0){ center("sign in", x, y+30, 38, ACC, true); center("play on all your devices with the same progress", x, y+86, 19, soft); bool en = field({x-240, y+134, 480, 58}, mailText, "your email", 100, 0, 24), good = mailText.find('@') != std::string::npos && mailText.find('@') > 0 && mailText.rfind('.') != std::string::npos && mailText.rfind('.') > mailText.find('@')+1 && mailText.back() != '.';
         if ((button({x-240, y+210, 480, 56}, busy ? "sending ..." : "send me a code", good && !busy, 22) || en) && good && !busy){ onlineMsg.clear(); codeText.clear(); startJob(J_SEND); job->email = mailText; launch(); } say(y+284); center("new here? this makes your account. no password needed", x, y+328, 16, soft); center("your email is only used to sign in. your worlds are stored online", x, y+352, 16, soft); }
-    else { center("write the code", x, y+30, 38, ACC, true); std::string l = "we sent it to " + mailText; center(l.c_str(), x, y+86, 19, soft); bool en = field({x-160, y+130, 320, 66}, codeText, "code", 10, true, 34), good = codeText.size() >= 6; if ((button({x-240, y+214, 480, 56}, busy ? "one moment ..." : "sign in", good && !busy, 22) || en) && good && !busy){ onlineMsg.clear(); startJob(J_CODE); job->email = mailText; job->code = codeText; launch(); } say(y+286);
+    else { center("write the code", x, y+30, 38, ACC, true); std::string l = "we sent it to " + mailText; center(l.c_str(), x, y+86, 19, soft); bool en = field({x-160, y+130, 320, 66}, codeText, "code", 10, 1, 34), good = codeText.size() >= 6; if ((button({x-240, y+214, 480, 56}, busy ? "one moment ..." : "sign in", good && !busy, 22) || en) && good && !busy){ onlineMsg.clear(); startJob(J_CODE); job->email = mailText; job->code = codeText; launch(); } say(y+286);
         int left = (int)ceil(60 - (clockSec() - codeSent)); std::string again = left > 0 ? "new code in " + std::to_string(left) : "send a new code"; if (button({x-240, y+322, 230, 46}, again.c_str(), left <= 0 && !busy, 18)){ onlineMsg.clear(); codeText.clear(); startJob(J_SEND); job->email = mailText; launch(); } if (button({x+10, y+322, 230, 46}, "other email", !busy, 18)){ codeSent = -100; onlineMsg.clear(); } center("nothing there? look in the spam folder", x, y+384, 15, soft); }
     if (button({x-100, y+440, 200, 48}, "back") || keyHit(KEY_ESCAPE)) go(S_MENU);
 }
