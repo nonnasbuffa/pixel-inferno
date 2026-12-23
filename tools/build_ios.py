@@ -94,7 +94,9 @@ jobs = [[*C, *(['-x', 'objective-c', '-fno-objc-arc'] if n == 'raudio' else []),
 jobs += [[*CPP, *extra, '-Dmain=gameMain', '-c', ROOT + '/src/main.cpp', '-o', O + '/main.o'], [*CPP, *extra, '-fobjc-arc', '-c', ROOT + '/ios/phone.mm', '-o', O + '/phone.o']]
 with ThreadPoolExecutor(4) as ex: list(ex.map(lambda j: run(*j), jobs))
 fw = [x for f in ('UIKit', 'Foundation', 'CoreFoundation', 'CoreGraphics', 'QuartzCore', 'OpenGLES', 'AVFoundation', 'AudioToolbox', 'CoreAudio', 'GameController', 'CoreMotion', 'CoreVideo', 'Security') for x in ('-framework', f)]
-run('xcrun', '--sdk', SDK, 'clang++', '-target', TARGET, '-isysroot', ROOTSDK, *sorted(glob.glob(O + '/*.o')), PRE + '/lib/libSDL2.a', '-Wl,-dead_strip', *fw, '-weak_framework', 'CoreHaptics', '-o', APP + '/pixelinferno'); run('xcrun', 'strip', '-x', APP + '/pixelinferno')
+rights = []
+if TEST: plistlib.dump({'application-identifier': 'TEST.com.pixelinferno.game', 'keychain-access-groups': ['TEST.com.pixelinferno.game']}, open(OUT + '/rights.plist', 'wb')); rights = ['-Wl,-sectcreate,__TEXT,__entitlements,' + OUT + '/rights.plist'] # the simulator reads the rights (keychain) from here. on a real iphone they come with the signature
+run('xcrun', '--sdk', SDK, 'clang++', '-target', TARGET, '-isysroot', ROOTSDK, *sorted(glob.glob(O + '/*.o')), PRE + '/lib/libSDL2.a', '-Wl,-dead_strip', *fw, *rights, '-weak_framework', 'CoreHaptics', '-o', APP + '/pixelinferno'); run('xcrun', 'strip', '-x', APP + '/pixelinferno')
 
 # ---- icon, description, one file
 ic = os.path.join(OUT, 'Assets.xcassets', 'AppIcon.appiconset'); os.makedirs(ic); shutil.copy(ROOT + '/ios/icon.png', ic + '/icon.png')
