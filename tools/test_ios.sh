@@ -4,7 +4,7 @@ set -u; mkdir -p shots; APP="build_ios/test/Payload/pixel inferno.app"; ID=com.p
 python3 tools/test_server.py 8123 > /dev/null 2>&1 & SERVER=$!
 DEV=$(xcrun simctl create test "${PHONE:-iPhone 16}") || exit 1; xcrun simctl bootstatus "$DEV" -b > /dev/null; xcrun simctl install "$DEV" "$APP" || exit 1
 #          survival           new world          fly                     shoot                   craft                close                menu                 save & quit       back                 sign in              email             send              code              sign in
-export SIMCTL_CHILD_PIXEL_TAPS="7 .5 .618 .5 .618 .15;10 .5 .838 .5 .838 .15;17 .159 .794 .21 .794 2;21 .841 .794 .841 .69 4;27 .5675 .054 .5675 .054 .15;31 .897 .067 .897 .067 .15;34 .743 .054 .743 .054 .15;37 .5 .571 .5 .571 .15;41 .347 .929 .347 .929 .15;44 .925 .953 .925 .953 .15;47 .5 .407 .5 .407 .15;53 .5 .528 .5 .528 .15;57 .5 .41 .5 .41 .15;63 .5 .53 .5 .53 .15"
+export SIMCTL_CHILD_PIXEL_TAPS="7 .5 .618 .5 .618 .15;10 .5 .838 .5 .838 .15;17 .159 .794 .21 .794 2;21 .841 .794 .841 .69 4;27 .5675 .054 .5675 .054 .15;31 .888 .067 .888 .067 .15;34 .743 .054 .743 .054 .15;37 .5 .571 .5 .571 .15;41 .347 .929 .347 .929 .15;44 .925 .953 .925 .953 .15;47 .5 .407 .5 .407 .15;53 .5 .528 .5 .528 .15;57 .5 .41 .5 .41 .15;63 .5 .53 .5 .53 .15"
 xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$DEV" $ID; T0=$(python3 -c 'import time;print(time.time())')
 now(){ python3 -c "import time;print('%05.1f'%(time.time()-$T0))"; }
 shot(){ xcrun simctl io "$DEV" screenshot --type=jpeg "shots/$1.jpg" > /dev/null 2>&1; }
