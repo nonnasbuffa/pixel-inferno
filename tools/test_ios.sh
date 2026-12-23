@@ -8,7 +8,7 @@ export SIMCTL_CHILD_PIXEL_TAPS="7 .5 .618 .5 .618 .15;10 .5 .838 .5 .838 .15;17 
 xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$DEV" $ID; T0=$(python3 -c 'import time;print(time.time())')
 now(){ python3 -c "import time;print('%05.1f'%(time.time()-$T0))"; }
 shot(){ xcrun simctl io "$DEV" screenshot --type=jpeg "shots/$1.jpg" > /dev/null 2>&1; }
-while [ "$(now | cut -d. -f1 | sed 's/^0*//')" -lt 95 ] 2>/dev/null || [ "$(now | cut -d. -f1)" = 000 ]; do shot "$(now)"; sleep 0.8; done
+while [ "$(now | cut -d. -f1 | sed 's/^0*//')" -lt 100 ] 2>/dev/null || [ "$(now | cut -d. -f1)" = 000 ]; do shot "$(now)"; sleep 1.5; done
 DATA=$(xcrun simctl get_app_container "$DEV" $ID data); SAVES="$DATA/Library/Application Support/saves"
 PID=$(xcrun simctl spawn "$DEV" launchctl list | grep $ID | cut -f1)
 xcrun simctl launch "$DEV" com.apple.Preferences > /dev/null; sleep 4; shot away; ls -la "$SAVES" | tee shots/saves.txt
