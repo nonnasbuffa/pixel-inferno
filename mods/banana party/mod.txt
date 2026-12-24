@@ -1,0 +1,26 @@
+name = banana party
+by = pixel inferno
+about = yellow fire, a banana blaster and a very yellow lighter
+version = 1
+
+[fire]
+of = orange
+dark = 120 90 10
+middle = 255 214 30
+bright = 255 250 190
+
+[new weapon]
+name = banana blaster
+like = dragon shotgun
+power = x1.3
+spread = x1.2
+size = x1.4
+color = 255 224 60
+fire = gold
+price = wood 400, amber 30, stone 200
+about = three bunches of fire. smells like bananas
+
+[weapon]
+of = lighter
+power = x2
+size = x1.3

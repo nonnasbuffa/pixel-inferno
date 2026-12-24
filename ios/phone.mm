@@ -74,6 +74,22 @@ NetReply netSend(const char* method, const std::string& url, const std::vector<s
     return r;
 }
 
+// ---- the line that stays open for playing with friends
+@interface Line : NSObject <NSURLSessionWebSocketDelegate> { @public std::mutex m; std::vector<std::string> in; size_t at; int state; } @property (strong) NSURLSession* s; @property (strong) NSURLSessionWebSocketTask* t; - (void)read; - (void)stop:(BOOL)now; @end
+@implementation Line
+- (void)read { __weak Line* w = self; [self.t receiveMessageWithCompletionHandler:^(NSURLSessionWebSocketMessage* q, NSError* e){ Line* l = w; if (!l) return; if (e || !q){ [l stop:YES]; return; } { std::lock_guard<std::mutex> g(l->m); if (l->in.size() - l->at < 4000){ if (q.type == NSURLSessionWebSocketMessageTypeString) l->in.push_back(q.string.UTF8String ?: ""); else l->in.push_back(std::string((const char*)q.data.bytes, q.data.length)); } } [l read]; }]; }
+- (void)stop:(BOOL)now { { std::lock_guard<std::mutex> g(m); state = 0; } if (now) [self.s invalidateAndCancel]; else { NSURLSessionWebSocketTask* t = self.t; NSURLSession* s = self.s; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4*NSEC_PER_SEC)), dispatch_get_global_queue(0, 0), ^{ [t cancelWithCloseCode:NSURLSessionWebSocketCloseCodeNormalClosure reason:nil]; [s finishTasksAndInvalidate]; }); } } // the last words still go out
+- (void)URLSession:(NSURLSession*)s webSocketTask:(NSURLSessionWebSocketTask*)t didOpenWithProtocol:(NSString*)p { std::lock_guard<std::mutex> g(m); if (state == 1) state = 2; }
+- (void)URLSession:(NSURLSession*)s webSocketTask:(NSURLSessionWebSocketTask*)t didCloseWithCode:(NSURLSessionWebSocketCloseCode)c reason:(NSData*)r { std::lock_guard<std::mutex> g(m); state = 0; }
+- (void)URLSession:(NSURLSession*)s task:(NSURLSessionTask*)t didCompleteWithError:(NSError*)e { std::lock_guard<std::mutex> g(m); state = 0; }
+@end
+static Line* line = nil;
+void wsClose(){ @autoreleasepool { if (line) [line stop:NO]; line = nil; } }
+void wsOpen(const std::string& url){ wsClose(); if (url.rfind("wss://", 0) != 0 && url.rfind("ws://127.0.0.1:", 0) != 0) return; @autoreleasepool { NSURL* u = [NSURL URLWithString:@(url.c_str())]; if (!u) return; Line* l = [Line new]; l->state = 1; l->at = 0; NSURLSessionConfiguration* c = [NSURLSessionConfiguration ephemeralSessionConfiguration]; c.timeoutIntervalForRequest = 70; l.s = [NSURLSession sessionWithConfiguration:c delegate:l delegateQueue:nil]; l.t = [l.s webSocketTaskWithURL:u]; l.t.maximumMessageSize = 2000000; line = l; [l.t resume]; [l read]; } }
+int wsState(){ if (!line) return 0; std::lock_guard<std::mutex> g(line->m); return line->state; }
+void wsSend(const std::string& text){ if (wsState() != 2) return; @autoreleasepool { Line* l = line; NSString* s = [[NSString alloc] initWithBytes:text.data() length:text.size() encoding:NSUTF8StringEncoding]; if (s) [l.t sendMessage:[[NSURLSessionWebSocketMessage alloc] initWithString:s] completionHandler:^(NSError* e){ if (e){ std::lock_guard<std::mutex> g(l->m); l->state = 0; } }]; } }
+bool wsRead(std::string& text){ if (!line) return false; std::lock_guard<std::mutex> g(line->m); if (line->at >= line->in.size()){ line->in.clear(); line->at = 0; return false; } text = std::move(line->in[line->at++]); return true; }
+
 // ---- the sign in is locked with a key that stays in the keychain of this iphone
 static bool secret(uint8_t out[64], bool make){
     NSDictionary* find = @{ (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword, (__bridge id)kSecAttrService: @"pixel inferno", (__bridge id)kSecAttrAccount: @"signin" };

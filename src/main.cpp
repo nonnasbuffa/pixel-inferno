@@ -64,7 +64,9 @@ enum Mat : uint8_t { M_EMPTY, M_GRASS, M_LEAF, M_WOOD, M_ICE, M_SAND, M_ROCK, M_
     M_LOG, M_HEARTH, M_KILN,
     M_BIRCH, M_PINEWOOD, M_ACAWOOD, M_PALMWOOD, M_CHERRY, M_BAMBOO, M_MAPLEWOOD, M_REDWOOD, M_ROSEWOOD, M_EBONY, M_BAOBAB, M_MANGWOOD, M_BIRCHLEAF, M_MAPLERED, M_MAPLEGOLD, M_REDLEAF, M_ROSELEAF, M_EBONYLEAF, M_BAMBOOLEAF, M_MANGLEAF, M_FERN, M_LAVENDER, M_TULIPS, M_HEATHER, M_BLOSSOM2, M_CORAL, M_CORAL2,
     M_SALT, M_EMERALD, M_RUBY, M_SAPPHIRE, M_DIAMOND, M_JADE, M_AMBER, M_OPAL, M_AMETHYST, M_SULFUR, M_SILVER, M_LAPIS, M_URANIUM, M_METEORITE, M_PEARL, M_REDROCK, M_TORII,  // the trees of the world, precious stones, red rock and painted wood
-    M_MERCROCK, M_VENUSROCK, M_MARSROCK, M_SUNCRUST, M_GRAPHITE, M_COREIRON, M_ACID, M_METALSNOW, M_RUST, M_OLIVINE, M_DRYICE, M_AMMONIA, M_HYDROGEN, M_METALH, M_HELIUM, M_RINGICE, M_METHANE, M_SUPERICE, M_NITROGEN, M_BLUEDIAMOND, M_PLASMA, M_STARCORE, M_COUNT };  // the other planets and the sun
+    M_MERCROCK, M_VENUSROCK, M_MARSROCK, M_SUNCRUST, M_GRAPHITE, M_COREIRON, M_ACID, M_METALSNOW, M_RUST, M_OLIVINE, M_DRYICE, M_AMMONIA, M_HYDROGEN, M_METALH, M_HELIUM, M_RINGICE, M_METHANE, M_SUPERICE, M_NITROGEN, M_BLUEDIAMOND, M_PLASMA, M_STARCORE,
+    M_TIN, M_QUARTZ, M_GARNET, M_FLUORITE, M_MALACHITE, M_TURQUOISE, M_TOPAZ, M_ONYX, M_MOONSTONE, M_COBALT, M_PLATINUM, M_TANZANITE, M_PYELLOW, M_PCREAM, M_PWHITE, M_PPINK, M_PRED, M_PORANGE, M_PTERRA, M_PBLUE, M_PSKY, M_PGREEN, M_PVIOLET, M_PSLATE, M_PDARK, M_PGOLD, // the painted houses of the cities
+    M_COUNT };  // the other planets and the sun
 //                                                                      // campfires, lamps and forges: nothing can burn them. new materials always go at the end: saves store the numbers
 struct MatInfo { const char* name; Color col; int hp; int tier; int value; float flam; float dens; int cond; int cool; };
 // tier = weakest weapon tier that can damage it. flam = chance per second to catch fire from a burning neighbour
@@ -193,12 +195,38 @@ MatInfo MATS[M_COUNT] = {
     {"neptune diamond",{74,128,255,255},84,3,60, 0.f, 2.4f, 46, 9},
     {"sun plasma",{255,170,40,255},   44,3,60, 0.f,  1.0f, 90,  3},
     {"star core",{255,248,206,255},  110,3,60, 0.f,  3.4f, 90,  3},
+    {"tin",{196,206,206,255},18,1,8,0.f,2.0f,46,9},
+    {"quartz",{250,240,248,255},20,1,10,0.f,2.0f,46,9},
+    {"garnet",{168,30,52,255},22,1,14,0.f,2.0f,46,9},
+    {"fluorite",{150,120,250,255},22,1,16,0.f,2.0f,46,9},
+    {"malachite",{18,150,98,255},28,2,20,0.f,2.0f,46,9},
+    {"turquoise",{64,214,204,255},30,2,24,0.f,2.0f,46,9},
+    {"topaz",{255,184,70,255},32,2,28,0.f,2.0f,46,9},
+    {"onyx",{44,40,56,255},36,2,30,0.f,2.0f,46,9},
+    {"moonstone",{196,216,255,255},34,2,32,0.f,2.0f,46,9},
+    {"cobalt",{44,84,200,255},40,3,44,0.f,2.0f,46,9},
+    {"platinum",{226,232,244,255},50,3,70,0.f,2.0f,46,9},
+    {"tanzanite",{92,74,226,255},48,3,80,0.f,2.0f,46,9},
+    {"yellow house",{244,204,92,255},13,1,2,0.f,1.5f,26,10},
+    {"cream house",{236,220,186,255},13,1,2,0.f,1.5f,26,10},
+    {"white house",{244,242,236,255},13,1,2,0.f,1.5f,26,10},
+    {"pink house",{240,164,172,255},13,1,2,0.f,1.5f,26,10},
+    {"red house",{196,58,52,255},13,1,2,0.f,1.5f,26,10},
+    {"orange house",{236,144,70,255},13,1,2,0.f,1.5f,26,10},
+    {"terracotta house",{188,92,60,255},13,1,2,0.f,1.5f,26,10},
+    {"blue house",{58,96,186,255},13,1,2,0.f,1.5f,26,10},
+    {"sky blue house",{132,196,232,255},13,1,2,0.f,1.5f,26,10},
+    {"green house",{84,146,96,255},13,1,2,0.f,1.5f,26,10},
+    {"violet house",{146,104,190,255},13,1,2,0.f,1.5f,26,10},
+    {"slate house",{108,118,140,255},13,1,2,0.f,1.5f,26,10},
+    {"dark house",{54,52,64,255},13,1,2,0.f,1.5f,26,10},
+    {"golden house",{230,180,62,255},13,1,2,0.f,1.5f,26,10},
 };
 bool isTrunk(int m){ return m == M_WOOD || (m >= M_BIRCH && m <= M_MANGWOOD); }
 bool isCoral(int m){ return m == M_CORAL || m == M_CORAL2; }
 bool isPlant(int m){ return m == M_LEAF || m == M_GRASS || m == M_WOOD || (m >= M_PINE && m <= M_SHROOM) || (m >= M_BIRCH && m <= M_CORAL2); }
 bool isLeaf(int m){ return m == M_LEAF || (m >= M_PINE && m <= M_PALM) || (m >= M_BIRCHLEAF && m <= M_BLOSSOM2); }
-bool isJewel(int m){ return (m >= M_SALT && m <= M_PEARL) || (m >= M_GRAPHITE && m <= M_STARCORE); } // the rare stones of the earth and the treasures of space
+bool isJewel(int m){ return (m >= M_SALT && m <= M_PEARL) || (m >= M_GRAPHITE && m <= M_TANZANITE); } // the rare stones of the earth and the treasures of space
 
 
 // ---------------- survival: the ground you fly over ----------------
@@ -206,10 +234,10 @@ bool isJewel(int m){ return (m >= M_SALT && m <= M_PEARL) || (m >= M_GRAPHITE &&
 enum Floor : uint8_t { FL_NONE, FL_DEEP, FL_SEA, FL_SHALLOW, FL_REEF, FL_BEACH, FL_GRASS, FL_FOREST, FL_JUNGLE, FL_SAVANNA, FL_STEPPE, FL_TUNDRA, FL_FLOWER1, FL_FLOWER2, FL_FLOWER3, FL_PETAL, FL_AUTUMN, FL_BIRCHG, FL_BAMBOOG, FL_REDWOODG, FL_HEATH, FL_LAVENDER, FL_TULIPR, FL_TULIPY, FL_TULIPP, FL_FERNG, FL_SWAMP,
     FL_SNOW, FL_ICE, FL_DUNE, FL_REDSAND, FL_GRAVEL, FL_SALT, FL_BADLAND, FL_BLACKSAND, FL_MUD,
     FL_ROAD, FL_LINE, FL_TILE, FL_PLANK, FL_CARPET, FL_ASH, FL_CAVE, FL_CAVEICE, FL_CAVEHOT, FL_POOL, FL_LAVA, // new floors always go at the end: saves store the numbers
-    FL_MERC, FL_MERCD, FL_VENUS, FL_VENUSD, FL_ACID, FL_MARS, FL_MARSD, FL_DRYICE, FL_JUP1, FL_JUP2, FL_JUP3, FL_JUPRED, FL_SAT1, FL_SAT2, FL_RING, FL_URA1, FL_URA2, FL_NEP1, FL_NEP2, FL_NEP3, FL_SUN, FL_SUN2, FL_SUNSPOT, FL_COUNT }; // the other planets
+    FL_MERC, FL_MERCD, FL_VENUS, FL_VENUSD, FL_ACID, FL_MARS, FL_MARSD, FL_DRYICE, FL_JUP1, FL_JUP2, FL_JUP3, FL_JUPRED, FL_SAT1, FL_SAT2, FL_RING, FL_URA1, FL_URA2, FL_NEP1, FL_NEP2, FL_NEP3, FL_SUN, FL_SUN2, FL_SUNSPOT, FL_COBBLE, FL_CREAMT, FL_PITCH, FL_PITCH2, FL_COUNT }; // the other planets
 enum FloorKind : uint8_t { FK_DEEP = 10, FK_SEA = 20, FK_SHALLOW = 30, FK_LAVA = 40, FK_GLITTER = 50, FK_GRASS = 60, FK_GAS = 70, FK_PLASMA = 80, FK_FIRE = 100, FK_PLAIN = 255 }; // tells the shader what moves. FK_FIRE..+100 = burning grass
 struct FloorInfo { Color col; int vary; uint8_t kind; };
-const FloorInfo FLOORS[FL_COUNT] = {
+FloorInfo FLOORS[FL_COUNT] = {
     {{8,9,16,255},0,FK_PLAIN}, {{22,62,120,255},3,FK_DEEP}, {{36,92,158,255},4,FK_SEA}, {{66,146,190,255},5,FK_SHALLOW}, {{70,186,196,255},8,FK_SHALLOW}, {{226,206,150,255},12,FK_PLAIN},
     {{98,166,72,255},13,FK_GRASS}, {{66,126,60,255},14,FK_GRASS}, {{44,118,48,255},16,FK_GRASS}, {{190,172,84,255},14,FK_GRASS}, {{164,170,90,255},14,FK_GRASS}, {{132,134,106,255},14,FK_GRASS},
     {{246,226,96,255},8,FK_GRASS}, {{238,110,120,255},8,FK_GRASS}, {{186,140,240,255},8,FK_GRASS},
@@ -220,6 +248,7 @@ const FloorInfo FLOORS[FL_COUNT] = {
     {{150,138,130,255},16,FK_PLAIN}, {{112,102,100,255},16,FK_PLAIN}, {{206,144,64,255},14,FK_PLAIN}, {{152,92,44,255},14,FK_PLAIN}, {{190,204,48,255},8,FK_SHALLOW}, {{202,100,58,255},14,FK_PLAIN}, {{140,68,46,255},14,FK_PLAIN}, {{232,238,246,255},7,FK_GLITTER},
     {{224,200,164,255},6,FK_GAS}, {{182,122,80,255},6,FK_GAS}, {{240,230,210,255},6,FK_GAS}, {{204,80,50,255},6,FK_GAS}, {{234,210,152,255},5,FK_GAS}, {{204,172,112,255},5,FK_GAS}, {{60,54,66,255},8,FK_GAS},
     {{152,222,228,255},4,FK_GAS}, {{116,194,208,255},4,FK_GAS}, {{58,100,218,255},5,FK_GAS}, {{36,66,168,255},5,FK_GAS}, {{160,194,248,255},5,FK_GAS}, {{255,150,30,255},8,FK_PLASMA}, {{255,196,60,255},8,FK_PLASMA}, {{132,40,14,255},8,FK_PLASMA},
+    {{128,120,116,255},14,FK_PLAIN}, {{206,196,176,255},8,FK_PLAIN}, {{74,168,70,255},5,FK_PLAIN}, {{92,188,84,255},5,FK_PLAIN},
 };
 static inline bool grassy(int f){ return f >= FL_GRASS && f <= FL_SWAMP; }
 static inline bool watery(int f){ return f >= FL_DEEP && f <= FL_REEF; }
@@ -228,14 +257,17 @@ static inline bool caveFloor(int f){ return f >= FL_CAVE && f <= FL_LAVA; }
 // ---------------- survival: what you collect ----------------
 enum Res { R_WOOD, R_FIBER, R_STONE, R_GLASS, R_COAL, R_COPPER, R_IRON, R_GOLD, R_CRYSTAL, R_TITAN, R_OBSIDIAN, R_ICE, R_SCRAP, R_EMBER, R_CROWN, R_FROST, R_MAGMA, R_ZERO,
     R_BIRCH, R_PINE, R_ACACIA, R_PALM, R_CHERRY, R_BAMBOO, R_MAPLE, R_REDWOOD, R_ROSEWOOD, R_EBONY, R_BAOBAB, R_MANGROVE, R_SALT, R_EMERALD, R_RUBY, R_SAPPHIRE, R_DIAMOND, R_JADE, R_AMBER, R_OPAL, R_AMETHYST, R_SULFUR, R_SILVER, R_LAPIS, R_URANIUM, R_METEORITE, R_PEARL, R_CORAL,
-    R_GRAPHITE, R_COREIRON, R_ACID, R_METALSNOW, R_RUST, R_OLIVINE, R_DRYICE, R_AMMONIA, R_HYDROGEN, R_METALH, R_HELIUM, R_RINGICE, R_METHANE, R_SUPERICE, R_NITROGEN, R_BLUEDIAMOND, R_PLASMA, R_STARCORE, R_COUNT }; // new ones always go at the end: saves store them in this order
+    R_GRAPHITE, R_COREIRON, R_ACID, R_METALSNOW, R_RUST, R_OLIVINE, R_DRYICE, R_AMMONIA, R_HYDROGEN, R_METALH, R_HELIUM, R_RINGICE, R_METHANE, R_SUPERICE, R_NITROGEN, R_BLUEDIAMOND, R_PLASMA, R_STARCORE,
+    R_TIN, R_QUARTZ, R_GARNET, R_FLUORITE, R_MALACHITE, R_TURQUOISE, R_TOPAZ, R_ONYX, R_MOONSTONE, R_COBALT, R_PLATINUM, R_TANZANITE, R_SILK, R_STING, R_INK, R_SCALE, R_COUNT }; // new ones always go at the end: saves store them in this order
 const int R_OLD = R_ZERO + 1; bool isWoodRes(int r){ return r == R_WOOD || (r >= R_BIRCH && r <= R_MANGROVE); }
 struct ResInfo { const char* name; Color col; const char* where; }; // where = the help text in the crafting menu
 const ResInfo RES[R_COUNT] = { {"wood",{188,128,74,255},"every normal tree. birch, pine, acacia and palm count too"}, {"fiber",{126,200,90,255},"leaves, bushes, cactus"}, {"stone",{160,160,176,255},"mountains, city houses"}, {"glass",{180,230,244,255},"city windows, desert sand"}, {"coal",{104,104,122,255},"all mountains"}, {"copper",{236,142,84,255},"small mountains, like the alps"}, {"iron",{222,206,196,255},"big mountains: rockies, urals, andes"}, {"gold",{255,214,74,255},"big mountains: rockies, andes, himalaya"}, {"crystal",{206,134,255,255},"deep in the andes and the himalaya"}, {"titanium",{150,216,240,255},"himalaya, some in the andes"}, {"obsidian",{134,96,190,255},"volcanos"}, {"ice",{176,226,250,255},"snow and ice, far north or south"}, {"scrap",{196,170,130,255},"crates in cabins and cities"}, {"ember dust",{255,130,60,255},"cave monsters, chests"},
     {"slime crown",{130,240,110,255},"beat the slime king"}, {"frost core",{130,220,255,255},"beat the frost worm"}, {"magma heart",{255,96,40,255},"beat the magma heart"}, {"zero shard",{190,150,255,255},"beat absolute zero"},
     {"birch wood",{226,220,204,255},"white trees: finland, baltic lands, russia"}, {"pine wood",{142,94,54,255},"dark needle trees: canada, siberia, scandinavia"}, {"acacia wood",{196,104,56,255},"flat trees: african savanna"}, {"palm wood",{178,142,92,255},"warm beaches"}, {"cherry wood",{150,72,78,255},"sakura woods: japan and korea"}, {"bamboo",{142,186,70,255},"bamboo woods: china, taiwan"}, {"maple wood",{172,112,74,255},"autumn woods: east of canada"}, {"redwood",{158,66,40,255},"giant trees: north of california"}, {"rosewood",{196,66,84,255},"south india, madagascar, east of brazil"}, {"ebony",{122,104,126,255},"black trees: cameroon, sri lanka"}, {"baobab wood",{168,136,110,255},"fat trees: madagascar, mozambique, senegal"}, {"mangrove wood",{112,92,62,255},"swamps: bangladesh, florida, borneo"}, {"pink himalayan salt",{248,172,166,255},"only in and around the himalaya"}, {"emerald",{44,204,112,255},"colombia, zambia, brazil"}, {"ruby",{232,38,72,255},"burma, mozambique"}, {"sapphire",{48,96,236,255},"sri lanka, madagascar, east australia, kashmir"}, {"diamond",{206,246,255,255},"south africa, yakutia, north of canada"}, {"jade",{92,186,130,255},"taklamakan, burma, new zealand, guatemala"}, {"amber",{248,164,40,255},"the baltic coast, dominican republic"}, {"opal",{214,226,240,255},"the outback of australia"}, {"amethyst",{166,92,232,255},"uruguay, ural, korea"}, {"sulfur",{236,226,64,255},"volcanos, java, sicily, iceland"}, {"silver",{214,222,234,255},"mexico, bolivia, saxony, nevada"}, {"lapis",{84,120,236,255},"afghanistan, north of chile"}, {"uranium",{140,240,60,255},"niger, kazakhstan, namibia, canada"}, {"meteorite",{176,150,186,255},"antarctica, arizona, tunguska, meteors that fall"}, {"pearl",{246,232,236,255},"shells in warm shallow seas: persian gulf, japan, polynesia"}, {"coral",{255,122,116,255},"coral reefs: australia, caribbean, red sea"},
     {"graphite",{132,136,160,255},"mercury: its dark ground is full of it"}, {"core iron",{226,164,128,255},"mercury: deep in the rock. the planet is one big ball of iron"}, {"sulfuric acid",{204,226,54,255},"venus: it rains acid there"}, {"metal snow",{206,206,220,255},"venus: metal falls like snow on its mountains"}, {"mars rust",{222,92,38,255},"mars: rust makes the planet red"}, {"olivine",{152,200,66,255},"mars: green stones in the rock"}, {"dry ice",{228,240,248,255},"mars: at the north pole and the south pole"},
-    {"ammonia ice",{240,216,176,255},"jupiter: its clouds are made of it"}, {"hydrogen",{250,176,206,255},"jupiter, saturn, uranus. it burns very well"}, {"metallic hydrogen",{176,200,240,255},"jupiter: deep inside, pressed until it is metal"}, {"helium",{255,226,128,255},"saturn, jupiter and the sun"}, {"ring ice",{214,206,190,255},"saturn: the rings, all around the middle of the planet"}, {"methane ice",{104,222,216,255},"uranus and neptune: it makes them blue"}, {"superionic ice",{140,120,220,255},"uranus: deep inside. hot, black ice"}, {"nitrogen ice",{140,176,250,255},"neptune: from its frozen moon triton"}, {"neptune diamond",{74,128,255,255},"neptune: it rains diamonds there"}, {"sun plasma",{255,170,40,255},"the sun: loops of fire"}, {"star core",{255,248,206,255},"the sun: deep in the hard crust"} };
+    {"ammonia ice",{240,216,176,255},"jupiter: its clouds are made of it"}, {"hydrogen",{250,176,206,255},"jupiter, saturn, uranus. it burns very well"}, {"metallic hydrogen",{176,200,240,255},"jupiter: deep inside, pressed until it is metal"}, {"helium",{255,226,128,255},"saturn, jupiter and the sun"}, {"ring ice",{214,206,190,255},"saturn: the rings, all around the middle of the planet"}, {"methane ice",{104,222,216,255},"uranus and neptune: it makes them blue"}, {"superionic ice",{140,120,220,255},"uranus: deep inside. hot, black ice"}, {"nitrogen ice",{140,176,250,255},"neptune: from its frozen moon triton"}, {"neptune diamond",{74,128,255,255},"neptune: it rains diamonds there"}, {"sun plasma",{255,170,40,255},"the sun: loops of fire"}, {"star core",{255,248,206,255},"the sun: deep in the hard crust"},
+    {"tin",{206,220,220,255},"saxony, cornwall, malaysia, bolivia"}, {"quartz",{250,232,246,255},"the alps, arkansas, brazil"}, {"garnet",{214,48,70,255},"bohemia, norway, new york, india"}, {"fluorite",{166,138,255,255},"the black forest, england, mongolia"}, {"malachite",{34,184,118,255},"congo, ural, arizona"}, {"turquoise",{72,226,214,255},"persia, sinai, new mexico, tibet"}, {"topaz",{255,190,78,255},"brazil, saxony, japan"}, {"onyx",{112,104,140,255},"mexico, arabia, west of india"}, {"moonstone",{204,222,255,255},"sri lanka, norway, australia"}, {"cobalt",{70,116,240,255},"congo, morocco, finland"}, {"platinum",{232,238,250,255},"south africa, ural, colombia"}, {"tanzanite",{122,104,250,255},"tanzania. nowhere else on the earth"},
+    {"spider silk",{236,236,250,255},"beat the spider queen"}, {"golden sting",{255,196,60,255},"beat the scorpion king"}, {"kraken ink",{96,70,200,255},"beat the kraken"}, {"dragon scale",{255,90,60,255},"beat the fire dragon"} };
 struct Drop { int8_t res; float amount; }; // what one burned pixel gives you
 const Drop DROPS[M_COUNT] = { {-1,0},{R_FIBER,.25f},{R_FIBER,.25f},{R_WOOD,1},{R_ICE,.5f},{R_GLASS,.35f},{R_STONE,.25f},{R_STONE,.3f},{R_COPPER,1},{R_GOLD,3},{R_IRON,1},{R_CRYSTAL,1},{-1,0},
     {R_FIBER,.25f},{R_FIBER,.3f},{R_FIBER,.25f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.6f},{R_FIBER,2},
@@ -245,7 +277,9 @@ const Drop DROPS[M_COUNT] = { {-1,0},{R_FIBER,.25f},{R_FIBER,.25f},{R_WOOD,1},{R
     {R_BIRCH,1},{R_PINE,1},{R_ACACIA,1},{R_PALM,3},{R_CHERRY,1},{R_BAMBOO,1},{R_MAPLE,1},{R_REDWOOD,1},{R_ROSEWOOD,1},{R_EBONY,1},{R_BAOBAB,1},{R_MANGROVE,1},
     {R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_FIBER,.3f},{R_CORAL,.5f},{R_CORAL,.5f},
     {R_SALT,1},{R_EMERALD,1},{R_RUBY,1},{R_SAPPHIRE,1},{R_DIAMOND,1},{R_JADE,1},{R_AMBER,1},{R_OPAL,1},{R_AMETHYST,1},{R_SULFUR,1},{R_SILVER,1},{R_LAPIS,1},{R_URANIUM,1},{R_METEORITE,1},{R_PEARL,3},{R_STONE,0.3f},{R_CHERRY,0.6f},
-    {R_STONE,0.35f},{R_STONE,0.35f},{R_STONE,0.35f},{R_EMBER,0.04f},{R_GRAPHITE,1},{R_COREIRON,1},{R_ACID,1},{R_METALSNOW,1},{R_RUST,1},{R_OLIVINE,1},{R_DRYICE,1},{R_AMMONIA,1},{R_HYDROGEN,1},{R_METALH,1},{R_HELIUM,1},{R_RINGICE,1},{R_METHANE,1},{R_SUPERICE,1},{R_NITROGEN,1},{R_BLUEDIAMOND,1},{R_PLASMA,1},{R_STARCORE,1} };
+    {R_STONE,0.35f},{R_STONE,0.35f},{R_STONE,0.35f},{R_EMBER,0.04f},{R_GRAPHITE,1},{R_COREIRON,1},{R_ACID,1},{R_METALSNOW,1},{R_RUST,1},{R_OLIVINE,1},{R_DRYICE,1},{R_AMMONIA,1},{R_HYDROGEN,1},{R_METALH,1},{R_HELIUM,1},{R_RINGICE,1},{R_METHANE,1},{R_SUPERICE,1},{R_NITROGEN,1},{R_BLUEDIAMOND,1},{R_PLASMA,1},{R_STARCORE,1},
+    {R_TIN,1},{R_QUARTZ,1},{R_GARNET,1},{R_FLUORITE,1},{R_MALACHITE,1},{R_TURQUOISE,1},{R_TOPAZ,1},{R_ONYX,1},{R_MOONSTONE,1},{R_COBALT,1},{R_PLATINUM,1},{R_TANZANITE,1},
+    {R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f},{R_STONE,.3f} };
 
 // ---------------- survival: building ----------------
 enum Block { BL_WOOD, BL_STONE, BL_BRICK, BL_GLASS, BL_METAL, BL_PLANKF, BL_TILEF, BL_LAMP, BL_FIRE, BL_FORGE, BL_COUNT };
@@ -276,64 +310,108 @@ uint8_t tileCell(int b, int x, int y){
 //   shot = seconds between two shots (0 = a steady flame). kind = how it works, "special weapons" in part 2
 //   id = the number in the save files: never change it, a new weapon gets a new one. shine = how bright one puff is
 // all weapons are in ONE list, from the worst to the best. you can put a new one anywhere: only WEAPONS, the names below, WEAPON_COST and drawGunAt have to fit
-float fallR(int w); enum Kind : uint8_t { K_FLAME, K_SHOTGUN, K_SWORD, K_NAPALM, K_TORNADO, K_BIRD, K_BOLT, K_DISC, K_WAVE, K_ORBIT, K_BEAM, K_DRAGON, K_METEOR, K_HOLE, K_SUN };
+float fallR(int w); enum Kind : uint8_t { K_FLAME, K_SHOTGUN, K_SWORD, K_NAPALM, K_TORNADO, K_BIRD, K_BOLT, K_DISC, K_WAVE, K_ORBIT, K_BEAM, K_DRAGON, K_METEOR, K_HOLE, K_SUN, K_WHIP, K_YOYO, K_DRILL, K_BALL, K_TURRET, K_ZAP };
 struct Weapon { const char* name; int tier; float range, spread, heat; Color flame;
     float rate, life, r0, r1, power, turb, push, recoil, shake; int pal; float muzzle, shot; uint8_t kind; int id; float good, shine; const char* tag; }; // good = how much it burns when you use it well (for the fever), tag = short name
-enum { WP_LIGHTER, WP_TORCH, WP_SPRAY, WP_CLASSIC, WP_BOW, WP_SAKURA, WP_SHOTGUN, WP_DISC, WP_INDUSTRIAL, WP_SWORD, WP_FIREWORK, WP_NAPALM, WP_HAMMER, WP_MINIGUN, WP_ORBS, WP_PLASMA,
-    WP_TORNADO, WP_PHOENIX, WP_BEAM, WP_DRAGON, WP_FROST, WP_METEOR, WP_INFERNO, WP_MAGMA, WP_REACTOR, WP_STORM, WP_RAINBOW, WP_FLOCK, WP_HOLE, WP_NOVA, WP_SUN, WP_MARS, WP_RINGS, WP_NEPTUNE, WP_BANG, NW };
+enum { WP_LIGHTER, WP_SPARKLER, WP_TORCH, WP_CANDLE, WP_SPRAY, WP_WHIP, WP_BOTTLE, WP_CLASSIC, WP_YOYO, WP_DRILL, WP_BOW, WP_BALL, WP_SAKURA, WP_SHOTGUN, WP_BEES, WP_DISC, WP_SPRINKLER, 
+    WP_INDUSTRIAL, WP_FLUOR, WP_SWORD, WP_COIL, WP_FIREWORK, WP_NAPALM, WP_GARNET, WP_HAMMER, WP_TOPAZ, WP_MINIGUN, WP_DISCO, WP_ORBS, WP_MOONBALL, WP_PLASMA, WP_PLATDRILL, WP_TORNADO, 
+    WP_SILKWHIP, WP_PHOENIX, WP_BEAM, WP_ONYXDISC, WP_DRAGON, WP_THUNDER, WP_FROST, WP_METEOR, WP_INFERNO, WP_PHANTOM, WP_MAGMA, WP_REACTOR, WP_STORM, WP_SCALE, WP_RAINBOW, WP_FLOCK, 
+    WP_HOLE, WP_NOVA, WP_SUN, WP_MARS, WP_RINGS, WP_NEPTUNE, WP_BANG, WP_MOD1, WP_MOD2, WP_MOD3, WP_MOD4, WP_MOD5, WP_MOD6, WP_MOD7, WP_MOD8, NW };
 Weapon WEAPONS[] = {
     {"lighter",                0,  45, 0.10f,  10.f, {255,170,60,255},
         90,  0.42f, 0.9f, 5.0f,   320,  60, 0.05f, 0.0f, 0.00f, 0, 8.5f, 0,      K_FLAME, 0, 50, 1, "lighter"},
+    {"sparkler",0,38,0.60f,12.f,{255,236,150,255},
+        110,0.30f,0.7f,3.6f,460,60,0.05f,0.0f,0.00f,7,9.5f,0,K_FLAME,35,55,1,"sparkler"},
     {"torch",                  0,  40, 0.42f,  14.f, {255,160,60,255},
         130, 0.40f, 1.4f, 7.0f,   620,  70, 0.10f, 0.0f, 0.00f, 0, 11.f, 0,      K_FLAME, 10, 60, 1, "torch"},
+    {"birthday candle",0,120,0.10f,13.f,{255,190,120,255},
+        12,0.22f,1.0f,3.4f,430,40,0.10f,0.0f,0.00f,0,12.f,0.16f,K_BOLT,36,70,1,"candle"},
     {"spray can",              0,  72, 0.13f,  12.f, {255,190,90,255},
         170, 0.52f, 1.1f, 8.0f,  1100,  80, 0.20f, 0.6f, 0.05f, 0, 11.f, 0,      K_FLAME, 11, 80, 1, "spray"},
+    {"fire whip",0,58,0.00f,15.f,{255,140,60,255},
+        120,0.22f,1.4f,3.2f,1500,40,0.50f,0.0f,0.00f,0,8.f,0.34f,K_WHIP,37,85,1,"whip"},
+    {"bottle rocket",0,170,0.06f,18.f,{255,120,90,255},
+        20,0.40f,1.6f,6.0f,2100,60,0.60f,0.0f,0.00f,0,12.f,0.60f,K_BOLT,38,90,1,"bottle"},
     {"classic flamethrower",   1,  95, 0.16f,  25.f, {255,130,40,255},
         210, 0.62f, 1.8f, 12.f,  3000,  85, 0.45f, 2.5f, 0.15f, 0, 13.5f, 0,     K_FLAME, 1, 110, 1, "classic"},
+    {"fire yo-yo",1,120,0.00f,27.f,{255,110,80,255},
+        150,0.26f,1.4f,4.0f,2900,40,0.50f,0.0f,0.00f,0,8.f,0,K_YOYO,39,110,1,"yo-yo"},
+    {"hot drill",1,24,0.00f,28.f,{255,150,70,255},
+        110,0.18f,1.2f,3.0f,4200,30,0.80f,0.0f,0.05f,0,14.f,0,K_DRILL,40,115,1,"drill"},
     {"ember bow",              1, 230, 0.02f,  28.f, {255,150,50,255},
         24,  0.40f, 1.6f, 6.0f,  4300,  70, 0.60f, 0.0f, 0.00f, 0, 12.f, 0.42f,  K_BOLT, 12, 110, 1, "bow"},
+    {"lava ball",1,320,0.05f,30.f,{255,100,30,255},
+        90,0.30f,2.2f,5.0f,13000,50,0.80f,0.0f,0.00f,0,12.f,0.70f,K_BALL,41,125,1,"lava ball"},
     {"sakura blower",          1, 104, 0.36f,  32.f, {255,150,196,255},
         230, 0.80f, 1.9f, 13.f,  4600, 120, 0.55f, 2.5f, 0.12f, 4, 14.f, 0,      K_FLAME, 13, 140, 0.5f, "sakura"},
     {"dragon shotgun",         1, 105, 0.62f,  30.f, {255,110,30,255},
         190, 0.50f, 2.2f, 12.f,  8600,  90, 1.30f, 0.0f, 0.00f, 0, 14.0f, 0.55f, K_SHOTGUN, 5, 150, 0.8f, "shotgun"},
+    {"fire bees",1,240,0.80f,33.f,{255,206,60,255},
+        50,0.26f,1.2f,4.0f,7400,50,0.50f,0.0f,0.00f,7,12.f,0.50f,K_BIRD,42,155,1,"bees"},
     {"fire boomerang",         1, 130, 0.00f,  36.f, {255,140,40,255},
         120, 0.30f, 1.6f, 4.6f,  3500,  40, 0.70f, 0.0f, 0.00f, 0, 10.f, 0.62f,  K_DISC, 14, 170, 1, "boomerang"},
+    {"fire sprinkler",1,140,0.10f,40.f,{255,170,80,255},
+        190,0.46f,1.6f,8.0f,24000,60,0.50f,0.0f,0.00f,0,13.f,1.30f,K_TURRET,43,190,1,"sprinkler"},
     {"industrial flamethrower",2, 120, 0.24f,  60.f, {255,100,30,255},
         280, 0.72f, 2.6f, 17.f, 14500, 110, 0.60f, 6.0f, 0.24f, 0, 14.5f, 0,     K_FLAME, 2, 380, 0.8f, "industrial"},
+    {"fluorite flamethrower",2,126,0.20f,61.f,{170,140,255,255},
+        280,0.74f,2.4f,16.f,15800,120,0.60f,5.0f,0.22f,5,14.5f,0,K_FLAME,44,385,0.7f,"fluorite"},
     {"flame sword",            2,  46, 0.00f,  62.f, {255,190,70,255},
         260, 0.24f, 1.5f, 3.4f, 17500,  40, 0.70f, 0.0f, 0.04f, 0, 8.0f, 0,      K_SWORD, 6, 400, 1, "sword"},
+    {"spark coil",2,96,0.30f,63.f,{150,200,255,255},
+        40,0.20f,1.2f,3.4f,20000,40,0.30f,0.0f,0.03f,1,13.f,0.07f,K_ZAP,45,405,1,"coil"},
     {"firework launcher",      2, 190, 0.05f,  64.f, {255,120,200,255},
         40,  0.45f, 2.0f, 9.0f, 26000,  80, 0.90f, 0.0f, 0.00f, 0, 14.f, 0.52f,  K_BOLT, 15, 400, 1, "firework"},
     {"napalm launcher",        2, 130, 0.12f,  66.f, {255,84,30,255},
         26,  0.45f, 1.6f, 4.6f, 24000,  60, 0.20f, 0.0f, 0.00f, 0, 14.5f, 0.28f, K_NAPALM, 7, 420, 1, "napalm"},
+    {"garnet shotgun",2,120,0.55f,68.f,{255,70,90,255},
+        240,0.50f,2.4f,13.f,38000,95,1.50f,0.0f,0.00f,2,14.f,0.50f,K_SHOTGUN,46,430,0.7f,"garnet"},
     {"magma hammer",           2,  84, 1.05f,  70.f, {255,96,30,255},
         60,  0.42f, 2.6f, 8.0f, 19000,  70, 1.60f, 0.0f, 0.00f, 0, 9.0f, 0.80f,  K_WAVE, 16, 440, 1, "hammer"},
+    {"topaz laser",2,190,0.00f,72.f,{255,196,90,255},
+        90,0.18f,1.1f,3.2f,24000,30,0.25f,0.5f,0.04f,7,13.f,0,K_BEAM,47,445,1,"topaz"},
     {"ember minigun",          2, 170, 0.11f,  76.f, {255,170,60,255},
         9,   0.26f, 1.4f, 4.4f, 33000,  60, 0.35f, 0.9f, 0.10f, 0, 15.f, 0.055f, K_BOLT, 17, 460, 1, "minigun"},
+    {"disco ball",2,170,0.10f,78.f,{255,130,240,255},
+        330,0.55f,1.7f,9.0f,120000,70,0.50f,0.0f,0.00f,8,13.f,1.40f,K_TURRET,48,470,1,"disco"},
     {"jade fire orbs",         3,  78, 0.00f, 110.f, {110,240,150,255},
         230, 0.26f, 1.8f, 4.6f, 33000,  40, 0.50f, 0.0f, 0.03f, 3, 10.f, 0,      K_ORBIT, 18, 480, 1, "jade orbs"},
+    {"moon ball",3,400,0.05f,115.f,{190,220,255,255},
+        140,0.34f,2.6f,6.5f,190000,50,1.00f,0.0f,0.00f,6,13.f,0.60f,K_BALL,49,500,1,"moon ball"},
     {"plasma torch",           3, 150, 0.05f, 140.f, {120,200,255,255},
         300, 0.42f, 1.7f, 7.5f, 42000,  45, 0.45f, 4.0f, 0.18f, 1, 15.0f, 0,     K_FLAME, 3, 620, 0.72f, "plasma"},
+    {"platinum drill",3,30,0.00f,142.f,{230,240,255,255},
+        200,0.20f,1.6f,4.0f,52000,30,1.00f,0.0f,0.08f,1,15.f,0,K_DRILL,50,630,1,"plat drill"},
     {"tornado gun",            3, 200, 0.00f, 145.f, {110,190,255,255},
         460, 0.34f, 1.8f, 5.5f, 40000,  50, 0.30f, 0.0f, 0.00f, 1, 15.0f, 1.4f,  K_TORNADO, 8, 640, 1, "tornado"},
+    {"spider whip",3,92,0.00f,147.f,{220,200,255,255},
+        220,0.24f,1.8f,4.0f,14000,40,0.90f,0.0f,0.00f,5,9.f,0.26f,K_WHIP,51,645,1,"spider whip"},
     {"phoenix launcher",       3, 260, 0.50f, 150.f, {255,170,50,255},
         60,  0.40f, 1.8f, 7.0f, 76000,  70, 0.80f, 0.0f, 0.00f, 0, 15.0f, 0.36f, K_BIRD, 9, 640, 1, "phoenix"},
     {"sun lens",               3, 260, 0.00f, 155.f, {255,226,120,255},
         120, 0.18f, 1.2f, 3.6f, 48000,  30, 0.30f, 1.0f, 0.06f, 7, 13.f, 0,      K_BEAM, 19, 660, 1, "sun lens"},
+    {"onyx boomerang",3,210,0.00f,158.f,{190,130,255,255},
+        240,0.32f,2.0f,5.6f,26000,40,0.90f,0.0f,0.00f,5,11.f,0.50f,K_DISC,52,680,1,"onyx disc"},
     {"jade dragon",            3, 300, 0.10f, 165.f, {80,235,130,255},
         150, 0.42f, 2.6f, 7.5f, 66000,  70, 0.70f, 0.0f, 0.00f, 3, 15.f, 1.1f,   K_DRAGON, 20, 700, 1, "dragon"},
+    {"thunder coil",3,150,0.34f,168.f,{120,170,255,255},
+        90,0.22f,1.6f,4.4f,64000,40,0.40f,0.0f,0.06f,1,14.f,0.05f,K_ZAP,53,720,1,"thunder"},
     {"frostfire thrower",      3, 172, 0.20f, 175.f, {130,240,240,255},
         320, 0.74f, 2.6f, 17.f, 56000, 120, 0.80f, 8.0f, 0.24f, 6, 15.f, 0,      K_FLAME, 21, 760, 0.55f, "frostfire"},
     {"meteor staff",           3, 300, 0.10f, 185.f, {200,130,255,255},
         90,  0.50f, 2.6f, 10.f, 150000,  80, 1.20f, 0.0f, 0.00f, 5, 14.f, 0.85f,  K_METEOR, 22, 800, 1, "meteor"},
     {"inferno cannon",         4, 190, 0.28f, 300.f, {255,60,200,255},
         340, 0.80f, 3.4f, 23.f, 76000, 150, 0.95f, 14.f, 0.36f, 2, 15.5f, 0,     K_FLAME, 4, 1400, 0.5f, "inferno"},
+    {"phantom flamethrower",4,200,0.24f,305.f,{190,120,255,255},
+        340,0.86f,3.4f,22.f,88000,190,0.90f,12.f,0.30f,5,15.5f,0,K_FLAME,54,1420,0.5f,"phantom"},
     {"magma cannon",           4, 190, 0.10f, 310.f, {255,90,20,255},
         60,  0.55f, 2.6f, 9.0f, 150000, 70, 0.40f, 0.0f, 0.00f, 0, 16.f, 0.14f,  K_NAPALM, 23, 1450, 1, "magma"},
     {"atomic flamethrower",    4, 200, 0.24f, 320.f, {170,255,70,255},
         350, 0.84f, 3.4f, 23.f, 104000,160, 0.95f, 14.f, 0.36f, 3, 16.f, 0,      K_FLAME, 24, 1500, 0.5f, "atomic"},
     {"storm bringer",          4, 330, 0.00f, 330.f, {190,130,255,255},
         640, 0.36f, 2.2f, 7.0f, 175000, 60, 0.30f, 0.0f, 0.00f, 5, 16.f, 1.5f,   K_TORNADO, 25, 1600, 1, "storm"},
+    {"dragon breath cannon",4,300,0.16f,335.f,{255,110,50,255},
+        200,0.50f,3.2f,10.f,165000,80,0.80f,0.0f,0.00f,0,16.f,0.80f,K_DRAGON,55,1650,1,"dragon cannon"},
     {"rainbow flamethrower",   4, 215, 0.26f, 340.f, {255,120,220,255},
         360, 0.88f, 3.6f, 24.f, 138000,170, 1.00f, 14.f, 0.36f, 8, 16.f, 0,      K_FLAME, 26, 1700, 0.5f, "rainbow"},
     {"phoenix flock",          4, 280, 0.90f, 350.f, {255,214,90,255},
@@ -353,11 +431,23 @@ Weapon WEAPONS[] = {
         200, 0.20f, 1.8f, 5.0f, 700000, 30, 0.40f, 1.0f, 0.08f, 1, 14.f, 0,      K_BEAM, 33, 2500, 1, "neptune"},
     {"big bang",               4, 420, 0.00f, 480.f, {255,250,220,255},
         460, 0.55f, 3.8f, 12.f, 1300000, 60, 0.70f, 0.0f, 0.12f, 8, 13.f, 0,      K_SUN, 34, 2700, 1, "big bang"},
+    // empty places for the weapons of mods (part 9). without a name = not there
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,56,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,57,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,58,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,59,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,60,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,61,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,62,50,1,""},
+    {"",0,45,0.10f,10.f,{255,170,60,255}, 90,0.42f,0.9f,5.0f,320,60,0.05f,0.0f,0.00f,0,8.5f,0,K_FLAME,63,50,1,""},
 };
 static_assert(sizeof WEAPONS/sizeof *WEAPONS == NW, "every weapon needs a line and a name");
 float fallR(int w){ return w == WP_MARS ? 62.f : (w == WP_NOVA ? 52.f : 30.f); } // how big the hole is when something falls out of the sky
 const float TIER_POWER[5] = {320, 3000, 14500, 37000, 76000}; const int TIER_WEAPON[5] = {WP_LIGHTER, WP_CLASSIC, WP_INDUSTRIAL, WP_PLASMA, WP_INFERNO}; // the big steps: the first good weapon of every level
+inline bool isWep(int k){ return k >= 0 && k < NW && WEAPONS[k].name[0]; } int allWeps(){ int n = 0; for (int k = 0; k < NW; k++) n += isWep(k); return n; } // the places for mods can be empty
 int byId(int id){ for (int k = 0; k < NW; k++) if (WEAPONS[k].id == id) return k; return 0; } // from the number in a save file to the place in the list
+const char* GAME_VERSION = "1.5"; // the launcher and the main menu show it
+struct Rules { float speed = 1, health = 1, loot = 1, reach = 1, light = 1, swim = 1, monsters = 1, heat = 1; } RULE; // mods can change these (mods.h)
 const int NU = 3; // G.upg: 0 fuel tank, 1 coolant, 2 not used anymore (but old limitless files have it)
 
 // ---------------- world ----------------
@@ -377,7 +467,7 @@ struct Grid {
     int x0 = 1<<30, y0 = 1<<30, x1 = -1, y1 = -1;   // changed area that still has to go to the gpu
 };
 // the brain of a monster (survival). kind 0 = no monster, just a loose piece
-struct Mob { uint8_t kind = 0, lvl = 0, spawn = 0; int part = 0, full = 0, step = 0; float t = 0, cd = 0, flash = 0, hop = 0, ang = 0; Vector2 safe{0,0}; };
+struct Mob { uint8_t kind = 0, lvl = 0, spawn = 0; int part = 0, full = 0, step = 0; float t = 0, cd = 0, flash = 0, hop = 0, ang = 0; Vector2 safe{0,0}; uint16_t net = 0; int netLeft = 0; double netT = -100; }; // net: its number for friends in the lobby
 // a piece that broke off and floats around freely
 struct Chunk : Grid {
     Vector2 pos{0,0}, vel{0,0}, com{0,0};  // com = center of mass inside the grid, pos = where that point is in the world
@@ -414,7 +504,7 @@ void newSlot(int w){ // a new weapon gets a key. all full: it takes the place of
     if (slotOf(w) >= 0) return; bool sorted = true; int worst = 0, full = 0; for (int k = 0; k < 10; k++){ if (G.slot[k] < 0) continue; full++; if (k && G.slot[k-1] > G.slot[k]) sorted = false; if (G.slot[k] < G.slot[worst]) worst = k; } int at = worst; if (full < 10) for (at = 0; G.slot[at] >= 0;) at++; G.slot[at] = w;
     if (sorted) std::sort(G.slot, G.slot + 10, [](int a, int b){ return (a < 0 ? 999 : a) < (b < 0 ? 999 : b); }); // worst to best, like in the list
 }
-void bestSlots(){ static const int LIM[10] = {WP_CLASSIC, WP_SAKURA, WP_SHOTGUN, WP_INDUSTRIAL, WP_PLASMA, WP_DRAGON, WP_INFERNO, WP_RAINBOW, WP_SUN, WP_BANG}; for (int k = 0; k < 10; k++) G.slot[k] = limitless() ? LIM[k] : -1; if (!limitless()) for (int k = 0; k < NW; k++) if (G.owned[k]) newSlot(k); }
+void bestSlots(){ static const int LIM[10] = {WP_CLASSIC, WP_SAKURA, WP_SHOTGUN, WP_INDUSTRIAL, WP_PLASMA, WP_DRAGON, WP_INFERNO, WP_RAINBOW, WP_SUN, WP_BANG}; for (int k = 0; k < 10; k++) G.slot[k] = limitless() ? LIM[k] : -1; if (!limitless()) for (int k = 0; k < NW; k++) if (G.owned[k] && isWep(k)) newSlot(k); }
 std::vector<int> cuts;  // pixels destroyed since the last check for loose pieces
 std::vector<int> gems;  // pixels that twinkle
 
@@ -637,7 +727,7 @@ void addBit(BitKind kind, Vector2 p, Vector2 v, float life, float size, Color c 
 
 // ---------------- puffs: soft balls of burning gas, smoke and steam ----------------
 enum PuffKind : uint8_t { P_FLAME, P_FIRE, P_SMOKE, P_STEAM }; // flame = from the weapon, fire = from burning pixels (only looks)
-struct Puff { Vector2 p, v; float age, life, r0, r1, r, drag, power, power0, amp, seed; uint8_t kind, pal, wep; };
+struct Puff { Vector2 p, v; float age, life, r0, r1, r, drag, power, power0, amp, seed; uint8_t kind, pal, wep; uint8_t friendly = 0; }; // friendly: the fire of a friend. it only burns my monsters, never the land (the friend's game does that)
 const size_t MAX_PUFFS = 5000;
 std::vector<Puff> puffs = []{ std::vector<Puff> v; v.reserve(MAX_PUFFS); return v; }(); // same here
 void addPuff(PuffKind kind, Vector2 p, Vector2 v, float life, float r0, float r1, float drag, float amp, uint8_t pal = 0){
@@ -814,7 +904,7 @@ void stepPuffs(float dt){
             float t = gameTime*1.7f; p.v.x += (vnoise(p.p.x*0.07f, p.p.y*0.07f + t, 11) - 0.5f)*90*dt; p.v.y -= (p.kind == P_FIRE ? 26 : 9)*dt;
             p.p = p.p + p.v*dt; k++; continue;
         }
-        const Weapon& w = WEAPONS[p.wep]; if (G.mode == MODE_SURVIVAL && frand() < dt*5) scorchGround(p.p, p.r*0.7f, 3);
+        const Weapon& w = WEAPONS[p.wep]; if (G.mode == MODE_SURVIVAL && !p.friendly && frand() < dt*5) scorchGround(p.p, p.r*0.7f, 3);
         // pressure and drag from the other puffs
         GasSpot s = gasSpot(p.p); float m = gasRead(gasM, s) + 1e-4f; const float e = GC*0.75f;
         Vector2 wind = { gasRead(gasX, s)/m, gasRead(gasY, s)/m };
@@ -838,7 +928,7 @@ void stepPuffs(float dt){
             }
             p.v = p.v*expf(-1.6f*dt); p.p = p.p + c.n*(std::min(0.5f, p.r*0.05f)*dt*120);
             if (c.count >= 7) p.age += 3*dt;
-            if (p.power > 0){
+            if (p.power > 0 && (!p.friendly || (c.b && c.b->mob.kind))){
                 float use = std::min(p.power, p.power0*dt/0.11f);
                 bool soft = scorch(c.at - c.n*0.6f, 1.25f + p.r*0.2f, use, w.tier, c.n*(10 + std::min(60.f, into*0.12f)) + dir*4, p.pal);
                 p.power -= soft ? use : use*0.5f;
@@ -864,6 +954,8 @@ void fireBurst(int wep, Vector2 p, float rad, float energy, int n, float speed){
     const Weapon& w = WEAPONS[wep]; for (int k = 0; k < n; k++){ Vector2 d = rndDir(); addFlame(wep, p + d*(rad*0.4f*frand()), d*(speed*(0.35f + 0.75f*frand())), w.life*(0.7f + 0.6f*frand()), w.r0, w.r1*(0.7f + 0.5f*frand()), energy/n, 0.5f); }
     for (int k = 0; k < n/3 + 2; k++) addBit(B_HOT, p, rndDir()*(40 + speed*frand()), 0.4f + 0.6f*frand(), 0.8f, WHITE, 1, (uint8_t)w.pal);
 }
+struct Zap { Vector2 p[7]; int n; float age; uint8_t pal; }; std::vector<Zap> zaps; Vector2 yoP{0,0}; float yoOut = 0; bool drillIn = false; // the lightning of the coils, where the yo-yo is, the drill touches something
+Vector2 whipAt(const Special& b, float s){ const float q = b.age/b.life, L = WEAPONS[b.wep].range*std::min(1.f, q*2.6f)*(q > 0.75f ? (1-q)*4 : 1.f); float a = atan2f(b.v.y, b.v.x) + (0.9f - 2.1f*q)*(len(b.v) > 1.5f ? 1.f : -1.f)*(1 - 0.35f*s) + 0.5f*sinf(s*5 - q*13)*(1-q); return G.pos + Vector2{cosf(a), sinf(a)}*(6 + L*s); } // a point on the whip, s = 0 hand, 1 end
 struct Ripple { Vector2 p; float r, most, w; Color c; }; std::vector<Ripple> ripples; // rings of light from hammers, meteors and black holes
 Vector2 sunAtP{0,0}; float sunR = 0, orbR = 0, orbA = 0, beamLen = 0;
 void shoot(){ // one shot of a weapon that does not make a steady flame
@@ -882,8 +974,11 @@ void shoot(){ // one shot of a weapon that does not make a steady flame
         case K_BIRD: { int n = w.spread > 0.7f ? 3 : 1; for (int j = 0; j < n; j++){ float b = a + (n > 1 ? (j-1)*0.7f : 0); add(tip, Vector2{cosf(b), sinf(b)}*150.f, 2.4f, energy/n); } A.kick.v += 55; sfx(SX_WHOOSH, 0.45f, 9); } break;
         case K_BOLT: { bool small = w.shot < 0.2f; add(tip, to*(small ? 380.f : (k == WP_FIREWORK ? 230.f : 420.f)), w.range/(small ? 380.f : (k == WP_FIREWORK ? 230.f : 420.f)), energy); A.kick.v += small ? 14 : 46; sfx(small ? SX_POP : SX_WHOOSH, small ? 0.22f : 0.4f, small ? 4 + 3*frand() : 10); } break;
         case K_DISC: add(tip, dir*300, 2.6f, energy); A.kick.v += 30; sfx(SX_WHOOSH, 0.5f, 6); break;
-        case K_DRAGON: add(tip, to*170, 2.6f, energy); specials.back().tail.assign(1, tip); A.kick.v += 70; jolt(0.10f); sfx(SX_WHOOSH, 0.9f, -7); break;
+        case K_DRAGON: if (k == WP_SCALE){ energy *= 0.5f; float b = a + 0.9f; add(tip, Vector2{cosf(b), sinf(b)}*170.f, 2.6f, energy); specials.back().tail.assign(1, tip); b = a - 0.9f; to = {cosf(b), sinf(b)}; } add(tip, to*170, 2.6f, energy); specials.back().tail.assign(1, tip); A.kick.v += 70; jolt(0.10f); sfx(SX_WHOOSH, 0.9f, -7); break;
         case K_METEOR: add(mouseW + rndDir()*(fallR(k) > 40 ? 0 : 6*frand()), {0,0}, fallR(k) > 40 ? 0.75f : 0.55f, energy); A.kick.v += 34; sfx(SX_FALL, 0.45f, 6); break;
+        case K_WHIP: { static float side = 1; side = -side; add(G.pos, dir*(side > 0 ? 2.f : 1.f), std::min(0.30f, w.shot*0.95f), energy); A.kick.v += 26; sfx(SX_WHOOSH, 0.45f, 8); } break;
+        case K_BALL: add(tip, to*(w.tier > 2 ? 250.f : 200.f) + G.vel*0.3f, w.tier > 2 ? 4.6f : 3.6f, energy); A.kick.v += 50; sfx(SX_POP, 0.5f, -10); break;
+        case K_TURRET: { int n = 0; for (auto& q : specials) n += q.wep == k; if (n >= 4) for (auto& q : specials) if (q.wep == k){ q.age = q.life; break; } add(tip, norm(mouseW - tip)*std::min(260.f, len(mouseW - tip)*3.2f), 5.2f, energy); A.kick.v += 34; sfx(SX_POP, 0.5f, -3); } break; // never more than four
         case K_HOLE: add(tip, dir*150, 2.6f, energy); A.kick.v += 90; jolt(0.2f); sfx(SX_WHOOSH, 1, -12); break;
     }
 }
@@ -897,7 +992,7 @@ void stepSword(float dt){ // the blade swings left and right as long as you hold
     if (mid){ sfx(SX_WHOOSH, 0.5f, 6 + 3*frand()); float e = w.power*0.35f*PI/SPEED*big/26; for (int k = 0; k < 26; k++){ float a = A.gun + (k/12.5f - 1)*0.75f; Vector2 v = {cosf(a), sinf(a)}, at = base + v*12; Vector2 to = at - G.pos; bool wall = false; for (int j = 1; j < 8 && !wall; j++) wall = solidAt(G.pos + to*(j/7.f)); if (!wall) addFlame(WP_SWORD, at, v*(290 + 20*frand()) + G.vel*0.6f, 0.36f + 0.08f*frand(), 2.2f, 5.5f, e, 0.62f); } } // every swing also throws a wave of fire
 }
 void birdBurst(const Special& b, Vector2 at){ // a fire bird hits something
-    const Weapon& w = WEAPONS[b.wep]; blast(b.wep, at, w.tier > 3 ? 22.f : 18.f, b.energy*0.9f, norm(b.v)*70); jolt(0.07f); sfx(SX_THUD, 0.55f, -2); sfx(SX_CRACK, 0.5f);
+    const Weapon& w = WEAPONS[b.wep]; blast(b.wep, at, w.tier > 3 ? 22.f : w.tier < 2 ? 9.f : 18.f, b.energy*0.9f, norm(b.v)*70); jolt(0.07f); sfx(SX_THUD, 0.55f, -2); sfx(SX_CRACK, 0.5f);
     for (int k = 0; k < 30; k++){ Vector2 d = rndDir(); addFlame(b.wep, b.p + d*(2*frand()), d*(50 + 130*frand()), 0.28f + 0.2f*frand(), 2.2f, 7.5f, b.energy*0.45f/30, 0.5f); } for (int k = 0; k < 9; k++) addBit(B_HOT, b.p, rndDir()*(50 + 120*frand()), 0.5f + 0.7f*frand(), 0.9f, WHITE, 1, (uint8_t)w.pal);
 }
 void pull(Vector2 p, float reach, float in, float around, float dt){ for (auto& c : G.chunks){ Vector2 to = p - c.pos; float l = len(to); if (l > reach || c.rad > 24) continue; to = norm(to); float f = (1 - l/reach)*dt; c.vel = c.vel + (to*in + Vector2{to.y, -to.x}*around)*f; c.av += 9*f; } } // loose pieces and monsters
@@ -912,6 +1007,18 @@ void stepHeld(float dt){ // the weapons that burn as long as you hold the button
         if (hit && k == WP_NEPTUNE) for (int j = 0; j < 7; j++) if (solidAt(at + d*(j*7.f))) scorch(at + d*(j*7.f), 6.5f, w.power*boost*dt*0.255f, w.tier, d*70, (uint8_t)w.pal); // it goes through walls
         if (hit){ scorch(at + d, 3.4f, w.power*boost*dt*0.9f, w.tier, d*50, (uint8_t)w.pal); if (frand() < dt*w.rate) addFlame(k, at - d*1.5f, rndDir()*50 - d*30, w.life*(0.7f + 0.7f*frand()), w.r0, w.r1, w.power*0.1f/w.rate, 0.6f); if (frand() < dt*50) addBit(B_SPARK, at - d, (rndDir() - d)*(50 + 110*frand()), 0.2f + 0.3f*frand(), 0.55f, WHITE, 1, (uint8_t)w.pal); }
         if (frand() < dt*40) addBit(B_HOT, o + d*(r*frand()), rndDir()*12, 0.3f + 0.4f*frand(), 0.6f, WHITE, 0.9f, (uint8_t)w.pal); }
+    if (w.kind == K_YOYO && !G.overheated){ // flies to the mouse and spins there. let go: it comes back
+        Vector2 to = (on ? mouseW : G.pos) - yoP, from = yoP - G.pos; if (yoOut <= 0){ yoP = freeTip(); if (on){ yoOut = 1; sfx(SX_WHOOSH, 0.4f, 9); } } else {
+            float l = len(to); if (on && len(mouseW - G.pos) > w.range) to = G.pos + norm(mouseW - G.pos)*w.range - yoP, l = len(to); bool in = false; for (int j = 0; j < 5; j++){ Vector2 d = j ? DIR8[(j-1)*2]*4.4f : Vector2{0,0}; if (!solidAt(yoP + d)) continue; in = true; if (on) scorch(yoP + d, 4.6f, w.power*boost*dt, w.tier, Vector2{-d.y, d.x}*14 + norm(from)*20, (uint8_t)w.pal); break; }
+            if (l > 0.3f) yoP = yoP + to*(std::min((in && on ? 110.f : 300.f)*dt, l*approach(on ? 14 : 22, dt))/l); if (!on && len(G.pos - yoP) < 8){ yoOut = 0; A.kick.v -= 14; sfx(SX_TICK, 0.5f); }
+            for (int j = 0; j < 2; j++) if (frand() < dt*w.rate){ float a = gameTime*30 + j*3.1416f; Vector2 d = {cosf(a), sinf(a)}; addFlame(k, yoP + d*3.4f, Vector2{-d.y, d.x}*62, w.life*(0.6f + 0.6f*frand()), w.r0, w.r1, 0, 0.6f); } if (in && on && frand() < dt*50) addBit(B_SPARK, yoP, rndDir()*(60 + 90*frand()), 0.2f + 0.2f*frand(), 0.55f, WHITE, 1, (uint8_t)w.pal); } } else yoOut = 0;
+    drillIn = false; if (w.kind == K_DRILL && on){ // burns what is right in front of you, very fast
+        Vector2 d = {cosf(A.gun), sinf(A.gun)}, side = {-d.y, d.x}, o = gunBase(); int hits = 0; for (int s = -2; s <= 2 && hits < 3; s++){ int e = (s + (int)(gameTime*37))%5 - 2; for (float r = 4; r < w.range; r += 1.6f){ Vector2 q = o + d*r + side*(e*2.9f*std::min(1.f, 0.5f + r/w.range)); if (!solidAt(q)) continue; hits++; scorch(q, 3.6f, w.power*boost*dt*0.36f, w.tier, side*(e*30.f) - d*50, (uint8_t)w.pal); break; } } drillIn = hits > 0;
+        if (frand() < dt*w.rate){ Vector2 q = freeTip() + rndDir()*1.5f; addFlame(k, q, side*(frandS()*60) - d*(drillIn ? 40.f : -30.f), w.life*(0.6f + 0.7f*frand()), w.r0, w.r1, 0, 0.6f); } if (drillIn){ jolt(dt*0.7f); if (frand() < dt*80) addBit(B_SPARK, freeTip(), side*(frandS()*140) - d*(60*frand()), 0.2f + 0.25f*frand(), 0.55f, WHITE, 1, (uint8_t)w.pal); static float tick = 0; tick += dt; if (tick > 0.09f){ tick = 0; sfx(SX_TICK, 0.25f, -6 + 3*frand()); } } }
+    if (w.kind == K_ZAP && on){ static float wait = 0; wait -= dt; if (wait <= 0){ wait = std::max(-dt, wait) + w.shot; Zap z; z.n = 0; z.age = 0; z.pal = (uint8_t)w.pal; Vector2 at = freeTip(); z.p[z.n++] = at; float a = A.gun + frandS()*w.spread, r = 0; Vector2 d = {cosf(a), sinf(a)}; Chunk* prey = nullptr; float best = w.range; for (auto& c : G.chunks) if (c.mob.kind){ Vector2 t = c.pos - at; float l = len(t); if (l < best && dot(norm(t), Vector2{cosf(A.gun), sinf(A.gun)}) > 0.8f){ best = l; prey = &c; } } if (prey){ d = norm(prey->pos + rndDir()*(prey->rad*0.5f) - at); } // monsters pull the lightning
+            while (r < w.range && !solidAt(at + d*r)) r += 1; bool hit = r < w.range; Vector2 p = at + d*r; z.p[z.n++] = p; const int jumps = w.tier > 2 ? 5 : 3; float e = w.power*boost*w.shot/(jumps + 1)*1.15f; if (hit){ scorch(p + d, 4.2f, e*1.1f, w.tier, d*60, (uint8_t)w.pal); for (int j = 0; j < jumps; j++){ Vector2 q = p; bool ok = false; for (int t = 0; t < 14 && !ok; t++){ q = p + rndDir()*(7 + 17*frand()); ok = solidAt(q) && (!solidAt(q + DIR8[rnd32()&7]*2.5f) || t > 9); } if (!ok) break; scorch(q, 4.2f, e, w.tier, rndDir()*60, (uint8_t)w.pal); p = q; z.p[z.n++] = p; if (frand() < 0.5f) addBit(B_SPARK, p, rndDir()*(60 + 80*frand()), 0.25f, 0.55f, WHITE, 1, (uint8_t)w.pal); } }
+            for (int j = 1; j < z.n; j++) if (frand() < 0.6f) addFlame(k, z.p[j], rndDir()*30, w.life, w.r0, w.r1, 0, 0.6f); zaps.push_back(z); if (frand() < 0.4f) sfx(SX_CRACK, 0.18f, 10 + 5*frand()); } } else if (w.kind != K_ZAP && zaps.size() > 40) zaps.clear();
+    for (size_t j = 0; j < zaps.size();){ if ((zaps[j].age += dt) > 0.11f){ zaps[j] = zaps.back(); zaps.pop_back(); } else j++; }
     bool sun = w.kind == K_SUN && on; if (sun && sunR < 0.5f) sunAtP = freeTip(); if (sunR > 6 && !sun){ blast(k, sunAtP, sunR*1.3f, w.power*0.25f*sunR/24, {0,0}); fireBurst(k, sunAtP, sunR, w.power*0.1f, 60, 190); ripples.push_back({sunAtP, sunR, 90, 8, w.flame}); jolt(0.35f); sfx(SX_BOOM, 0.6f); sunR = 0; }
     if (!sun){ sunR = 0; return; } const bool bang = k == WP_BANG; sunR += ((bang ? 39.f : 29.f)*(feverT > 0 ? 1.25f : 1.f) - sunR)*approach(1.6f, dt); Vector2 to = mouseW - sunAtP; float l = len(to); if (l > 0.5f) sunAtP = sunAtP + to*(std::min(210*dt, l*approach(7, dt))/l); // it rolls to your mouse and nothing can stop it
     int hits = 0; for (int j = 0; j < (bang ? 44 : 26) && hits < (bang ? 16 : 9); j++){ Vector2 q = sunAtP + rndDir()*(sunR + 3 - 6*frand()); if (!solidAt(q)) continue; hits++; scorch(q, 5, w.power*boost*dt*0.111f, w.tier, norm(q - sunAtP)*70, (uint8_t)w.pal); } pull(sunAtP, 110, 150, 120, dt);
@@ -967,6 +1074,20 @@ void stepSpecials(float dt){
         if (w.kind == K_METEOR){ // falls out of the sky on your mouse
             const bool nova = fallR(b.wep) > 40; Vector2 at = b.p + Vector2{0.5f,-1}*(left*340); if (frand() < dt*260) addFlame(b.wep, at + rndDir()*3, rndDir()*14 + Vector2{20,-40}, 0.3f + 0.3f*frand(), nova ? 5.f : 3.6f, 1.4f, 0, 0.6f);
             if (gone){ float R = fallR(b.wep); blast(b.wep, b.p, R, b.energy*0.95f); fireBurst(b.wep, b.p, R*0.6f, b.energy*0.12f, nova ? 120 : 48, nova ? 260.f : 150.f); ripples.push_back({b.p, 4, R*2.6f, nova ? 10.f : 6.f, w.flame}); if (nova) ripples.push_back({b.p, 2, R*4, 5, WHITE}); jolt(nova ? 0.6f : 0.3f); sfx(SX_BOOM, nova ? 0.9f : 0.5f, nova ? -4.f : 3.f); }
+        }
+        if (w.kind == K_WHIP){ // the whip swings from one side to the other. the end is the hottest part
+            const bool late = b.age > b.life*0.42f; if (late && !b.stuck){ b.stuck = true; Vector2 e = whipAt(b, 1); sfx(SX_CRACK, 0.7f, 4); for (int j = 0; j < 8; j++) addBit(B_SPARK, e, rndDir()*(70 + 100*frand()), 0.25f, 0.6f, WHITE, 1, (uint8_t)w.pal); if (!solidAt(e)) addFlame(b.wep, e, rndDir()*10, w.life*1.4f, 3, 8, 0, 0.8f); ripples.push_back({e, 1, 14, 2, w.flame}); }
+            for (int j = 0, hits = 0; j < 9 && hits < 4; j++){ float s = 1 - ((j + frand())/9.f)*0.85f; Vector2 q = whipAt(b, s); if (!solidAt(q)) continue; hits++; scorch(q, 4.8f, b.energy*dt/b.life*0.62f, w.tier, norm(q - G.pos)*90, (uint8_t)w.pal); }
+            for (int j = 0; j < 2; j++) if (frand() < dt*w.rate*2){ Vector2 q = whipAt(b, 0.25f + 0.75f*frand()); addFlame(b.wep, q, rndDir()*18, w.life*(0.6f + 0.6f*frand()), w.r0, w.r1, 0, 0.6f); }
+        }
+        if (w.kind == K_BALL){ // jumps from wall to wall, every hit burns a hole
+            const float R = w.tier > 2 ? 4.2f : 3.2f; int n = (int)ceilf(len(b.v)*dt/0.9f); for (int j = 0; j < n; j++){ Vector2 o = b.p + b.v*(dt/n); Contact c = probe(o, R); if (!c.hit){ b.p = o; continue; } Vector2 no = len(c.n) > 0.1f ? c.n : norm(b.v)*-1.f; float into = dot(b.v, no); b.v = b.v - no*(2*std::min(into, 0.f)) + rndDir()*14; b.v = norm(b.v)*(w.tier > 2 ? 250.f : 200.f); b.p = b.p + no*0.8f; b.tail.push_back(b.p); // tail = where it hit
+                blast(b.wep, c.at - no*2, w.tier > 2 ? 11.f : 8.f, b.energy*0.21f, no*50); fireBurst(b.wep, b.p, 3, b.energy*0.02f, 9, 90); sfx(SX_THUD, 0.45f, 2 + b.tail.size()*1.5f); jolt(0.04f); if (b.tail.size() >= 6) gone = true; break; }
+            if (frand() < dt*w.rate) addFlame(b.wep, b.p - norm(b.v)*2, b.v*0.1f + rndDir()*10, w.life*(0.6f + 0.6f*frand()), w.r0, w.r1*0.5f, 0, 0.6f); if (gone){ fireBurst(b.wep, b.p, 5, b.energy*0.05f, 20, 130); blast(b.wep, b.p, 11, b.energy*0.12f); sfx(SX_THUD, 0.5f); }
+        }
+        if (w.kind == K_TURRET){ // lands and sprays fire in a circle
+            if (!b.stuck){ b.v = b.v*expf(-3.2f*dt); Vector2 o = b.p + b.v*dt; if (solidAt(o) || len(b.v) < 24 || b.age > 0.9f){ b.stuck = true; sfx(SX_THUD, 0.4f, 6); } else b.p = o; }
+            else { const int arms = w.pal == 8 ? 5 : 3; static float acc = 0; acc += dt*w.rate; const float q = std::min({1.f, left*2, (b.age - 0.2f)*2}); for (; acc > 1; acc -= 1){ float a = b.age*(arms > 3 ? 3.4f : 5.f) + (rnd32()%arms)*6.2832f/arms + frandS()*0.10f; Vector2 d = {cosf(a), sinf(a)}; addFlame(b.wep, b.p + d*3, d*(w.range*1.15f/w.life*(0.6f + 0.3f*frand())*std::max(0.f, q)), w.life*(0.7f + 0.5f*frand()), w.r0, w.r1, b.energy*0.95f/(5*w.rate*WEAPONS[b.wep].shot)*(1.3f), 0.6f); } }
         }
         if (w.kind == K_HOLE){ // eats everything around it, then it explodes
             Vector2 to = mouseW - b.p; b.v = b.v + (norm(to)*std::min(110.f, len(to)*4) - b.v)*approach(3.4f, dt); b.p = b.p + b.v*dt; float R = 29*std::min(1.f, b.age*1.7f); pull(b.p, 170, 520, 260, dt);
@@ -1334,10 +1455,15 @@ std::string shaderHead(){ // the fire colors, for every shader
     for (int p = 0; p < 3; p++){ head += TextFormat("const vec3 P%d[9] = vec3[9](", p); for (int k = 0; k < NPAL; k++) head += TextFormat("%svec3(%.4f,%.4f,%.4f)", k ? "," : "", PAL[p][k].r/255.f, PAL[p][k].g/255.f, PAL[p][k].b/255.f); head += ");\n"; }
     head += "const float STEPS[9] = float[9]("; for (int k = 0; k < NPAL; k++) head += TextFormat("%s%.3f", k ? "," : "", PSTEP[k]); head += ");\n"; return head;
 }
-void initEffects(){
+void freeEarthShaders();
+void fireShaders(){ // again when a mod changes the fire
+    if (FX.flameS.id){ UnloadShader(FX.flameS); UnloadShader(FX.terrainS); freeEarthShaders(); }
     std::string head = shaderHead(); FX.flameS = LoadShaderFromMemory(nullptr, (head + FLAME_FS).c_str()); FX.terrainS = LoadShaderFromMemory(nullptr, (head + TERRAIN_FS).c_str());
     FX.fOrg = GetShaderLocation(FX.flameS, "org"); FX.fDens = GetShaderLocation(FX.flameS, "dens"); FX.fTime = GetShaderLocation(FX.flameS, "time");
     FX.tLight = GetShaderLocation(FX.terrainS, "lightTex"); FX.tRes = GetShaderLocation(FX.terrainS, "res"); FX.tLamp = GetShaderLocation(FX.terrainS, "lamp"); FX.tTime = GetShaderLocation(FX.terrainS, "time"); FX.tReveal = GetShaderLocation(FX.terrainS, "reveal");
+}
+void initEffects(){
+    fireShaders();
     auto make = [](int w, int h, auto f, int filter){ std::vector<Color> px(w*h); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y*w+x] = f(x, y);
         Image im = { px.data(), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 }; Texture2D t = LoadTextureFromImage(im); SetTextureFilter(t, filter); SetTextureWrap(t, TEXTURE_WRAP_CLAMP); return t; };
     // a soft round spot
@@ -1466,6 +1592,7 @@ void drawGunAt(int w, Vector2 c, float ang, float pop, bool backOnly, bool icon)
     float hot = icon ? 0 : clamp01(std::max(G.heat*1.1f - 0.1f, firing*0.35f)); Color out = {24,22,32,255}, steel = {92,100,122,255}, dark = {54,58,74,255}, muz = lerpC(Color{124,128,146,255}, Color{255,110,40,255}, hot), fl = WEAPONS[w].flame;
     auto R = [](float x, float y, float ww, float hh, Color col){ DrawRectangleRec({x,y,ww,hh}, col); };
     auto B = [&](float x, float y, float ww, float hh, Color col){ R(x-0.45f, y-0.45f, ww+0.9f, hh+0.9f, out); R(x, y, ww, hh, col); R(x, y, ww, hh*0.3f, Color{255,255,255,46}); };
+    auto pixDiscAt = [&](float x, float y, float r, Color col){ int n = (int)ceilf(r); for (int q = -n; q < n; q++){ float ww = sqrtf(std::max(0.f, r*r - (q+0.5f)*(q+0.5f))); if (ww > 0.3f) R(x - ww, y + q, 2*ww, 1.05f, col); } };
     rlDrawRenderBatchActive(); rlDisableBackfaceCulling(); // mirrored drawing would be culled
     rlPushMatrix(); rlTranslatef(c.x, c.y, 0); rlRotatef(deg, 0, 0, 1); rlScalef(pop, flip ? -pop : pop, 1);
     if (backOnly){ // fuel tank on the back
@@ -1512,9 +1639,27 @@ void drawGunAt(int w, Vector2 c, float ang, float pop, bool backOnly, bool icon)
             case WP_RINGS: { B(1.6f, -0.7f, 8.0f, 1.5f, Color{150,112,66,255}); float w2 = 6.4f + 0.3f*sinf(t*4); B(12.2f - w2, -0.6f, 2*w2, 1.3f, Color{255,240,196,255}); B(10.0f, -2.4f, 4.6f, 4.8f, Color{236,206,140,255}); R(10.0f, -1.2f, 4.6f, 0.9f, Color{200,164,102,255}); R(12.2f - w2, 0.3f, 2*w2, 0.9f, Color{216,196,150,255}); } break;
             case WP_NEPTUNE: B(2.6f, -1.5f, 6.6f, 3.2f, Color{38,66,168,255}); R(3.6f, -0.4f, 4.6f, 0.9f, Color{150,190,255,255}); B(9.2f, -4.0f, 1.4f, 8.2f, Color{170,200,250,255}); B(10.6f, -2.9f, 2.4f, 6.0f, lerpC(Color{70,120,255,255}, WHITE, 0.35f + 0.35f*sinf(t*6))); R(5.0f, -2.6f, 2.0f, 1.0f, Color{74,128,255,255}); break;
             case WP_BANG: { B(2.0f, -0.8f, 6.6f, 1.7f, Color{70,60,110,255}); B(8.0f, -4.0f, 1.3f, 8.1f, Color{120,100,190,255}); for (int k = 0; k < 12; k++){ float a = k*0.5236f - t*1.6f, r = 3.4f + 1.6f*(0.5f + 0.5f*sinf(t*4 + k*2.1f)); R(13.0f + cosf(a)*r - 0.6f, sinf(a)*r - 0.6f, 1.2f, 1.2f, ColorFromHSV(fmodf(k*30 + t*120, 360), 0.6f, 1)); } B(11.0f, -2.0f, 4.0f, 4.0f, Color{255,250,230,255}); R(12.0f, -1.0f, 2.0f, 2.0f, WHITE); } break;
+            case WP_SPARKLER: B(3.0f, -0.4f, 8.4f, 0.9f, Color{170,176,192,255}); for (int k = 0; k < 7; k++){ float a = k*0.8976f + t*3, r = 1.6f + 1.4f*(0.5f + 0.5f*sinf(t*17 + k*2.3f)); R(12.0f + cosf(a)*r - 0.4f, sinf(a)*r - 0.4f, 0.9f, 0.9f, Color{255,240,150,255}); } R(11.3f, -0.8f, 1.6f, 1.6f, WHITE); break;
+            case WP_CANDLE: for (int k = 0; k < 5; k++) B(3.0f + k*1.7f, -1.3f, 1.7f, 2.6f, k%2 ? Color{255,250,244,255} : Color{255,120,150,255}); R(11.5f, -0.3f, 1.2f, 0.6f, out); { float hh = 2.6f + 0.5f*sinf(t*13); R(12.4f, -hh/2, 1.2f, hh, hotColor(0.6f, 0)); R(13.6f, -hh/4, 1.1f, hh/2, hotColor(0.85f, 0)); } break;
+            case WP_WHIP: case WP_SILKWHIP: { bool sp = w == WP_SILKWHIP; B(2.8f, -1.0f, 5.4f, 2.0f, sp ? Color{58,48,76,255} : Color{122,74,36,255}); R(4.0f, -1.0f, 0.7f, 2.0f, fl); R(6.0f, -1.0f, 0.7f, 2.0f, fl); for (int k = 0; k < 12; k++){ float a = 2.6f + k*0.52f; R(11.0f + cosf(a)*(3.6f - k*0.18f) - 0.6f, 0.4f + sinf(a)*(3.6f - k*0.18f) - 0.6f, 1.4f, 1.4f, sp ? lerpC(Color{240,240,255,255}, fl, k/12.f) : hotColor(0.45f + k*0.035f, 0)); } } break;
+            case WP_BOTTLE: B(2.8f, -1.7f, 6.4f, 3.4f, Color{66,150,96,255}); B(9.2f, -0.9f, 2.4f, 1.8f, Color{66,150,96,255}); R(4.0f, -1.2f, 3.0f, 0.8f, Color{190,240,204,255}); R(9.4f, -0.3f, 3.0f, 0.6f, Color{150,96,50,255}); B(12.0f, -1.1f, 3.2f, 2.2f, Color{230,60,80,255}); break;
+            case WP_YOYO: { R(3.0f, -0.3f, 5.0f, 0.6f, Color{255,236,200,255}); pixDiscAt(10.8f, 0, 4.3f, out); pixDiscAt(10.8f, 0, 3.6f, Color{214,50,52,255}); pixDiscAt(10.8f, 0, 2.2f, hotColor(0.65f + 0.1f*sinf(t*6), 0)); pixDiscAt(10.8f, 0, 0.9f, Color{120,20,24,255}); } break;
+            case WP_DRILL: case WP_PLATDRILL: { bool pl = w == WP_PLATDRILL; B(2.8f, -2.3f, 5.6f, 4.6f, pl ? Color{70,110,200,255} : Color{232,150,40,255}); R(4.0f, -0.6f, 3.0f, 1.2f, out); B(8.4f, -1.6f, 1.4f, 3.2f, dark); for (int k = 0; k < 5; k++){ float hh = 4.2f - k*0.8f; B(9.8f + k*1.2f, -hh/2, 1.2f, hh, (k + (int)(t*(3 + 22*firing)))%2 ? (pl ? Color{236,242,252,255} : Color{190,196,208,255}) : (pl ? Color{160,180,214,255} : Color{120,126,140,255})); } } break;
+            case WP_BALL: case WP_MOONBALL: { bool mo = w == WP_MOONBALL; B(2.6f, -1.8f, 6.0f, 3.6f, mo ? Color{84,96,140,255} : Color{90,60,54,255}); B(8.6f, -2.8f, 5.0f, 5.6f, mo ? Color{120,136,186,255} : Color{120,72,54,255}); pixDiscAt(13.2f, 0, 2.4f, mo ? Color{226,236,252,255} : hotColor(0.6f + 0.1f*sinf(t*5), 0)); R(12.6f, -0.9f, 0.9f, 0.9f, mo ? Color{160,176,210,255} : Color{90,30,24,255}); } break;
+            case WP_BEES: { B(2.8f, -1.0f, 3.6f, 2.0f, Color{122,74,36,255}); for (int k = 0; k < 4; k++){ static const float HH[4] = {4.0f, 6.2f, 6.2f, 4.2f}; B(6.4f + k*1.8f, -HH[k]/2, 1.8f, HH[k], k%2 ? Color{230,160,40,255} : Color{255,206,70,255}); } R(11.6f, -0.8f, 1.7f, 1.7f, Color{70,40,14,255}); float a = t*3; R(14.5f + 1.2f*cosf(a), 2.0f*sinf(a*1.3f) - 0.5f, 1.4f, 1.0f, Color{255,220,60,255}); } break;
+            case WP_SPRINKLER: B(2.8f, -0.8f, 5.0f, 1.6f, steel); B(7.6f, -2.4f, 4.6f, 4.8f, Color{196,206,214,255}); for (int k = 0; k < 3; k++){ float a = t*4 + k*2.0944f; R(9.9f + 3.2f*cosf(a) - 0.7f, 3.2f*sinf(a) - 0.7f, 1.5f, 1.5f, Color{255,140,40,255}); } R(9.0f, -0.9f, 1.8f, 1.8f, out); break;
+            case WP_FLUOR: B(3.0f, -1.7f, 6.2f, 3.4f, Color{96,72,190,255}); R(4.0f, -0.5f, 4.2f, 1.0f, Color{206,190,255,255}); B(9.2f, -1.2f, 2.8f, 2.4f, steel); B(12.0f, -2.1f, 1.0f, 1.7f, Color{186,160,255,255}); B(12.0f, 0.4f, 1.0f, 1.7f, Color{186,160,255,255}); B(12.8f, -1.6f, 1.6f, 3.2f, muz); break;
+            case WP_COIL: case WP_THUNDER: { bool th = w == WP_THUNDER; B(2.8f, -1.6f, 5.0f, 3.2f, th ? Color{40,70,170,255} : Color{170,96,50,255}); for (int k = 0; k < 4; k++) B(7.8f + k*1.3f, -2.5f + k*0.3f, 0.8f, 5.0f - k*0.6f, th ? Color{90,140,250,255} : Color{236,142,84,255}); pixDiscAt(14.0f, 0, 1.7f, lerpC(Color{120,190,255,255}, WHITE, 0.5f + 0.5f*sinf(t*19))); if (sinf(t*23) > 0.2f){ R(15.2f, -1.6f, 1.2f, 0.6f, WHITE); R(15.4f, 1.0f, 1.4f, 0.6f, Color{170,220,255,255}); } } break;
+            case WP_GARNET: B(2.6f, -1.3f, 4.6f, 3.0f, Color{90,24,34,255}); for (int k = -1; k <= 1; k++) B(7.0f, k*1.9f - 0.7f, 6.0f, 1.4f, k ? Color{170,34,54,255} : Color{214,60,80,255}); B(8.6f, -3.0f, 1.8f, 6.0f, Color{120,20,40,255}); B(12.8f, -3.0f, 1.2f, 6.0f, muz); break;
+            case WP_TOPAZ: B(2.6f, -1.3f, 6.2f, 2.6f, Color{150,96,30,255}); R(3.6f, -0.3f, 4.2f, 0.6f, Color{255,226,130,255}); B(8.8f, -1.9f, 2.4f, 3.8f, Color{255,184,70,255}); B(11.2f, -1.1f, 2.4f, 2.2f, lerpC(Color{255,206,110,255}, WHITE, 0.4f + 0.4f*sinf(t*6))); break;
+            case WP_DISCO: B(2.6f, -0.8f, 4.4f, 1.6f, Color{60,50,80,255}); pixDiscAt(10.8f, 0, 4.5f, out); for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) if (x*x + y*y < 14) R(10.3f + x*1.05f, y*1.05f - 0.5f, 1, 1, ColorFromHSV(fmodf((x*47 + y*83 + 720)*3 + t*160, 360), (x + y)&1 ? 0.25f : 0.7f, 1)); break;
+            case WP_ONYXDISC: for (int k = 0; k < 7; k++){ B(6.0f + k*0.9f, -4.6f + k*0.9f, 2.2f, 1.6f, k < 2 ? Color{190,130,255,255} : Color{44,40,60,255}); B(6.0f + k*0.9f, 3.4f - k*0.9f, 2.2f, 1.6f, k < 2 ? Color{190,130,255,255} : Color{64,56,86,255}); } break;
+            case WP_PHANTOM: { B(2.4f, -2.2f, 7.4f, 4.4f, Color{58,42,96,255}); R(3.6f, -0.9f, 5.0f, 1.8f, hotColor(0.45f + 0.2f*sinf(t*4), 5)); B(9.8f, -2.6f, 3.4f, 5.2f, Color{226,220,250,255}); R(10.6f, -1.4f, 1.0f, 1.2f, out); R(10.6f, 0.3f, 1.0f, 1.2f, out); B(13.0f, -2.0f, 1.8f, 4.0f, muz); } break; // a ghost looks at you
+            case WP_SCALE: { B(2.4f, -2.2f, 6.2f, 4.4f, Color{120,24,24,255}); for (int k = 0; k < 6; k++) R(3.0f + (k%3)*1.8f, -1.5f + (k/3)*1.6f, 1.2f, 1.1f, Color{236,84,50,255}); for (int e = 0; e < 2; e++){ float y = e ? 0.5f : -3.1f; B(8.6f, y, 5.0f, 2.6f, Color{206,52,40,255}); R(11.2f, y + 0.5f, 1.0f, 0.9f, Color{255,240,120,255}); R(13.4f, y + 0.9f, 1.6f, 0.9f, hotColor(0.65f + 0.2f*sinf(t*9 + e), 0)); } R(8.2f, -4.4f, 1.0f, 1.6f, Color{255,206,70,255}); R(8.2f, 2.9f, 1.0f, 1.6f, Color{255,206,70,255}); } break;
+            case WP_MOD1: case WP_MOD2: case WP_MOD3: case WP_MOD4: case WP_MOD5: case WP_MOD6: case WP_MOD7: case WP_MOD8: { const int kd = WEAPONS[w].kind; Color a = lerpC(fl, BLACK, 0.35f), b2 = lerpC(fl, WHITE, 0.35f); if (kd == K_ORBIT || kd == K_METEOR || kd == K_SUN || kd == K_HOLE || kd == K_YOYO || kd == K_TURRET){ B(2.0f, -0.7f, 7.0f, 1.5f, a); pixDiscAt(12.0f, 0, 4.0f, out); pixDiscAt(12.0f, 0, 3.4f, fl); pixDiscAt(12.0f, 0, 1.8f, b2); } else { B(2.8f, -1.9f, 6.6f, 3.8f, a); R(3.8f, -0.6f, 4.6f, 1.2f, b2); B(9.4f, -1.2f, 3.4f, 2.4f, steel); B(12.6f, -2.2f, 1.9f, 4.4f, fl); } } break; // the weapon of a mod
             default: B(2.4f, -2.5f, 7.6f, 5.0f, Color{58,26,62,255}); R(3.6f, -1.1f, 5.0f, 2.2f, lerpC(Color{190,30,130,255}, Color{255,190,225,255}, 0.5f + 0.5f*sinf(t*(5 + 20*firing)))); B(10.0f, -1.9f, 3.0f, 3.8f, Color{96,44,96,255}); B(12.8f, -2.9f, 2.6f, 5.8f, lerpC(Color{150,60,130,255}, Color{255,120,190,255}, hot)); break;
         }
-        for (float hx : {w == WP_LIGHTER ? 5.4f : 4.2f, w == WP_LIGHTER || w == WP_TORCH || w == WP_SPRAY || w == WP_DISC ? 99.f : 8.6f}) if (hx < 50 && !icon){ R(hx-1.5f, 0.5f, 3, 3, Color{122,72,6,255}); R(hx-1, 1, 2, 2, Color{255,206,40,255}); } // hands
+        for (float hx : {w == WP_LIGHTER ? 5.4f : 4.2f, w == WP_LIGHTER || w == WP_TORCH || w == WP_SPRAY || w == WP_DISC || w == WP_ONYXDISC || w == WP_YOYO || w == WP_SPARKLER || w == WP_CANDLE || w == WP_WHIP || w == WP_SILKWHIP || w == WP_DISCO ? 99.f : 8.6f}) if (hx < 50 && !icon){ R(hx-1.5f, 0.5f, 3, 3, Color{122,72,6,255}); R(hx-1, 1, 2, 2, Color{255,206,40,255}); } // hands
     }
     rlPopMatrix(); rlDrawRenderBatchActive(); rlEnableBackfaceCulling();
 }
@@ -1526,18 +1671,23 @@ void drawSpecials(){ // the parts that are not fire: drops of napalm, birds, arr
     if (hand.kind == K_ORBIT && orbR > 8) for (int j = 0; j < 5; j++){ float a = orbA + j*1.25664f; Vector2 p = G.pos + Vector2{cosf(a), sinf(a)}*orbR; const int c = hand.pal; const float k = G.equipped == WP_RINGS ? 1.7f : 1.f; pixDisc(p, 3.4f*k, hotColor(0.45f, c)); pixDisc(p, 2.3f*k, hotColor(0.7f, c)); pixDisc(p, 1.2f*k, hotColor(0.95f, c)); }
     if (G.equipped == WP_RINGS && orbR > 8) for (int k = 0; k < 3; k++) DrawRing(G.pos, orbR*(0.7f + k*0.275f) - 1.2f, orbR*(0.7f + k*0.275f) + 1.2f, 0, 360, 64, fade(hotColor(0.6f + 0.12f*k, 7), 0.55f));
     if (hand.kind == K_BEAM && beamLen > 1){ Vector2 o = freeTip(); float g = 1 + 0.14f*sinf(T*60) + 0.10f*sinf(T*37), deg = A.gun*RAD2DEG; const float wide[4] = {6.4f, 4.2f, 2.4f, 1.1f}, col[4] = {0.30f, 0.52f, 0.74f, 0.97f}; for (int k = 0; k < 4; k++) DrawRectanglePro({o.x, o.y, beamLen, wide[k]*g}, {0, wide[k]*g/2}, deg, fade(hotColor(col[k], hand.pal), k ? 0.92f : 0.45f)); for (float x = fmodf(T*160, 13); x < beamLen; x += 13) DrawRectanglePro({o.x + cosf(A.gun)*x, o.y + sinf(A.gun)*x, 4, 2.6f}, {2, 1.3f}, deg, hotColor(0.97f, hand.pal)); if (beamLen < hand.range - 2) pixDisc(o + Vector2{cosf(A.gun), sinf(A.gun)}*beamLen, 3.6f*g, hotColor(0.9f, hand.pal)); }
+    for (auto& z : zaps){ float a = clamp01(1 - z.age/0.11f); for (int j = 0; j + 1 < z.n; j++){ Vector2 p = z.p[j], q = z.p[j+1], d = q - p; int n = std::max(1, (int)(len(d)/6)); Vector2 s = norm(Vector2{-d.y, d.x}), o = p; uint32_t h = hash32((uint32_t)(z.p[1].x*31 + z.p[1].y*17) + j*77 + (int)(z.age*40)); for (int e = 1; e <= n; e++){ h = hash32(h); Vector2 t = p + d*(e/(float)n) + s*(e < n ? ((h&255)/255.f - 0.5f)*6 : 0.f); DrawLineEx(o, t, 2.6f, fade(hotColor(0.45f, z.pal), a*0.8f)); DrawLineEx(o, t, 1.1f, fade(hotColor(0.95f, z.pal), a)); o = t; } } }
+    if (hand.kind == K_YOYO && yoOut > 0){ Vector2 a = nozzle(), d = yoP - a; int n = (int)(len(d)/2.4f); for (int j = 0; j <= n; j++){ Vector2 q = a + d*(j/(float)std::max(1, n)) + Vector2{0, 3.f*sinf(3.1416f*j/std::max(1, n))}; DrawRectangleRec({q.x - 0.4f, q.y - 0.4f, 0.9f, 0.9f}, Color{255,236,200,200}); } pixDisc(yoP, 4.4f, Color{180,40,40,255}); pixDisc(yoP, 3.2f, hotColor(0.6f, hand.pal)); float r = T*24; DrawRectanglePro({yoP.x, yoP.y, 6, 1.4f}, {3, 0.7f}, r*RAD2DEG, Color{255,240,190,255}); pixDisc(yoP, 1.2f, Color{120,20,24,255}); }
     if (hand.kind == K_SUN && sunR > 1){ pixDisc(sunAtP, sunR, hotColor(0.50f, 7)); pixDisc(sunAtP, sunR*0.84f, hotColor(0.66f, 7)); pixDisc(sunAtP, sunR*0.62f, hotColor(0.80f, 7)); for (int k = 0; k < 7; k++){ float a = k*0.9f + T*(0.4f + k*0.07f), r = sunR*(0.35f + 0.07f*k); pixDisc(sunAtP + Vector2{cosf(a), sinf(a)}*r, sunR*0.10f, hotColor(k%2 ? 0.55f : 0.95f, 7)); } }
     for (auto& b : specials){ if (!inView(b.p, 20)) continue;
         const Weapon& w = WEAPONS[b.wep]; if (w.kind == K_NAPALM){ float s = (w.r1 > 6 ? 1.7f : 1.f)*(b.stuck ? 2.3f + 0.4f*sinf(b.age*9 + b.p.x) : 1.9f)*std::min(1.f, (b.life - b.age)*1.6f); DrawRectangleRec({b.p.x - s, b.p.y - s*0.7f, s*2, s*1.4f}, Color{120,30,14,255}); DrawRectangleRec({b.p.x - s*0.7f, b.p.y - s, s*1.4f, s*2}, Color{120,30,14,255}); DrawRectangleRec({b.p.x - s*0.6f, b.p.y - s*0.6f, s*1.2f, s*1.2f}, hotColor(0.62f + 0.12f*sinf(b.age*14), 0)); }
-        if (w.kind == K_BIRD){ float f = sinf(b.age*26), in = std::min(1.f, 0.3f + b.age*4); rlDrawRenderBatchActive(); rlDisableBackfaceCulling(); rlPushMatrix(); rlTranslatef(b.p.x, b.p.y, 0); rlRotatef(atan2f(b.v.y, b.v.x)*RAD2DEG, 0, 0, 1); in *= 1.45f; rlScalef(in, in, 1);
+        if (w.kind == K_BIRD){ float f = sinf(b.age*26), in = std::min(1.f, 0.3f + b.age*4); rlDrawRenderBatchActive(); rlDisableBackfaceCulling(); rlPushMatrix(); rlTranslatef(b.p.x, b.p.y, 0); rlRotatef(atan2f(b.v.y, b.v.x)*RAD2DEG, 0, 0, 1); in *= 1.45f; if (b.wep == WP_BEES){ in *= 0.62f; rlScalef(in, in, 1); auto Q = [](float x, float y, float w, float h, Color c){ DrawRectangleRec({x, y, w, h}, c); }; float z = sinf(b.age*70)*1.2f; Q(-2.4f, -5 - z, 4, 3.4f, Color{230,246,255,210}); Q(-2.4f, 1.6f + z, 4, 3.4f, Color{230,246,255,210}); Q(-4.6f, -2.4f, 9, 4.8f, Color{255,206,50,255}); Q(-2.6f, -2.4f, 1.7f, 4.8f, Color{50,34,14,255}); Q(0.8f, -2.4f, 1.7f, 4.8f, Color{50,34,14,255}); Q(4, -1.7f, 2.6f, 3.4f, Color{50,34,14,255}); Q(-6.6f, -0.5f, 2.2f, 1, Color{255,120,30,255}); rlPopMatrix(); rlDrawRenderBatchActive(); rlEnableBackfaceCulling(); continue; } rlScalef(in, in, 1);
             auto R = [](float x, float y, float w, float h, Color c){ DrawRectangleRec({x, y, w, h}, c); }; const Color red = {222,64,20,255}, ora = {255,140,30,255}, yel = {255,222,110,255};
             for (int side = -1; side <= 1; side += 2) for (int k = 0; k < 4; k++){ float y = side*(1.2f + k*1.5f*(0.72f + 0.28f*f)), x = 0.6f - k*0.9f - f*k*0.35f; R(x - 1.6f, y - 0.8f, 3.4f - k*0.4f, 1.7f, k < 2 ? ora : red); } // wings
             for (int k = -1; k <= 1; k++) R(-6.5f + abs(k)*0.8f, k*1.3f - 0.5f + f*0.2f*k, 4, 1, k ? red : ora); R(-3, -1.3f, 6, 2.6f, ora); R(-2, -0.7f, 5.4f, 1.4f, yel); R(3, -1, 2, 2, yel); R(5, -0.4f, 1.2f, 0.8f, Color{255,250,230,255}); R(3.6f, -0.9f, 0.6f, 0.6f, Color{60,16,8,255}); R(3.6f, 0.3f, 0.6f, 0.6f, Color{60,16,8,255});
             rlPopMatrix(); rlDrawRenderBatchActive(); rlEnableBackfaceCulling(); } }
     for (auto& b : specials){ const Weapon& w = WEAPONS[b.wep]; if (w.kind != K_METEOR && !inView(b.p, 60)) continue; Vector2 d = norm(b.v); float deg = atan2f(b.v.y, b.v.x)*RAD2DEG;
-        if (w.kind == K_BOLT){ if (w.shot < 0.2f){ DrawRectanglePro({b.p.x, b.p.y, 5, 1.8f}, {4, 0.9f}, deg, hotColor(0.66f, 0)); DrawRectanglePro({b.p.x, b.p.y, 2.4f, 1.2f}, {1.6f, 0.6f}, deg, hotColor(0.97f, 0)); } else if (b.wep == WP_FIREWORK){ DrawRectanglePro({b.p.x, b.p.y, 7, 3}, {6, 1.5f}, deg, Color{230,60,80,255}); DrawRectanglePro({b.p.x, b.p.y, 2, 3}, {3.4f, 1.5f}, deg, Color{255,240,220,255}); DrawRectanglePro({b.p.x, b.p.y, 2.2f, 1.8f}, {0, 0.9f}, deg, Color{255,214,80,255}); }
+        if (w.kind == K_BOLT){ if (w.shot < 0.2f){ DrawRectanglePro({b.p.x, b.p.y, 5, 1.8f}, {4, 0.9f}, deg, hotColor(0.66f, 0)); DrawRectanglePro({b.p.x, b.p.y, 2.4f, 1.2f}, {1.6f, 0.6f}, deg, hotColor(0.97f, 0)); } else if (b.wep == WP_FIREWORK || b.wep == WP_BOTTLE){ DrawRectanglePro({b.p.x, b.p.y, 7, 3}, {6, 1.5f}, deg, Color{230,60,80,255}); DrawRectanglePro({b.p.x, b.p.y, 2, 3}, {3.4f, 1.5f}, deg, Color{255,240,220,255}); DrawRectanglePro({b.p.x, b.p.y, 2.2f, 1.8f}, {0, 0.9f}, deg, Color{255,214,80,255}); }
             else { DrawRectanglePro({b.p.x, b.p.y, 9, 1}, {9, 0.5f}, deg, Color{150,96,50,255}); DrawRectanglePro({b.p.x, b.p.y, 3, 2.6f}, {1, 1.3f}, deg, hotColor(0.8f, 0)); DrawRectanglePro({b.p.x, b.p.y, 2, 2.4f}, {9, 1.2f}, deg, RAYWHITE); } }
-        if (w.kind == K_DISC) for (int k = 0; k < 3; k++) for (int q = 1; q <= 5; q++){ float a = b.age*26 + k*2.0944f + q*0.13f; Vector2 p = b.p + Vector2{cosf(a), sinf(a)}*(float)q; DrawRectangleRec({p.x-0.9f, p.y-0.9f, 1.8f, 1.8f}, hotColor(q < 3 ? 0.9f : 0.62f, 0)); }
+        if (w.kind == K_WHIP){ Vector2 o = whipAt(b, 0); for (int k = 1; k <= 16; k++){ Vector2 q = whipAt(b, k/16.f); DrawLineEx(o, q, 2.6f - k*0.09f, hotColor(0.42f + k*0.03f, w.pal)); if (k%2) DrawRectangleRec({q.x-0.6f, q.y-0.6f, 1.2f, 1.2f}, hotColor(0.95f, w.pal)); o = q; } }
+        if (w.kind == K_BALL){ const float r = w.tier > 2 ? 4.6f : 3.4f; pixDisc(b.p, r, w.tier > 2 ? Color{168,184,214,255} : Color{84,34,30,255}); pixDisc(b.p, r*0.72f, w.tier > 2 ? Color{226,236,252,255} : hotColor(0.55f + 0.1f*sinf(b.age*20), w.pal)); float a = b.age*9; for (int k = 0; k < 3; k++){ Vector2 q = b.p + Vector2{cosf(a + k*2.1f), sinf(a + k*2.1f)}*(r*0.42f); DrawRectangleRec({q.x-0.6f, q.y-0.6f, 1.4f, 1.4f}, w.tier > 2 ? Color{150,166,200,255} : Color{60,24,24,255}); } }
+        if (w.kind == K_TURRET){ if (w.pal == 8){ for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) if (x*x + y*y < 13) DrawRectangleRec({b.p.x + x - 0.5f, b.p.y + y - 0.5f, 1, 1}, ColorFromHSV(fmodf((x*47 + y*83)*3 + b.age*400, 360), (x + y)&1 ? 0.35f : 0.75f, 1)); } else { pixDisc(b.p, 3.8f, Color{60,64,80,255}); pixDisc(b.p, 2.6f, Color{170,178,196,255}); for (int k = 0; k < 3; k++){ float a = b.age*5 + k*2.0944f; Vector2 q = b.p + Vector2{cosf(a), sinf(a)}*3.6f; DrawRectangleRec({q.x-0.9f, q.y-0.9f, 1.8f, 1.8f}, Color{255,150,50,255}); } } }
+        if (w.kind == K_DISC) for (int k = 0; k < 3; k++) for (int q = 1; q <= 5; q++){ float a = b.age*26 + k*2.0944f + q*0.13f; Vector2 p = b.p + Vector2{cosf(a), sinf(a)}*(float)q; DrawRectangleRec({p.x-0.9f, p.y-0.9f, 1.8f, 1.8f}, hotColor(q < 3 ? 0.9f : 0.62f, w.pal)); }
         if (w.kind == K_DRAGON){ int n = (int)b.tail.size(); for (int k = 0; k < n; k++){ float f = (k+1)/(float)n, r = 1.2f + 3.4f*f; Vector2 q = b.tail[k], s = k ? norm(q - b.tail[k-1]) : d; s = {-s.y, s.x}; pixDisc(q, r, k%2 ? Color{38,140,84,255} : Color{60,184,110,255}); pixDisc(q, r*0.45f, hotColor(0.8f, 3)); if (k%3 == 0) for (int e = -1; e <= 1; e += 2) DrawRectangleRec({q.x + s.x*e*r - 0.8f, q.y + s.y*e*r - 0.8f, 1.6f, 1.6f}, Color{255,206,70,255}); }
             Vector2 s = {-d.y, d.x}; pixDisc(b.p, 5.2f, Color{38,140,84,255}); pixDisc(b.p + d*3.4f, 3.6f, Color{80,210,130,255}); for (int e = -1; e <= 1; e += 2){ Vector2 q = b.p + s*(e*2.3f) + d*1.6f; DrawRectangleRec({q.x-0.9f, q.y-0.9f, 1.8f, 1.8f}, Color{255,250,140,255}); for (int k = 0; k < 4; k++){ q = b.p + s*(e*(3.2f + k*0.7f)) - d*(1.f + k*1.7f); DrawRectangleRec({q.x-0.7f, q.y-0.7f, 1.5f, 1.5f}, Color{255,206,70,255}); q = b.p + d*(5.f - k*0.8f) + s*(e*(3.6f + k*1.4f + sinf(b.age*14 + k)*0.7f)); DrawRectangleRec({q.x-0.4f, q.y-0.4f, 0.9f, 0.9f}, Color{255,226,130,255}); } } }
         if (w.kind == K_METEOR){ float left = b.life - b.age, R = fallR(b.wep), q = b.age/b.life; Vector2 at = b.p + Vector2{0.5f,-1}*(left*340); DrawRing(b.p, R*(1.5f - 0.5f*q) - 1.4f, R*(1.5f - 0.5f*q), 0, 360, 40, fade(w.flame, 0.25f + 0.5f*q)); pixDisc(b.p, R*0.5f*q, Color{0,0,0,70}); float r = b.wep == WP_MARS ? 10.f : b.wep == WP_NOVA ? 7.f : 5.f; pixDisc(at, r, b.wep == WP_NOVA ? hotColor(0.7f, 7) : b.wep == WP_MARS ? Color{214,96,54,255} : Color{104,84,104,255}); if (b.wep == WP_MARS){ pixDisc(at + Vector2{4,-4}, 3, Color{146,58,38,255}); pixDisc(at + Vector2{5,3}, 2, Color{146,58,38,255}); } pixDisc(at + Vector2{-1,1.5f}, r*0.6f, hotColor(0.9f, w.pal)); }
@@ -1549,7 +1699,7 @@ void drawSpecials(){ // the parts that are not fire: drops of napalm, birds, arr
 // the face (eyes, closed mouth) is drawn over it while the game runs, so all of them can look around, blink and be happy
 struct CharArt { const char* name; Color o, w, y, s; uint8_t shape, eyes; Color ink; }; // shape: 0 round, 1 box, 2 slime. eyes: 0 normal, 1 sunglasses, 2 alien, 3 one big eye
 const Color INK = {52,28,8,255}, INKD = {24,16,26,255};
-const CharArt CHARS[] = {
+CharArt CHARS[] = {
     {"smiley",{122,72,6,255},{255,246,170,255},{255,212,40,255},{238,162,20,255},0,0,INK}, {"flamey",{140,34,10,255},{255,226,120,255},{255,140,30,255},{232,84,20,255},0,0,INK}, {"lumberjack",{104,58,34,255},{255,230,200,255},{246,196,150,255},{220,156,112,255},0,0,INK},
     {"crate",{74,42,18,255},{226,176,112,255},{194,136,74,255},{152,100,50,255},1,0,INKD}, {"firefighter",{122,72,6,255},{255,246,190,255},{255,218,90,255},{236,170,50,255},0,0,INK}, {"rocky",{56,58,68,255},{196,200,210,255},{146,150,162,255},{108,112,126,255},0,0,INKD},
     {"builder",{104,58,34,255},{255,226,180,255},{240,184,128,255},{208,144,92,255},0,0,INK}, {"batty",{36,20,58,255},{150,116,196,255},{98,68,146,255},{70,46,110,255},0,0,{255,120,130,255}}, {"chili",{96,10,14,255},{255,170,150,255},{232,46,40,255},{178,24,30,255},0,0,{44,6,10,255}},
@@ -1562,6 +1712,8 @@ const CharArt CHARS[] = {
     {"coin",{132,66,6,255},{255,252,190,255},{255,204,50,255},{222,140,20,255},0,0,{110,50,4,255}}, {"painter",{70,40,70,255},{255,255,255,255},{250,240,230,255},{220,200,190,255},0,0,INKD}, {"ninja",{10,10,18,255},{70,72,92,255},{40,42,58,255},{26,26,40,255},0,0,INKD}, {"phoenix",{170,60,10,255},{255,255,255,255},{255,240,170,255},{255,190,70,255},0,0,{120,30,10,255}},
     {"samurai",{60,16,20,255},{255,226,196,255},{246,204,160,255},{214,160,116,255},0,0,INKD}, {"panda",{24,22,32,255},{255,255,255,255},{246,246,250,255},{206,206,220,255},0,0,INKD}, {"beaver",{70,38,18,255},{214,150,96,255},{170,108,62,255},{130,78,42,255},0,0,INKD}, {"treant",{46,30,18,255},{170,124,80,255},{128,86,50,255},{94,60,34,255},1,0,{130,255,120,255}}, {"viking",{104,58,34,255},{255,230,204,255},{248,204,160,255},{220,158,118,255},0,0,INKD}, {"cowboy",{104,58,34,255},{255,224,184,255},{238,184,130,255},{204,142,92,255},0,0,INKD}, {"gemmy",{20,70,130,255},{235,255,255,255},{120,224,250,255},{60,164,220,255},0,0,INKD}, {"leprechaun",{104,58,34,255},{255,234,210,255},{250,212,170,255},{224,166,122,255},0,0,INKD}, {"salty",{150,80,84,255},{255,240,238,255},{250,190,184,255},{224,146,144,255},1,0,INKD}, {"diamond",{60,110,160,255},{255,255,255,255},{214,244,255,255},{156,206,240,255},0,1,INKD}, {"dragon",{14,64,38,255},{190,255,190,255},{66,190,110,255},{38,140,84,255},0,0,{255,240,110,255}}, {"explorer",{104,58,34,255},{255,230,190,255},{244,192,138,255},{212,148,98,255},0,0,INKD}, {"atlas",{24,60,40,255},{200,250,210,255},{96,190,130,255},{56,140,96,255},0,0,INKD}, {"knight",{44,48,62,255},{240,244,252,255},{178,188,208,255},{126,136,160,255},0,0,{90,240,255,255}}, {"king",{122,72,6,255},{255,246,170,255},{255,212,40,255},{238,162,20,255},0,0,INKD}, {"sun",{190,90,10,255},{255,255,240,255},{255,236,120,255},{255,190,50,255},0,1,INKD}, {"ghost",{90,96,140,255},{255,255,255,255},{226,232,252,255},{178,188,226,255},2,0,INKD}, {"frog",{24,72,24,255},{214,250,150,255},{122,200,70,255},{78,150,48,255},0,0,INKD}, {"bee",{60,40,10,255},{255,250,180,255},{255,214,50,255},{236,166,26,255},0,0,INKD}, {"octopus",{86,24,70,255},{255,196,230,255},{226,96,160,255},{178,60,124,255},0,0,INKD}, {"toxic",{40,70,14,255},{240,255,170,255},{176,236,60,255},{124,184,36,255},0,0,INKD}, {"bomber",{14,14,20,255},{120,124,140,255},{58,60,74,255},{36,38,50,255},0,0,{255,250,240,255}}, {"crab",{110,24,14,255},{255,190,160,255},{240,90,54,255},{196,56,34,255},0,0,INKD}, {"unicorn",{130,96,150,255},{255,255,255,255},{250,240,255,255},{220,204,238,255},0,0,{80,40,110,255}}, {"golem",{50,54,60,255},{190,196,204,255},{138,146,158,255},{98,106,120,255},1,0,{110,240,190,255}}, {"ufo",{54,60,84,255},{230,240,252,255},{164,176,202,255},{116,128,160,255},2,2,INKD}, {"skeleton",{60,58,66,255},{255,255,255,255},{238,236,226,255},{196,192,180,255},0,0,INKD},
     {"pathfinder",{104,58,34,255},{255,234,204,255},{244,196,140,255},{212,152,98,255},0,0,INKD}, {"rocketeer",{70,78,104,255},{255,246,214,255},{255,212,92,255},{228,160,48,255},0,0,INKD}, {"martian",{24,70,30,255},{214,255,170,255},{120,214,80,255},{70,158,56,255},2,0,INKD}, {"ringo",{110,78,40,255},{255,244,210,255},{238,206,140,255},{198,156,92,255},0,0,INKD}, {"sunny",{170,64,8,255},{255,252,214,255},{255,206,50,255},{250,140,26,255},0,0,INKD}, {"cosmo",{20,14,50,255},{150,110,230,255},{70,46,140,255},{42,26,94,255},0,0,{200,255,255,255}},
+    {"webby",{20,14,30,255},{120,90,150,255},{74,50,98,255},{48,32,68,255},0,0,{255,90,110,255}}, {"stinger",{84,30,10,255},{255,206,130,255},{226,130,54,255},{176,88,30,255},0,0,INKD}, {"inky",{60,14,60,255},{255,180,220,255},{214,84,150,255},{160,52,116,255},2,0,INKD}, {"draco",{88,12,18,255},{255,170,110,255},{222,56,42,255},{166,30,34,255},0,0,{255,230,110,255}},
+    {"champion",{122,72,6,255},{255,250,200,255},{255,216,60,255},{236,160,24,255},0,0,INK}, {"tinkerer",{58,64,84,255},{255,228,196,255},{242,188,140,255},{204,146,102,255},0,0,INKD}, {"mayor",{104,58,34,255},{255,232,204,255},{244,198,152,255},{212,154,110,255},0,0,INKD}, {"buddy",{14,66,120,255},{210,246,255,255},{110,200,255,255},{66,150,224,255},0,0,INKD}, {"glitch",{12,14,22,255},{170,255,190,255},{38,60,54,255},{24,38,38,255},1,0,{90,255,140,255}},
 };
 const int NCHAR = (int)(sizeof CHARS/sizeof *CHARS), CHW = 21; int skin = 0; Texture2D charTex{}; // skin = the character you play with. 21 x 21 pixels for each: the head starts at 4,7
 const char* SHAPES[3][13] = {
@@ -1633,6 +1785,15 @@ template<class P, class I> void charExtra(int c, P p, I in){ // p = pixels anywh
         case 60: p(3,-3,1,5,{70,158,56,255}); p(9,-3,1,5,{70,158,56,255}); p(2,-5,3,3,{214,255,170,255}); p(8,-5,3,3,{214,255,170,255}); break;
         case 61: p(-4,8,5,2,{255,240,200,255}); p(12,8,5,2,{216,184,130,255}); p(-3,10,5,1,{200,162,104,255}); p(11,10,5,1,{180,142,90,255}); in(1,3,11,1,{216,176,110,255}); break;
         case 62: p(6,-4,1,3,{255,190,40,255}); p(0,-2,2,2,{255,150,30,255}); p(11,-2,2,2,{255,150,30,255}); p(-4,6,3,1,{255,190,40,255}); p(14,6,3,1,{255,190,40,255}); p(-3,1,2,1,{255,150,30,255}); p(14,1,2,1,{255,150,30,255}); p(-3,11,2,1,{255,150,30,255}); p(14,11,2,1,{255,150,30,255}); p(3,-3,1,2,{255,220,110,255}); p(9,-3,1,2,{255,220,110,255}); break;
+        case 64: p(-4,3,4,1,{48,32,68,255}); p(-4,7,4,1,{48,32,68,255}); p(-3,11,3,1,{48,32,68,255}); p(13,3,4,1,{48,32,68,255}); p(13,7,4,1,{48,32,68,255}); p(13,11,3,1,{48,32,68,255}); p(-4,4,1,2,{48,32,68,255}); p(16,4,1,2,{48,32,68,255}); in(4,1,1,1,red); in(8,1,1,1,red); in(6,2,1,1,red); break;
+        case 65: p(6,-3,2,3,{176,88,30,255}); p(7,-6,2,3,{226,130,54,255}); p(9,-7,3,2,{226,130,54,255}); p(12,-6,2,2,{255,240,170,255}); p(-4,8,4,3,{176,88,30,255}); p(-4,6,1,2,{226,130,54,255}); p(-2,6,1,2,{226,130,54,255}); p(13,8,4,3,{176,88,30,255}); p(14,6,1,2,{226,130,54,255}); p(16,6,1,2,{226,130,54,255}); break;
+        case 66: p(0,12,2,3,{214,84,150,255}); p(3,13,2,2,{160,52,116,255}); p(6,13,1,3,{214,84,150,255}); p(8,13,2,2,{160,52,116,255}); p(11,12,2,3,{214,84,150,255}); in(2,3,1,1,{255,180,220,255}); in(9,2,2,1,{255,180,220,255}); in(10,10,1,1,{255,180,220,255}); break;
+        case 67: p(1,-3,2,3,{255,226,170,255}); p(0,-5,2,2,{255,226,170,255}); p(10,-3,2,3,{255,226,170,255}); p(11,-5,2,2,{255,226,170,255}); p(-4,3,4,2,{166,30,34,255}); p(-4,5,3,2,{255,140,50,255}); p(13,3,4,2,{166,30,34,255}); p(14,5,3,2,{255,140,50,255}); p(5,-2,3,2,{255,140,50,255}); break;
+        case 68: p(2,-3,9,4,{255,190,30,255}); p(2,-5,1,2,{255,190,30,255}); p(4,-5,1,2,{255,190,30,255}); p(6,-6,1,3,{255,190,30,255}); p(8,-5,1,2,{255,190,30,255}); p(10,-5,1,2,{255,190,30,255}); p(3,-1,1,1,red); p(5,-1,1,1,{80,190,255,255}); p(7,-1,1,1,{120,230,110,255}); p(9,-1,1,1,{200,110,255,255}); p(-2,10,17,3,{190,30,60,255}); break;
+        case 69: p(2,-1,9,2,{90,60,40,255}); p(2,-3,4,3,{150,160,186,255}); p(7,-3,4,3,{150,160,186,255}); p(3,-2,2,1,{140,240,255,255}); p(8,-2,2,1,{140,240,255,255}); p(14,4,2,8,{150,160,186,255}); p(13,2,1,3,{150,160,186,255}); p(16,2,1,3,{150,160,186,255}); break;
+        case 70: p(2,-6,9,6,{34,34,48,255}); p(0,0,13,1,{34,34,48,255}); p(2,-2,9,1,{90,140,255,255}); p(1,11,11,2,{255,204,60,255}); p(6,12,1,3,{255,230,140,255}); break;
+        case 71: p(-2,4,2,5,{40,44,60,255}); p(13,4,2,5,{40,44,60,255}); p(-1,0,2,4,{40,44,60,255}); p(12,0,2,4,{40,44,60,255}); p(1,-2,11,2,{40,44,60,255}); p(-1,10,5,1,{40,44,60,255}); p(3,10,2,1,red); break;
+        case 72: in(1,1,3,1,{90,255,140,255}); in(5,2,2,1,{40,160,90,255}); in(9,1,2,1,{255,80,200,255}); in(2,10,4,1,{40,160,90,255}); in(8,11,3,1,{80,220,255,255}); p(-3,3,2,2,{90,255,140,255}); p(14,8,2,1,{255,80,200,255}); p(12,-2,2,1,{80,220,255,255}); break;
         case 63: in(2,3,1,1,white); in(10,2,1,1,{255,190,230,255}); in(9,10,1,1,{150,230,255,255}); in(3,10,1,1,{255,230,150,255}); in(6,2,1,1,{190,255,220,255}); p(-3,3,1,1,white); p(15,8,1,1,{255,190,230,255}); p(5,-4,3,1,{255,240,170,255}); p(6,-5,1,3,{255,240,170,255}); p(13,-2,1,1,{150,230,255,255}); break;
     }
 }
@@ -1764,7 +1925,7 @@ void bar(Rectangle r, float v, Color c){
 }
 
 // ---------------- screens ----------------
-enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT };
+enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT, S_FRIENDS, S_MODS };
 Screen screen = S_MENU; Mode menuMode = MODE_SURVIVAL;
 float fadeA = 1, menuT = 0, pauseAnim = 0, toastAge = 0;
 bool paused = false, wantQuit = false; int deleteArmed = -1; float toast = 0; std::string toastMsg;
@@ -1786,7 +1947,8 @@ void drawEmbers(float dt, int sw, int sh, float rate){
 }
 
 bool field(Rectangle r, std::string& s, const char* hint, size_t most, int kind, float f); void center(const char* t, float x, float y, float f, Color c, bool bold = false);
-int charsOpen(); void openChars(Screen back); void drawOnlineChip(float u, float e), onlineDeleted(const std::string& path), onlineSaved(); std::string onlineLine();
+int charsOpen(); void openChars(Screen back); void drawOnlineChip(float u, float e), drawModsChip(float u, float e), onlineDeleted(const std::string& path), onlineSaved(); std::string onlineLine();
+extern bool friendsOpen;
 void drawMenu(){
     int sw = GetScreenWidth(), sh = GetScreenHeight(); float t = (float)GetTime(), u = std::min(sh/1080.f, sw/1300.f); menuT += uiDt; // u: the whole menu grows with the window
     float dot = std::max(1.f, roundf(1.6f*u)); for (auto& st : stars) DrawRectangleRec({floorf(st.x*sw), floorf(st.y*sh), dot, dot}, Color{200,200,255,(unsigned char)(90+70*sinf(t*2+st.x*50))});
@@ -1800,26 +1962,26 @@ void drawMenu(){
     DrawTextureEx(logoTex, {sw/2.f - lw/2, ly}, 0, sc, fade(Color{255,120,40,255}, (0.10f + 0.06f*sinf(t*7)) * le));
     EndBlendMode();
     DrawTextureEx(logoTex, {sw/2.f - lw/2, ly}, 0, sc, fade(WHITE, le));
-    float gap = 112*u, bh = 90*u, bw = 600*u, bx = sw/2.f - bw/2, by = std::min(16*u + logoTex.height*sc + 34*u, sh - 3*gap - 30*u);
-    const char* labels[] = {"survival", "sandbox: limitless", "quit"};
-    for (int k = 0; k < (IPHONE ? 2 : 3); k++){ // iphone apps have no quit button
+    const int many = IPHONE ? 3 : 4; float gap = 100*u, bh = 82*u, bw = 600*u, bx = sw/2.f - bw/2, by = std::min(16*u + logoTex.height*sc + 24*u, sh - many*gap - 24*u);
+    const char* labels[] = {"survival", "sandbox: limitless", "play with friends", "quit"};
+    for (int k = 0; k < many; k++){ // iphone apps have no quit button
         float e = easeOut(menuT*2.5f - 0.3f - k*0.12f); if (e <= 0) continue;
         Rectangle br = { bx - (1-e)*180*u, by + k*gap, bw, bh };
         if (button(br, labels[k], true, (int)(34*u))){
             if (k < 2){ menuMode = k == 0 ? MODE_SURVIVAL : MODE_LIMITLESS; go(S_SAVES); deleteArmed = -1; }
-            if (k == 2) wantQuit = true;
+            if (k == 2) go(S_FRIENDS); if (k == 3) wantQuit = true;
         }
     }
     // your character looks at the mouse. click on it to choose another one
-    { static float hot = 0; static bool was = false; float e = easeOut(menuT*2.f - 0.5f), cx = bx - 178*u - (1-e)*200*u, cy = by + gap*0.85f; Vector2 m = mouseAt(); Rectangle area = {cx - 125*u, cy - 125*u, 250*u, 290*u};
+    { static float hot = 0; static bool was = false; float e = easeOut(menuT*2.f - 0.5f), cx = bx - 178*u - (1-e)*200*u, cy = by + gap*1.15f; Vector2 m = mouseAt(); Rectangle area = {cx - 125*u, cy - 125*u, 250*u, 290*u};
       bool on = e > 0.5f && CheckCollisionPointRec(m, area); if (on && !was) sfx(SX_TICK, 0.4f); was = on; hot += ((on ? 1.f : 0.f) - hot)*approach(14, uiDt);
       float s = (12 + 1.6f*hot)*u, y = cy + sinf(t*(on ? 7.f : 2.2f))*(on ? 5 : 8)*u; Vector2 d = nobody(m) ? Vector2{0,0} : norm(m - Vector2{cx, y}); BeginBlendMode(BLEND_ADDITIVE); DrawCircleGradient((int)cx, (int)y, (130 + 60*hot)*u, fade(Color{255,130,40,255}, (0.16f + 0.34f*hot)*e), Color{0,0,0,0}); EndBlendMode();
       if (e > 0) drawHead(skin, {cx - 6.5f*s, y - 6.5f*s}, s, s, (int)roundf(d.x*1.3f), (int)roundf(d.y*1.2f), on ? 4 : 0, fmodf(t, 3.4f) < 0.12f, 0, fade(WHITE, e));
       std::string l1 = CHARS[skin].name, l2 = on ? says("click to change") : TextFormat("%d / %d characters", charsOpen(), NCHAR); float f1 = 30*u, f2 = std::max(12.f, 20*u), w = std::max(tw(l1.c_str(), f1), tw(l2.c_str(), f2)) + 36*u, py = cy + 104*u; panel({cx - w/2, py, w, f1 + f2 + 24*u}, e);
       txt(l1.c_str(), cx - tw(l1.c_str(), f1)/2, py + 8*u, f1, fade(on ? ACC : RAYWHITE, e)); txtR(l2.c_str(), cx - tw(l2.c_str(), f2)/2, py + 14*u + f1, f2, fade(on ? Color{255,214,150,255} : Color{216,190,176,255}, e));
       if ((on && tapped()) || keyHit(KEY_C)) openChars(S_MENU); }
-    drawOnlineChip(u, easeOut(menuT*2.f - 0.8f));
-    const char* beta = say("beta build  -  f11 fullscreen", "beta build"); float f = std::max(14.f, 20*u); panel({14*u, sh - f*2.4f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 14*u + 0.8f*f, sh - f*2.0f, f, Color{220,196,180,220});
+    drawOnlineChip(u, easeOut(menuT*2.f - 0.8f)); drawModsChip(u, easeOut(menuT*2.f - 0.8f));
+    const char* beta = say("1.5 beta  -  f11 fullscreen", "1.5 beta"); float f = std::max(14.f, 20*u); float by2 = sh - 92*u; panel({20*u, by2 - f*2.0f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 20*u + 0.8f*f, by2 - f*1.6f, f, Color{220,196,180,220});
 }
 // ---- the name of a world is the name of its file
 std::string namePath(Mode m, const std::string& name){ return "saves/" + std::string(MODE_PREFIX[m]) + name + ".sav"; }
@@ -1883,7 +2045,7 @@ const int PALETTE[] = { M_GRASS, M_LEAF, M_WOOD, M_ICE, M_SAND, M_ROCK, M_STONE,
 bool barOpen = true; void openFree(int k); float limK(){ return TC.on ? std::max(0.5f, std::min(GetScreenHeight()/620.f, GetScreenWidth()/1120.f)) : bigK(); }
 void drawLimitlessBar(){
     int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
-    Rectangle r = { sw/2.f - 430, TC.on ? 10.f : (float)sh - 170, 860, 158 }; touchUI({r.x*uiK, r.y*uiK, r.width*uiK, r.height*uiK}); panel(r);
+    Rectangle r = { sw/2.f - 430, TC.on ? 10.f : (float)sh - 192, 860, 180 }; touchUI({r.x*uiK, r.y*uiK, r.width*uiK, r.height*uiK}); panel(r);
     const char* tools[] = {say("flame (f)", "flame"), say("draw (b)", "draw"), say("erase (x)", "erase")};
     for (int k=0;k<3;k++){ Rectangle br = { r.x+10, r.y+8+k*32, 120, 28 };
         if (button(br, tools[k], true, 16)) G.tool = k; if (G.tool==k) DrawRectangleLinesEx(br, 2, ACC); }
@@ -1891,7 +2053,7 @@ void drawLimitlessBar(){
         DrawRectangleRec(sr, MATS[m].col); if (G.brushMat==m) DrawRectangleLinesEx({sr.x-3,sr.y-3,sr.width+6,sr.height+6},3,ACC);
         if (CheckCollisionPointRec(mouseUi(), sr)){ txt(MATS[m].name, (int)sr.x, (int)sr.y-22, 16, RAYWHITE); if (tapped()){ G.brushMat=m; G.tool=1; } } }
     char b[64]; snprintf(b,64,say("brush %d  ( [ / ] )", "brush %d"), G.brush); txt(b,(int)r.x+145,(int)r.y+56,16,LIGHTGRAY); if (TC.on){ if (button({r.x+230, r.y+50, 44, 28}, "-", true, 20)) G.brush = std::max(1, G.brush - (G.brush > 10 ? 4 : 1)); if (button({r.x+280, r.y+50, 44, 28}, "+", true, 20)) G.brush = std::min(60, G.brush + (G.brush >= 10 ? 4 : 1)); }
-    const char* over = nullptr; float ox = 0; for (int k = 0; k < NW; k++){ Rectangle br = { r.x+145+(k%18)*39.2f, r.y+80+(k/18)*36, 37, 33 }; bool hov = CheckCollisionPointRec(mouseUi(), br), on = G.equipped == k; DrawRectangleRounded(br, 0.2f, 6, on ? Color{84,48,24,255} : (hov ? Color{66,38,30,255} : Color{40,23,22,255})); drawGunAt(k, {br.x + (k == WP_LIGHTER ? 4.f : 7.f), br.y + 20}, -0.3f, k == WP_LIGHTER ? 3.0f : 2.1f, false, true); if (on) DrawRectangleRoundedLinesEx(br, 0.2f, 6, 2, ACC);
+    const char* over = nullptr; float ox = 0; for (int k = 0; k < NW; k++){ if (!isWep(k)) continue; Rectangle br = { r.x+145+(k%22)*32.1f, r.y+80+(k/22)*32, 30.6f, 30 }; bool hov = CheckCollisionPointRec(mouseUi(), br), on = G.equipped == k; DrawRectangleRounded(br, 0.2f, 6, on ? Color{84,48,24,255} : (hov ? Color{66,38,30,255} : Color{40,23,22,255})); drawGunAt(k, {br.x + (k == WP_LIGHTER ? 3.f : 5.f), br.y + 19}, -0.3f, k == WP_LIGHTER ? 2.6f : 1.8f, false, true); if (on) DrawRectangleRoundedLinesEx(br, 0.2f, 6, 2, ACC);
         if (hov){ over = WEAPONS[k].name; ox = br.x; if (tapped()){ equip(k); G.tool = 0; } } }
     txtR(over ? over : TextFormat(say("now: %s    keys 1 to 0: ten favorites", "now: %s"), WEAPONS[G.equipped].name), (int)r.x+(TC.on ? 340 : 300), (int)r.y+56, 16, over ? ACC : LIGHTGRAY); (void)ox;
     if (G.free){ const char* t[] = {say("map (m)", "map"), say("space (r)", "space"), say("blocks (g)", "blocks")}; for (int k = 0; k < 3; k++) if (button({r.x+r.width-112, r.y+8+k*24.f, 102, 22}, t[k], true, 15)) openFree(k); return; }
@@ -1922,6 +2084,7 @@ int touchMode(){ if (screen != S_GAME || paused || craftOpen || mapOpen || pause
 void gameUpdate(float dt){
     int sh = GetScreenHeight(), sw = GetScreenWidth(); bool lim = limitless(), surv = G.mode == MODE_SURVIVAL; menuT += dt; if (slowT > 0){ slowT -= dt; dt *= 0.3f; } // slow motion for big moments
     if (surv) survivalMenus(dt); else if (keyHit(KEY_ESCAPE)) paused = !paused;
+    if (!paused) friendsOpen = false;
     pauseAnim += ((paused ? 1.f : 0.f) - pauseAnim) * std::min(1.f, dt*12);
     Vector2 mouse = TC.on ? touchAim() : mouseAt();
     overUI = TC.on ? paused || craftOpen || mapOpen : surv ? survivalUI(mouse) : paused || (mouse.y > sh-176*bigK() && fabsf(mouse.x - sw/2.f) < 435*bigK());
@@ -1950,7 +2113,7 @@ void gameUpdate(float dt){
     // heat of the weapon
     const Weapon& w = WEAPONS[G.equipped]; if (lim){ G.heat = 0; G.overheated = false; }
     A.fire = press && !G.overheated;
-    float burnt = w.shot > 0 ? shotHeat : (A.fire ? dt : 0.f); shotHeat = 0; if (surv && !lim && feverT <= 0 && !coolFire) G.heat += burnt/(w.heat*(1 + 0.25f*G.upg[0])); // weapons with single shots pay for every shot
+    float burnt = w.shot > 0 ? shotHeat : (A.fire ? dt : 0.f); shotHeat = 0; if (surv && !lim && feverT <= 0 && !coolFire) G.heat += burnt*RULE.heat/(w.heat*(1 + 0.25f*G.upg[0])); // weapons with single shots pay for every shot
     if (A.fire || burnt > 0){ C.shake = std::max(C.shake, w.shake);
         if (G.heat >= 1){ G.heat = 1; G.overheated = true; A.kick.v += 40; A.squash.v += 5; jolt(0.3f); sfx(SX_OVER); for (int k = 0; k < 14; k++) addPuff(P_STEAM, nozzle(), rndDir()*(10+20*frand()), 0.6f + 0.7f*frand(), 1.5f, 6, 1.4f, 0.6f); } }
     else { G.heat -= dt*(1.f/8.f)*(1 + 0.15f*G.upg[1]) * (G.overheated ? 1.f : 1.6f); if (G.heat <= 0){ G.heat = 0; G.overheated = false; } }
@@ -1992,7 +2155,7 @@ void drawCrosshair(){
 
 // ---------------- draw the game screen ----------------
 void soundSliders(float x, float y, float w); void checkAchs(float dt); void drawAchNews();
-void drawTouch(float dt);
+void drawTouch(float dt); void drawFriendsPanel();
 void gameDraw(float dt){
     bool lim = G.mode == MODE_LIMITLESS, surv = G.mode == MODE_SURVIVAL; checkAchs(dt); drawWorld(); if (surv) survivalScreen(dt); if (barShown()){ UiZoom z(limK()); drawLimitlessBar(); }
     { UiZoom z(TC.on ? (surv ? uS() : limK()) : surv ? std::max(1.f, GetScreenHeight()/1080.f) : bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
@@ -2008,15 +2171,17 @@ void gameDraw(float dt){
         panel(tr, e); txt(toastMsg.c_str(), tr.x+25, tr.y+23-ts/2, ts, fade(ACC, e)); }
     }
     if (TC.on) drawTouch(dt); drawAchNews();
-    if (pauseAnim > 0.02f){ UiZoom z(bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
+    if (friendsOpen && pauseAnim > 0.02f && G.mode == MODE_SURVIVAL){ UiZoom z(bigK()); drawFriendsPanel(); }
+    else if (pauseAnim > 0.02f){ UiZoom z(bigK()); int sw = (int)(GetScreenWidth()/uiK), sh = (int)(GetScreenHeight()/uiK);
         float e = easeOut(pauseAnim);
         DrawRectangle(0,0,sw,sh,Color{0,0,0,(unsigned char)(160*e)});
-        float bx = sw/2.f-150, by = sh/2.f-172 + (1-e)*40;
-        panel({bx-30, by-90, 360, 448}, e);
+        const float fr = G.mode == MODE_SURVIVAL ? 60.f : 0.f; float bx = sw/2.f-150, by = sh/2.f-172-fr/2 + (1-e)*40;
+        panel({bx-30, by-90, 360, 448+fr}, e);
         txt("paused", sw/2-tw("paused",40)/2, (int)by-70, 40, fade(ACC, e));
         if (paused && button({bx,by,300,50}, "resume")) paused = false;
         if (button({bx,by+64,300,50}, "save")) { bool ok = saveGame(); toastSay(ok ? "saved" : "could not save! is the disk full?", ok ? 1.5f : 3); }
         if (paused && button({bx,by+128,300,50}, "characters")) openChars(S_GAME);
+        if (fr > 0 && paused && button({bx,by+192,300,50}, "play with friends")) friendsOpen = true; by += fr*64/60;
         if (button({bx,by+192,300,50}, "save & quit to menu")) { if (saveGame()){ onlineSaved(); menuMode = limitless() ? MODE_LIMITLESS : G.mode; go(S_SAVES); paused = false; mixFire(); } else toastSay("could not save! is the disk full?", 3); }
         soundSliders(bx, by+264, 300);
     }
@@ -2103,7 +2268,7 @@ void audioFill(float* out, int frames){
     static float comb[2][4][2400], all[2][2][600], dly[2][24000], cl[2][4]; static int ci = 0, di = 0; static const int CL[4] = {1687,1601,2053,2251}, AL[2] = {347,113};
     static float fire = 0, burn = 0, l1 = 0, l2 = 0, fb = 0, flo = 0, fph = 0, flut = 0, wind = 0, sea = 0, cave = 0, w1 = 0, w2 = 0, s1 = 0, s2 = 0, c1 = 0, c2 = 0, night = 0, cph = 0, dl[2] = {0,0}, vol = 0.8f, hx[2] = {0,0}, hy[2] = {0,0}, loud = 0, gain = 1; static double clock = 0;
     for (uint32_t a = soundOut.load(std::memory_order_relaxed), b = soundIn.load(std::memory_order_acquire); a != b; a++){ SoundEvent e = soundQ[a&255]; soundOut.store(a+1, std::memory_order_release); startSound(e.id, e.vol, e.step); }
-    auto get = [](std::atomic<float>& f){ return f.load(std::memory_order_relaxed); }; static const uint8_t LIKE[NW] = {0,0,0, 1,1,1,5,6, 2,6,5,7,5,5, 6,3,8,9,3,8,3,5, 4,7,4,8,4,9,8,5,4, 5,6,3,4}; // which of the ten fire sounds fits
+    auto get = [](std::atomic<float>& f){ return f.load(std::memory_order_relaxed); }; static const uint8_t LIKE[NW] = {0,0,0,0,0,6,5,1,6,7,1,5,1,5,9,6,1,2,3,6,8,5,7,5,5,3,5,8,6,5,3,7,8,6,9,3,6,8,8,3,5,4,3,7,4,8,5,4,9,8,5,4,5,6,3,4,1,1,1,1,1,1,1,1}; // which of the ten fire sounds fits
     const FireSound& fs2 = FIRE_SOUND[LIKE[std::clamp(Mix.weapon.load(std::memory_order_relaxed), 0, NW-1)]];
     for (int done = 0; done < frames;){
         const int N = std::min(32, frames - done); float L[32] = {}, R[32] = {}, wetL[32] = {}, wetR[32] = {}; const float bt = N/(float)SR; clock += bt; song.wait -= bt; if (song.wait <= 0) musicStep();
@@ -2207,9 +2372,9 @@ const Range RANGES[] = {
     {"andes",1.9f,1,3,"-73,8.6 -74.6,5.6 -76.8,2 -78.4,-1.5 -77.4,-7 -74.6,-12 -69.8,-15.6 -67.3,-20 -67.4,-25 -69.4,-31 -70.6,-37 -71.9,-42.5 -73,-48.5"}, {"brazilian highlands",1.5f,.9f,1,"-44.4,-19.8 -42.8,-15"}, {"guiana highlands",1.3f,.9f,2,"-64.5,5 -61,4.8"}, {"transantarctic mountains",2.4f,1,5,"161,-74.5 160,-81 185,-85"}, {"south pole",4.2f,1,5,"-14,-85 14,-85"}, {"vinson massif",1.8f,1,5,"-86,-79 -80,-77.5"},
 };
 struct Spot2 { const char* name; float lon, lat; int kind; }; // kind: size for cities, type for landmarks
-const Spot2 VOLCANOS[] = { {"etna",14.9f,37.65f,1}, {"vesuvius",14.6f,41,1}, {"kilimanjaro",37.2f,-3.4f,2}, {"krakatoa",105.4f,-6.2f,3}, {"mount fuji",138.3f,35.2f,1}, {"mauna loa",-155.5f,19.6f,2}, {"mount st. helens",-122.4f,46.1f,1}, {"popocatepetl",-98,19,1}, {"cotopaxi",-78.6f,-0.6f,1}, {"hekla",-19.2f,64.4f,2}, {"erebus",167,-77.6f,2}, {"tambora",118,-8.6f,1}, {"klyuchevskaya",160.4f,56,2}, {"pinatubo",120.7f,15.6f,1}, {"cumbre vieja",-16.6f,28.3f,1} };
+const Spot2 VOLCANOS[] = { {"etna",14.9f,37.65f,1}, {"vesuvius",15.45f,41.25f,1}, {"kilimanjaro",37.2f,-3.4f,2}, {"krakatoa",105.4f,-6.2f,3}, {"mount fuji",138.3f,35.2f,1}, {"mauna loa",-155.5f,19.6f,2}, {"mount st. helens",-122.4f,46.1f,1}, {"popocatepetl",-98,19,1}, {"cotopaxi",-78.6f,-0.6f,1}, {"hekla",-19.2f,64.4f,2}, {"erebus",167,-77.6f,2}, {"tambora",118,-8.6f,1}, {"klyuchevskaya",160.4f,56,2}, {"pinatubo",120.7f,15.6f,1}, {"cumbre vieja",-16.6f,28.3f,1} };
 const Spot2 CITIES[] = {
-    {"rome",12.6f,41.95f,3},{"milan",9.4f,44.75f,1},{"naples",14.9f,40.5f,1},{"paris",2.35f,48.8f,3},{"lyon",4.3f,45.7f,1},{"london",-0.4f,51.6f,3},{"dublin",-6.8f,53.3f,1},{"madrid",-3.7f,40.4f,3},{"lisbon",-8.6f,38.9f,2},{"barcelona",1.7f,41.7f,2},{"berlin",13.4f,52.4f,3},{"munich",11.8f,48.9f,2},{"amsterdam",5.3f,52.2f,2},{"vienna",17,48.3f,2},{"prague",14.6f,50.2f,1},{"warsaw",21,52.2f,2},{"athens",23.3f,38.4f,2},{"istanbul",30,40.7f,3},{"moscow",37.6f,55.7f,3},{"st. petersburg",31,59.4f,2},{"stockholm",17.4f,59.4f,2},{"oslo",11.2f,60.2f,1},{"kyiv",30.5f,50.4f,2},
+    {"rome",12.6f,41.95f,3},{"milan",9.4f,44.75f,1},{"naples",14.75f,40.8f,2},{"paris",2.35f,48.8f,3},{"lyon",4.3f,45.7f,1},{"london",-0.4f,51.6f,3},{"dublin",-6.8f,53.3f,1},{"madrid",-3.7f,40.4f,3},{"lisbon",-8.6f,38.9f,2},{"barcelona",1.7f,41.7f,2},{"berlin",13.4f,52.4f,3},{"munich",11.8f,48.9f,2},{"amsterdam",5.3f,52.2f,2},{"vienna",17,48.3f,2},{"prague",14.6f,50.2f,1},{"warsaw",21,52.2f,2},{"athens",23.3f,38.4f,2},{"istanbul",30,40.7f,3},{"moscow",37.6f,55.7f,3},{"st. petersburg",31,59.4f,2},{"stockholm",17.4f,59.4f,2},{"oslo",11.2f,60.2f,1},{"kyiv",30.5f,50.4f,2},
     {"cairo",31.2f,30.1f,3},{"casablanca",-7,33,2},{"algiers",3.2f,36.4f,1},{"dakar",-16.6f,14.7f,1},{"lagos",3.6f,7,3},{"nairobi",36.4f,-1,2},{"kinshasa",15.7f,-4.4f,2},{"cape town",19.2f,-33.4f,2},{"johannesburg",28,-25.8f,2},{"antananarivo",47.2f,-19,1},{"addis ababa",41.4f,9,1},
     {"dubai",55.2f,24,2},{"riyadh",46.7f,24.7f,2},{"baghdad",44.2f,33,2},{"tehran",52,35.2f,2},{"karachi",67.6f,25.4f,2},{"delhi",77.2f,28.2f,3},{"mumbai",73.6f,19.2f,3},{"bangalore",78,13.2f,1},{"kolkata",88,22.8f,2},{"bangkok",101,14.4f,2},{"hanoi",106,21.6f,1},{"saigon",106.8f,11.4f,2},{"singapore",103.6f,2,1},{"jakarta",108,-7,2},{"manila",121,14.8f,2},
     {"beijing",116.4f,39.7f,3},{"shanghai",120.6f,31.2f,3},{"hong kong",113.6f,23,2},{"chongqing",106.6f,29.6f,2},{"seoul",127.2f,37.2f,3},{"tokyo",140.1f,36,2},{"osaka",135.6f,34.7f,2},{"vladivostok",132.4f,44,1},{"novosibirsk",83,55,2},{"ulaanbaatar",107,47.8f,1},{"yakutsk",129.6f,62,1},
@@ -2217,12 +2382,15 @@ const Spot2 CITIES[] = {
     {"new york",-74.4f,40.9f,3},{"washington",-77.6f,38.7f,2},{"boston",-71.6f,42.3f,1},{"chicago",-89,41.7f,3},{"toronto",-79.6f,44.6f,2},{"montreal",-73.6f,45.7f,2},{"miami",-80.7f,26.3f,2},{"atlanta",-84.4f,33.2f,1},{"new orleans",-90.4f,30.4f,1},{"houston",-95.6f,30.2f,2},{"denver",-103.4f,39.7f,1},{"los angeles",-117.8f,34.3f,3},{"san francisco",-121.8f,37.5f,2},{"las vegas",-115.1f,36.2f,2},{"seattle",-119.4f,47.4f,1},{"calgary",-111.4f,51,1},{"anchorage",-156,61,1},{"mexico city",-100.2f,20,3},{"havana",-82,22.7f,1},{"panama city",-79.6f,8.8f,1},
     {"bogota",-72,4.6f,2},{"lima",-76.2f,-12.6f,2},{"manaus",-60,-3.1f,1},{"rio de janeiro",-43.4f,-22.4f,3},{"sao paulo",-47,-23,3},{"brasilia",-48,-15.8f,1},{"buenos aires",-59.2f,-35,3},{"santiago",-71.9f,-33.6f,1},{"caracas",-67,10.2f,1},{"reykjavik",-21.6f,64.4f,1},
     {"hamburg",10.2f,53.3f,2},{"budapest",19.4f,47.2f,2},{"bucharest",26,44.5f,2},{"belgrade",20.6f,44.7f,1},{"helsinki",25.4f,61,1},{"riga",25,56.8f,1},{"minsk",27.6f,53.9f,1},{"edinburgh",-3.4f,56,1},{"marseille",5.2f,44,1},{"seville",-5.8f,37.6f,1},{"kazan",49,55.8f,1},{"yekaterinburg",62.5f,56.8f,2},{"krasnoyarsk",92.8f,56.4f,1},{"samarkand",66.6f,40,1},{"tashkent",69.2f,42.8f,1},{"almaty",77,45.6f,1},{"kabul",67.6f,33,1},{"lahore",73.4f,31,2},{"dhaka",90.4f,24.6f,2},{"yangon",96.2f,18,1},{"colombo",80.7f,7.6f,1},{"chengdu",105.4f,31.4f,2},{"wuhan",114.3f,30.8f,2},{"harbin",126.6f,45.8f,1},{"taipei",121,24,1},{"sapporo",142.8f,43.4f,1},{"hiroshima",133,34.9f,1},{"brisbane",152,-27.2f,1},{"adelaide",139.4f,-34.2f,1},{"alice springs",134,-22.8f,1},{"wellington",175.6f,-40,1},{"vancouver",-121.4f,50.2f,1},{"winnipeg",-97.2f,50.2f,1},{"dallas",-97.2f,33,2},{"phoenix city",-112,32.6f,1},{"minneapolis",-93.3f,45.2f,1},{"st. louis",-90.2f,38.4f,1},{"guadalajara",-103.4f,20,1},{"asuncion",-57.6f,-25.3f,1},{"montevideo",-55.8f,-33.6f,1},{"salvador",-39.8f,-13,2},{"recife",-36.4f,-8.4f,1},{"tunis",9.4f,36,1},{"tripoli",13.4f,31.8f,1},{"khartoum",32.5f,15.6f,1},{"accra",-0.6f,6.8f,1},{"luanda",14.6f,-9.2f,1},{"lusaka",28.3f,-15.4f,1},{"maputo",32,-25.4f,1},{"mogadishu",44.6f,3,1},{"dar es salaam",38,-7,1},{"timbuktu",-3,16.8f,1},{"jerusalem",36,32,1},{"mecca",40.8f,21.8f,1},{"sanaa",45,15.6f,1},{"muscat",57,22.6f,1},{"nuuk",-50.4f,64.8f,1},{"fairbanks",-148,65.4f,1},{"la paz",-64.5f,-16.6f,1},{"port moresby",143.4f,-7.6f,1},
+    // the newer cities, always at the end
+    {"venice",11.67f,44.91f,2},{"florence",11.2f,43.8f,2},{"turin",7.7f,45.f,1},{"palermo",13.75f,37.49f,1},{"bologna",10.65f,44.77f,1},{"genoa",8.594f,45.14f,1},{"bari",16.66f,40.92f,1},{"pisa",11.59f,42.79f,1},{"catania",16.38f,39.17f,1},{"cagliari",8.909f,39.66f,1},{"brussels",4.4f,50.8f,1},{"rotterdam",4.4f,51.73f,1},{"copenhagen",13.34f,56.01f,1},{"zurich",7.83f,48.27f,1},{"geneva",5.494f,46.55f,1},{"frankfurt",8.7f,50.1f,1},{"cologne",7.f,50.9f,1},{"dresden",13.7f,51.f,1},{"krakow",20.f,50.79f,1},{"gdansk",18.51f,54.26f,1},{"vilnius",25.3f,54.7f,1},{"lviv",24.f,49.8f,1},{"odesa",30.83f,46.98f,1},{"sofia",23.3f,42.7f,1},{"zagreb",16.f,45.8f,1},{"sarajevo",18.4f,43.9f,1},{"thessaloniki",22.9f,40.6f,1},{"porto",-8.2f,41.2f,1},{"valencia",-0.8618f,39.69f,2},{"bilbao",-3.015f,43.02f,1},{"bordeaux",-0.5999f,44.8f,1},{"toulouse",1.515f,43.88f,1},{"manchester",-2.2f,53.5f,1},{"liverpool",-3.f,53.f,1},{"glasgow",-4.3f,55.9f,1},{"bergen",5.733f,60.65f,1},{"tromso",18.95f,69.2f,1},{"nizhny novgorod",44.f,56.3f,1},{"volgograd",44.5f,48.7f,1},{"murmansk",33.f,69.01f,1},{"omsk",73.4f,55.f,1},{"irkutsk",104.2f,52.69f,1},{"ankara",32.9f,39.9f,2},{"izmir",27.29f,38.45f,1},{"beirut",36.f,33.9f,1},{"damascus",36.35f,33.1f,1},{"kuwait city",47.54f,29.59f,1},{"doha",50.7f,25.3f,1},{"isfahan",52.31f,33.05f,1},{"baku",48.74f,40.71f,1},{"tbilisi",44.25f,40.99f,1},{"yerevan",44.42f,40.14f,1},{"alexandria",29.65f,30.77f,1},{"luxor",32.6f,25.7f,1},{"marrakesh",-8.f,31.6f,1},{"fez",-5.039f,34.3f,1},{"abidjan",-3.75f,5.733f,1},{"bamako",-8.f,12.6f,1},{"douala",10.3f,4.f,1},{"kampala",32.85f,0.7331f,1},{"harare",31.f,-17.8f,1},{"durban",30.85f,-29.64f,1},{"windhoek",17.f,-22.6f,1},{"jaipur",75.8f,26.9f,1},{"hyderabad",78.5f,17.4f,1},{"chennai",79.75f,13.33f,1},{"kathmandu",85.3f,27.7f,1},{"lhasa",91.1f,29.7f,1},{"varanasi",83.f,25.3f,1},{"phnom penh",104.9f,11.6f,1},{"kuala lumpur",102.f,3.344f,2},{"bali",113.7f,-7.986f,1},{"surabaya",112.5f,-7.733f,1},{"guangzhou",112.7f,23.53f,1},{"xi'an",109.1f,35.07f,1},{"nanjing",118.8f,32.1f,1},{"macau",112.7f,22.54f,1},{"urumqi",87.6f,43.8f,1},{"kyoto",136.4f,35.27f,1},{"nagoya",137.4f,35.01f,1},{"busan",128.5f,35.84f,1},{"pyongyang",126.f,39.21f,1},{"gold coast",153.f,-27.9f,1},{"hobart",147.3f,-42.7f,1},{"canberra",149.1f,-35.3f,1},{"christchurch",172.2f,-43.55f,1},{"honolulu",-158.f,21.36f,1},{"philadelphia",-75.2f,40.f,1},{"detroit",-82.92f,42.48f,1},{"nashville",-86.8f,36.2f,1},{"orlando",-81.61f,28.71f,1},{"salt lake city",-111.9f,40.8f,1},{"portland",-122.9f,45.47f,1},{"san diego",-116.6f,32.93f,1},{"kansas city",-94.6f,39.1f,1},{"quebec",-71.2f,46.8f,1},{"ottawa",-75.7f,45.4f,1},{"halifax",-63.5f,44.99f,1},{"monterrey",-100.3f,25.7f,1},{"cancun",-87.77f,20.7f,1},{"guatemala city",-90.5f,14.6f,1},{"san juan",-66.36f,18.25f,1},{"santo domingo",-69.72f,18.74f,1},{"quito",-78.26f,0.1174f,1},{"cusco",-72.f,-13.5f,1},{"medellin",-76.47f,6.7f,1},{"cartagena",-75.31f,9.938f,1},{"guayaquil",-79.98f,-2.015f,1},{"belo horizonte",-43.9f,-19.9f,1},{"fortaleza",-39.02f,-4.f,1},{"porto alegre",-51.2f,-30.f,1},{"cordoba",-64.2f,-31.4f,1},{"ushuaia",-68.3f,-54.8f,1},{"valparaiso",-71.f,-33.f,1},
 };
 enum Mark { LM_PYRAMIDS, LM_COLOSSEUM, LM_EIFFEL, LM_STONEHENGE, LM_ULURU, LM_MOAI, LM_STEPS, LM_TAJ, LM_AREA51, LM_SANTA, LM_ATLANTIS, LM_LIBERTY, LM_BIGBEN, LM_REDEEMER, LM_ANGKOR, LM_PETRA, LM_OPERA, LM_SHRINE, LM_BASIL, LM_GATE, LM_SHERMAN, LM_RUSHMORE, LM_CASTLE, LM_NASA, LM_LAIR };
 const Spot2 MARKS[] = {
     {"pyramids of giza",29.6f,29.4f,LM_PYRAMIDS}, {"colosseum",12.6f,41.95f,LM_COLOSSEUM}, {"eiffel tower",2.35f,48.8f,LM_EIFFEL}, {"stonehenge",-2.6f,51.2f,LM_STONEHENGE}, {"uluru",131,-25.3f,LM_ULURU}, {"moai of easter island",-109.4f,-27.1f,LM_MOAI}, {"chichen itza",-89,20.3f,LM_STEPS}, {"machu picchu",-72,-14.2f,LM_STEPS}, {"taj mahal",78.6f,26.6f,LM_TAJ}, {"area 51",-116.4f,38,LM_AREA51}, {"santa's cabin",0,88.4f,LM_SANTA}, {"atlantis",-30,31,LM_ATLANTIS}, {"statue of liberty",-74.4f,40.9f,LM_LIBERTY}, {"big ben",-0.4f,51.6f,LM_BIGBEN},
     {"lair of the slime king",8.6f,46.4f,LM_LAIR}, {"lair of the frost worm",87,28.4f,LM_LAIR+1}, {"lair of the magma heart",105.4f,-6.2f,LM_LAIR+2}, {"absolute zero",0,-85,LM_LAIR+3}, // new places go behind the lairs: saves remember the numbers
     {"christ the redeemer",-43.4f,-22.4f,LM_REDEEMER}, {"angkor wat",103.8f,13.2f,LM_ANGKOR}, {"petra",37,29.4f,LM_PETRA}, {"sydney opera house",150.4f,-33.4f,LM_OPERA}, {"itsukushima shrine",136.6f,33.2f,LM_SHRINE}, {"st. basil's cathedral",37.6f,55.7f,LM_BASIL}, {"golden gate bridge",-122.4f,37.1f,LM_GATE}, {"general sherman",-122.6f,41.4f,LM_SHERMAN}, {"mount rushmore",-103.4f,44.2f,LM_RUSHMORE}, {"neuschwanstein castle",10.6f,48,LM_CASTLE}, {"nasa space center",-80.75f,28.5f,LM_NASA},
+    {"nest of the spider queen",25.3f,46.7f,LM_LAIR+4}, {"tomb of the scorpion king",6.4f,23.1f,LM_LAIR+5}, {"the kraken's hole",-1,67,LM_LAIR+6}, {"den of the fire dragon",28.3f,-29.7f,LM_LAIR+7},/*NEWMARKS*/
 };
 const char* GREATWALL = "98.6,39.8 103,38.4 107,38.6 111,40.1 116,41 119.6,40.6";
 enum Biome : uint8_t { BI_OCEAN, BI_GRASS, BI_FOREST, BI_JUNGLE, BI_SAVANNA, BI_DESERT, BI_OUTBACK, BI_STEPPE, BI_TAIGA, BI_TUNDRA, BI_ICE, BI_MED, BI_SAKURA,
@@ -2241,7 +2409,9 @@ const Spot2 SEAS[] = { {"atlantic ocean",-40,30,0},{"south atlantic",-15,-28,0},
 
 // where the precious stones hide: stone, middle (longitude, latitude), size in degrees
 struct GemPlace { uint8_t mat; float lon, lat, rx, ry; }; const GemPlace GEMS[] = {
-    {M_SALT,73.4f,33,6,3.4f},{M_SALT,83,30,10,3.4f},{M_EMERALD,-73.4f,5.6f,5,6},{M_EMERALD,28.6f,-13,5,3.6f},{M_EMERALD,-43,-19,5,4},{M_RUBY,96.6f,22,5,6},{M_RUBY,38.6f,-13.6f,4,5},{M_SAPPHIRE,80.7f,7.5f,3,4},{M_SAPPHIRE,46.4f,-22.6f,4,4},{M_SAPPHIRE,150,-23.4f,5,4},{M_SAPPHIRE,77,34.4f,3,2.4f},{M_DIAMOND,25.4f,-28,7,4.4f},{M_DIAMOND,115,63.4f,11,5},{M_DIAMOND,-112,64,8,4},{M_JADE,80,37.4f,8,3},{M_JADE,97.4f,25.6f,4,3},{M_JADE,170,-43.6f,5,4},{M_JADE,-90,15.4f,4,3},{M_AMBER,21.6f,55,7,3},{M_AMBER,-70.5f,19,3.4f,2},{M_OPAL,136,-28,9,5},{M_AMETHYST,-56,-30.6f,5,4},{M_AMETHYST,60,57,4,5},{M_AMETHYST,127.6f,37,3,3},{M_SULFUR,112,-7.4f,7,3},{M_SULFUR,14.4f,37.8f,3,2.4f},{M_SULFUR,-19,64.8f,7,3},{M_SILVER,-103,23.6f,6,5},{M_SILVER,-66,-20,5,5},{M_SILVER,13,50.8f,4,2},{M_SILVER,-117,39,4,3},{M_LAPIS,69.6f,35.6f,5,3},{M_LAPIS,-70,-29.6f,3,5},{M_URANIUM,8,18,6,5},{M_URANIUM,67,45,8,4},{M_URANIUM,16,-22,4,4},{M_URANIUM,-106,58,7,4},{M_METEORITE,0,-80,180,9},{M_METEORITE,-110,34.6f,4,2.4f},{M_METEORITE,102,61,6,3},{M_PEARL,51.6f,26.4f,7,5},{M_PEARL,137,34,8,4},{M_PEARL,-150,-17,10,7},{M_PEARL,133,-9,9,4},{M_PEARL,72,7,5,8} };
+    {M_SALT,73.4f,33,6,3.4f},{M_SALT,83,30,10,3.4f},{M_EMERALD,-73.4f,5.6f,5,6},{M_EMERALD,28.6f,-13,5,3.6f},{M_EMERALD,-43,-19,5,4},{M_RUBY,96.6f,22,5,6},{M_RUBY,38.6f,-13.6f,4,5},{M_SAPPHIRE,80.7f,7.5f,3,4},{M_SAPPHIRE,46.4f,-22.6f,4,4},{M_SAPPHIRE,150,-23.4f,5,4},{M_SAPPHIRE,77,34.4f,3,2.4f},{M_DIAMOND,25.4f,-28,7,4.4f},{M_DIAMOND,115,63.4f,11,5},{M_DIAMOND,-112,64,8,4},{M_JADE,80,37.4f,8,3},{M_JADE,97.4f,25.6f,4,3},{M_JADE,170,-43.6f,5,4},{M_JADE,-90,15.4f,4,3},{M_AMBER,21.6f,55,7,3},{M_AMBER,-70.5f,19,3.4f,2},{M_OPAL,136,-28,9,5},{M_AMETHYST,-56,-30.6f,5,4},{M_AMETHYST,60,57,4,5},{M_AMETHYST,127.6f,37,3,3},{M_SULFUR,112,-7.4f,7,3},{M_SULFUR,14.4f,37.8f,3,2.4f},{M_SULFUR,-19,64.8f,7,3},{M_SILVER,-103,23.6f,6,5},{M_SILVER,-66,-20,5,5},{M_SILVER,13,50.8f,4,2},{M_SILVER,-117,39,4,3},{M_LAPIS,69.6f,35.6f,5,3},{M_LAPIS,-70,-29.6f,3,5},{M_URANIUM,8,18,6,5},{M_URANIUM,67,45,8,4},{M_URANIUM,16,-22,4,4},{M_URANIUM,-106,58,7,4},{M_METEORITE,0,-80,180,9},{M_METEORITE,-110,34.6f,4,2.4f},{M_METEORITE,102,61,6,3},
+    {M_TIN,13,50.6f,4,2},{M_TIN,-5,50.4f,3,2},{M_TIN,102,4,4,5},{M_TIN,-67,-18,4,4},{M_QUARTZ,8.6f,46.6f,4,1.6f},{M_QUARTZ,-93.6f,34.6f,5,3},{M_QUARTZ,-47,-17,6,4},{M_QUARTZ,46,-19,4,5},{M_GARNET,14.4f,50,3.4f,1.8f},{M_GARNET,7,61,4,3},{M_GARNET,-74.4f,43.6f,4,3},{M_GARNET,80,17,5,4},{M_FLUORITE,8.4f,48.4f,3,1.5f},{M_FLUORITE,-2,54.4f,3,2},{M_FLUORITE,104,46,9,4},{M_FLUORITE,-100,24,5,3},{M_MALACHITE,26,-10,6,4},{M_MALACHITE,60.4f,56,4,4},{M_MALACHITE,-110.4f,32,4,2.4f},{M_TURQUOISE,58,35.6f,6,3},{M_TURQUOISE,34,29,3,2.4f},{M_TURQUOISE,-106.4f,35,4,3},{M_TURQUOISE,91,30,6,3},{M_TOPAZ,-43.6f,-20.6f,5,4},{M_TOPAZ,12.4f,50.4f,3,1.6f},{M_TOPAZ,137.6f,35.6f,3,2},{M_ONYX,-97.6f,18.6f,4,3},{M_ONYX,46,17,8,4},{M_ONYX,73.6f,19.6f,4,4},{M_MOONSTONE,80.6f,6.8f,3,3},{M_MOONSTONE,9.6f,59.2f,3,2},{M_MOONSTONE,146,-31,6,4},{M_COBALT,26,-11,4,3},{M_COBALT,-6.6f,30.6f,4,2},{M_COBALT,28,62.6f,4,3},{M_PLATINUM,28.6f,-25,4,3},{M_PLATINUM,59.6f,59.6f,4,3},{M_PLATINUM,-76.6f,5,3,3},{M_TANZANITE,36.8f,-4,3,3},
+    {M_PEARL,51.6f,26.4f,7,5},{M_PEARL,137,34,8,4},{M_PEARL,-150,-17,10,7},{M_PEARL,133,-9,9,4},{M_PEARL,72,7,5,8} };
 // all stones that hide at this place of the earth (pixels). returns how many
 // ---------------- small maps of the whole earth: coast, mountains, climate ----------------
 const int DEG = 256, WW = 360*DEG, WH = 180*DEG; // the earth in pixels: 92160 x 46080. DEG = pixels per degree. a save remembers it (block SIZE), so old worlds are moved when it changes
@@ -2309,21 +2479,9 @@ static inline float cityR(int size){ return 70.f + 34*size; }
 float coastNoise(float x, float y, uint32_t s){ return (wn(x,y,128,s+1)-0.5f)*110 + (wn(x,y,64,s+71)-0.5f)*54 + (wn(x,y,20,s+2)-0.5f)*20; } // bays and little islands
 static inline uint32_t hash2(int x, int y, uint32_t s){ return hash32(x*73856093u ^ hash32(y*19349663u + s)); }
 
-// one pixel of a city. u,v = place relative to the center. false = nothing here, nature stays
-bool cityCell(const Spot2& c, int id, int u, int v, uint8_t& m, uint8_t& f){
-    float R = cityR(c.kind), a = atan2f((float)v, (float)u); if (std::max(abs(u), abs(v)) > R*(0.86f + 0.22f*vnoise(cosf(a)*2+7, sinf(a)*2+7, 900+id))) return false;
-    const int P = 46, RW = 10; int bx = (int)floorf((u+P/2)/(float)P), by = (int)floorf((v+P/2)/(float)P), x = u+P/2 - bx*P, y = v+P/2 - by*P; m = M_EMPTY;
-    if (x < RW || y < RW){ bool line = (x == RW/2 && y >= RW && y%8 < 4) || (y == RW/2 && x >= RW && x%8 < 4); f = line ? FL_LINE : FL_ROAD; return true; }
-    x -= RW; y -= RW; const int L = P-RW; uint32_t h = hash2(bx, by, 5000+id*77); // inside the lot: 36 x 36
-    if (h%9 == 0 && (bx||by)){ f = (hash2(u,v,3)%60 == 0) ? FL_FLOWER1 : FL_GRASS; int dx = abs(x-L/2), dy = abs(y-L/2); if (dx*dx+dy*dy < 40 && dx*dx+dy*dy > 20) f = FL_TILE; if (dx*dx+dy*dy <= 20) f = FL_SHALLOW; return true; } // a park with a pond
-    int s = 1 + (h>>4)%4, x0 = s, y0 = s + (h>>6)%2, x1 = L-1-s, y1 = L-1-(h>>8)%5; f = FL_TILE; if (x < x0 || y < y0 || x > x1 || y > y1){ f = (x+y)%2 ? FL_TILE : FL_GRAVEL; return true; }
-    static const uint8_t WALL[] = {M_BRICK, M_CONCRETE, M_PLANK, M_BRICK, M_MARBLE, M_CONCRETE}, IN[] = {FL_PLANK, FL_TILE, FL_CARPET, FL_PLANK}; uint8_t w = WALL[(h>>12)%6]; int door = (h>>16)%4, mx = (x0+x1)/2, my = (y0+y1)/2;
-    f = IN[(h>>18)%4]; int edge = std::min({x-x0, y-y0, x1-x, y1-y});
-    if (edge < 2){ bool gap = (door==0 && y-y0 < 2 && abs(x-mx) < 7) || (door==1 && y1-y < 2 && abs(x-mx) < 7) || (door==2 && x-x0 < 2 && abs(y-my) < 7) || (door==3 && x1-x < 2 && abs(y-my) < 7); if (gap) return true;
-        bool corner = (x-x0 < 4 || x1-x < 4) && (y-y0 < 4 || y1-y < 4); m = !corner && ((x+y)/4)%3 == 0 ? M_GLASS : w; return true; }
-    for (int k = 0; k < 2 + (int)(h>>22)%2; k++){ int cx = (k&1) ? x1-9 : x0+3, cy = (k&2) ? y1-9 : (k ? y1-9 : y0+3); if (door == 0 && cy < my) cy = y1-9; if (x >= cx && x < cx+6 && y >= cy && y < cy+6){ m = (h>>25)%7 == 0 && k == 0 ? M_CHEST : M_CRATE; return true; } }
-    return true;
-}
+#include "cities.h"
+float cityDry(int id, float u, float v){ Vector2 p = lonlat(CITIES[id].lon, CITIES[id].lat); p = {wrapX(p.x + u), p.y + v}; return earthRead(E.coast, p.x, p.y) + coastNoise(p.x, p.y, landSeed); } // how far the sea is
+int cityCount(){ return (int)(sizeof CITIES/sizeof *CITIES); } const Spot2& cityOf(int k){ return CITIES[k]; } bool cityTaken(int k){ for (auto& m : MARKS) if (m.kind < LM_LAIR && len({(m.lon - CITIES[k].lon)*DEG, (m.lat - CITIES[k].lat)*DEG}) < 40) return true; return false; }
 // one pixel of a famous place
 bool markCell(int kind, int u, int v, uint8_t& m, uint8_t& f){
     int au = abs(u), av = abs(v), q = std::max(au, av); float r = sqrtf((float)(u*u+v*v)), a = atan2f((float)v, (float)u);
@@ -2331,7 +2489,7 @@ bool markCell(int kind, int u, int v, uint8_t& m, uint8_t& f){
     switch (kind){
         case LM_PYRAMIDS: if (pyramid(u+34, v+20, 38) || pyramid(u-44, v-22, 30) || pyramid(u-52, v+46, 20)) return true; if (abs(u+20) < 16 && abs(v-52) < 5){ m = M_SAND; return true; } if (abs(u+40) < 6 && abs(v-52) < 7){ m = abs(v-52) > 4 ? M_GOLD : M_SAND; return true; } return false; // and the sphinx
         case LM_COLOSSEUM: { float e = sqrtf(u*u/900.f + v*v/576.f); if (e > 1.12f) return false; f = FL_TILE; m = M_EMPTY; if (e > 0.94f || (e > 0.62f && e < 0.72f)) m = ((int)((a+3.15f)*14) % 4 == 0) ? M_EMPTY : M_MARBLE; else if (e < 0.6f) f = FL_BEACH; return true; }
-        case LM_EIFFEL: if (q > 24) return false; f = FL_GRASS; m = M_EMPTY; if ((au > 13 && av > 13 && au < 23 && av < 23) || abs(au-av) < 2 || (q > 8 && q < 11) || q < 3) m = M_IRON; return true;
+        case LM_EIFFEL: { Sight s{SG_EIFFEL, M_IRON, M_PSLATE, 0, 0, ""}; return sightCell(s, u, v, 1, m, f); }
         case LM_STONEHENGE: if (r > 30) return false; f = FL_GRASS; m = M_EMPTY; { int k = (int)floorf((a+3.1416f)*1.9099f*2); float c = (a+3.1416f)*1.9099f*2 - k; if ((r > 23 && r < 28 && c > 0.25f && c < 0.8f) || (r > 11 && r < 15 && c > 0.3f && c < 0.72f && k%2)) m = M_STONE; if (r < 4) m = M_SHINY; } return true;
         case LM_ULURU: { float e = sqrtf(u*u/2500.f + v*v/900.f) + (vnoise(u*0.09f+50, v*0.09f+50, 12)-0.5f)*0.35f; if (e > 1) return false; f = FL_CAVE; m = e < 0.25f ? M_SHINY : M_BRICK; return true; }
         case LM_MOAI: { int k = (int)floorf((u+60)/20.f), x = u+60 - k*20 - 10; if (k < 0 || k > 5 || v < -9 || v > 9 || abs(x) > 5) return false; f = FL_GRASS; m = M_STONE; if (abs(x) > 1 && abs(x) < 4 && v > -5 && v < -2) m = M_BASALT; if (abs(x) < 3 && v == 5) m = M_BASALT; return true; }
@@ -2340,8 +2498,8 @@ bool markCell(int kind, int u, int v, uint8_t& m, uint8_t& f){
         case LM_AREA51: if (au > 60 || av > 40) return false; f = FL_ROAD; m = M_EMPTY; if ((au > 57 || av > 37) && !(au < 9 && v > 0)) m = M_METAL; if (abs(u-22) < 24 && abs(v) < 20){ f = FL_TILE; if ((abs(u-22) > 21 || abs(v) > 17) && !(abs(v) < 8 && u < 4)) m = M_CONCRETE; if (len({u-22.f, v*1.f}) < 11) m = len({u-22.f, v*1.f}) < 5 ? M_CRYSTAL : M_TITAN; } if (abs(u+38) < 10 && abs(v) < 8 && (u+100)%9 < 6 && (v+100)%9 < 6) m = M_CRATE; return true; // something landed here
         case LM_SANTA: if (r > 46) return false; f = FL_SNOW; m = M_EMPTY; if (au < 20 && av < 15){ f = FL_PLANK; if (au > 17 || av > 12){ if (!(v > 0 && au < 7)) m = (u+v)&4 ? M_BRICK : M_PLANK; } else if ((au > 9 && av < 11 && (av+2)%7 < 5)) m = M_CHEST; return true; } if (r > 26 && ((int)((a+3.15f)*5)%5 == 0) && r < 34) m = M_PINE; return m || r < 40;
         case LM_ATLANTIS: if (r > 70) return false; { int k = (int)(r/10); f = k%2 ? FL_SHALLOW : FL_TILE; m = M_EMPTY; bool bridge = au < 6 || av < 6; if (bridge) f = FL_TILE; else if (k%2 == 0 && (int)r%10 > 7) m = (int)((a+3.15f)*12)%5 ? M_MARBLE : M_EMPTY; if (r < 8) m = r < 4 ? M_CHEST : M_EMPTY; if (k == 2 && !bridge && (int)((a+3.15f)*3)%4 == 0 && (int)r%10 < 5) m = M_GOLD; } return true;
-        case LM_LIBERTY: if (r > 15) return false; f = FL_TILE; m = M_EMPTY; if (r < 11) m = (int)((a+3.15f)*3.6f)%3 == 0 ? M_COPPER : M_MARBLE; if (r < 4) m = M_COPPER; if (au < 2 && v < -4 && v > -14) m = M_GOLD; return true;
-        case LM_BIGBEN: if (q > 11) return false; f = FL_TILE; m = q > 7 ? M_BRICK : (r < 6.5f ? M_MARBLE : M_BRICK); if (r < 5 && ((u == 0 && v < 0) || (v == 0 && u > 0))) m = M_OBSIDIAN; return true;
+        case LM_LIBERTY: { Sight s{SG_STATUE, M_PGREEN, M_PSLATE, 0, 0, ""}; return sightCell(s, u, v, 1, m, f); }
+        case LM_BIGBEN: { Sight s{SG_CLOCK, M_PCREAM, M_PSLATE, 0, 0, ""}; return sightCell(s, u, v, 1, m, f); }
         case LM_REDEEMER: if (r > 26) return false; f = FL_TILE; m = M_EMPTY; if ((au < 4 && v > -14 && v < 18) || (av < 3 && v < 2 && au < 21) || len({(float)u, v+15.f}) < 4) m = M_MARBLE; return true;
         case LM_ANGKOR: if (q > 58) return false; f = q > 48 ? FL_SHALLOW : FL_TILE; m = M_EMPTY; if (q > 48 && au < 6) f = FL_TILE; if (q == 44 || q == 45 || q == 30 || q == 31) m = au < 6 || av < 6 ? M_EMPTY : M_STONE; for (int k = 0; k < 5; k++){ float d = len({u - (k < 4 ? (k&1 ? 20.f : -20.f) : 0), v - (k < 4 ? (k&2 ? 20.f : -20.f) : 0)}); if (d < 8) m = d < 3.5f ? (k == 4 ? M_CHEST : M_GOLD) : (((int)d)&1 ? M_ROCK : M_STONE); } return true;
         case LM_PETRA: if (au > 34 || av > 26) return false; f = FL_REDSAND; m = v < 8 ? M_REDROCK : M_EMPTY; if (v < 8 && v > -20 && au < 16){ m = M_EMPTY; f = FL_TILE; if (v > 2 && (au == 14 || au == 13 || au == 7 || au == 6)) m = M_MARBLE; if (v < -13 && au < 5) m = M_CHEST; if (v < -4 && v > -9 && au > 4) m = M_REDROCK; } return true;
@@ -2539,7 +2697,7 @@ void makeLand(int cx, int cy, Land& L){
     for (int k = 0; k < (int)(sizeof VOLCANOS/sizeof *VOLCANOS); k++) close(VOLCANOS[k], 90.f + 34*VOLCANOS[k].kind, volc, nv, 2, k);
     float wallD = 1e9f; for (size_t k = 0; k+1 < E.wall.size(); k++) wallD = std::min(wallD, segDist({mx,my}, E.wall[k], E.wall[k+1])); bool wall = wallD < 60;
     Vector2 home = { wrapD(HOME.x - x0), HOME.y - y0 }; // the start, seen from the corner of this piece
-    uint8_t roof[LN*LN] = {}, hereGem[4]; int nGem = gemsAt(mx, my, hereGem, 4); if (nGem && hereGem[nGem-1] == M_PEARL) nGem--;
+    uint8_t roof[LN*LN] = {}, hereGem[6]; int nGem = gemsAt(mx, my, hereGem, 6); if (nGem && hereGem[nGem-1] == M_PEARL) nGem--;
     for (int y = 0; y < CS; y++) for (int x = 0; x < CS; x++){
         const int i = y*CS+x, gx = x0+x, gy = y0+y; int a = x>>3, b = y>>3, k = b*N+a; float fx = (x&7)*0.125f, fy = (y&7)*0.125f;
         auto mixN = [&](const float* f){ return (f[k]*(1-fx) + f[k+1]*fx)*(1-fy) + (f[k+N]*(1-fx) + f[k+N+1]*fx)*fy; };
@@ -2548,20 +2706,20 @@ void makeLand(int cx, int cy, Land& L){
         bool lair = false; int lk = -1, lm = 0; float lr = 0; bool path = false, column = false; for (int q = 0; q < nm; q++){ int t = MARKS[mark[q].id].kind - LM_LAIR; if (t < 0) continue; float dx = (float)(x-mark[q].x), dy = (float)(y-mark[q].y); lr = sqrtf(dx*dx+dy*dy); lk = t; lm = q; float ring = lr + (wn((float)gx,(float)gy,16,S0+22)-0.5f)*12; if (ring < 84) lair = true;
             float an = atan2f(dy, dx) + (wn((float)gx,(float)gy,48,S0+23)-0.5f)*0.7f*std::min(1.f, lr/160); for (int p = 0; p < 3; p++) if (lr < (t == 2 ? 170 : 620) && fabsf(remainderf(an - (1.57f + t*0.4f + p*2.0944f), 6.2832f))*lr < 8.5f) path = true; // three ways in
             float pa = remainderf(atan2f(dy, dx), 1.0472f); if (lr > 52 && lr < 62 && fabsf(pa)*lr < 5) column = true; }
-        if (c < 0 && !(vk >= 0)){ // sea
+        if (c < 0 && !(vk >= 0) && !(lk == 6 && lr < 100)){ // sea. the kraken has its own rock in it
             bool froze = (y0+y < 13.f*DEG || y0+y > 158.f*DEG) && wn((float)gx,(float)gy,40,S0+24) > 0.46f;
             f = froze ? FL_ICE : (c > -13 ? FL_SHALLOW : (c > -52 ? FL_SEA : FL_DEEP)); if (bi == BI_REEF && c < -8 && wn((float)gx,(float)gy,80,S0+60)*0.7f + wn((float)gx,(float)gy,20,S0+61)*0.3f > 0.50f) f = FL_REEF;
         } else if (hg > 0.5f || vk >= 0 || (lair && lk >= 0) || (path && hg > 0.44f)){ // mountain, with caves inside
-            bool cold = bi == BI_ICE || bi == BI_TUNDRA || (bi == BI_TAIGA && lv >= 3), hot = vk >= 0; f = hot ? FL_CAVEHOT : (cold ? FL_CAVEICE : FL_CAVE); if ((lk == 1 || lk == 3) && lr < 170 + 90*wn((float)gx,(float)gy,30,S0+36)) f = FL_CAVEICE;
+            bool cold = bi == BI_ICE || bi == BI_TUNDRA || (bi == BI_TAIGA && lv >= 3), hot = vk >= 0; f = hot ? FL_CAVEHOT : (cold ? FL_CAVEICE : FL_CAVE); if ((lk == 1 || lk == 3 || lk == 6) && lr < 170 + 90*wn((float)gx,(float)gy,30,S0+36)) f = FL_CAVEICE;
             float deep = hot ? volcano*0.6f : hg - 0.5f, tA = mixN(tunA), tB = mixN(tunB), rm = mixN(room); float wob = (wn((float)gx,(float)gy,24,S0+25)-0.5f)*0.12f;
             bool open = tA < 0.050f || tB < 0.034f || (rm > 0.72f && deep > 0.10f);
             if (hot){ float core = 0.62f; open = false; if (volcano > core) { open = true; if (volcano > core + 0.12f && lk < 0) f = FL_LAVA; } else { int vx = x-volc[vk].x, vy = y-volc[vk].y; float an = atan2f((float)vy,(float)vx), r = sqrtf((float)(vx*vx+vy*vy)); for (int p = 0; p < 3; p++) if (fabsf(remainderf(an - p*2.0944f - volc[vk].id, 6.2832f))*r < 7.5f) open = true; } lv = 4; }
-            if (lair){ open = !column; if (lk == 2 && lr < 50 && lr > 30 && fabsf(remainderf(atan2f((float)(y-mark[lm].y),(float)(x-mark[lm].x)), 1.5708f)) > 0.34f) f = FL_LAVA; if (lk == 0 && wn((float)gx,(float)gy,20,S0+26) > 0.72f && lr > 24) f = FL_POOL; }
+            if (lair){ open = !column; if (lk == 2 && lr < 50 && lr > 30 && fabsf(remainderf(atan2f((float)(y-mark[lm].y),(float)(x-mark[lm].x)), 1.5708f)) > 0.34f) f = FL_LAVA; if ((lk == 0 || lk == 6) && wn((float)gx,(float)gy,20,S0+26) > (lk ? 0.52f : 0.72f) && lr > 24) f = FL_POOL; if (lk == 5) f = wn((float)gx,(float)gy,20,S0+26) > 0.45f ? FL_CAVEHOT : FL_CAVE; if (lk == 7){ f = FL_CAVEHOT; if (wn((float)gx,(float)gy,20,S0+26) > 0.74f && lr > 30) f = FL_LAVA; } }
             else if (path) open = true;
             if (!open){
                 float d2 = deep + wob; if (hot) m = d2 > 0.2f ? M_OBSIDIAN : M_BASALT;
                 else if (lv <= 1) m = d2 > 0.40f ? M_STONE : M_ROCK; else if (lv == 2) m = d2 > 0.44f ? M_GRANITE : (d2 > 0.13f ? M_STONE : M_ROCK); else if (lv == 3) m = d2 > 0.30f ? M_GRANITE : (d2 > 0.05f ? M_STONE : M_ROCK); else m = d2 > 0.20f ? M_GRANITE : (d2 > 0.03f ? M_STONE : M_ROCK);
-                if (cold && d2 < 0.07f) m = h%5 ? M_SNOW : M_ICE; if (lk == 3 && lr < 100) m = M_BLACKICE; else if (lk >= 0 && lr < 96 && !column) m = lk == 0 ? M_STONE : (lk == 2 ? M_OBSIDIAN : M_GRANITE); if (column) m = lk == 0 ? M_MARBLE : (lk == 2 ? M_OBSIDIAN : (lk == 3 ? M_BLACKICE : M_ICE));
+                if (cold && d2 < 0.07f) m = h%5 ? M_SNOW : M_ICE; if (lk == 3 && lr < 100) m = M_BLACKICE; else if (lk >= 0 && lr < 96 && !column) m = lk == 0 || lk == 4 ? M_STONE : (lk == 2 || lk == 7 ? M_OBSIDIAN : lk == 5 ? M_REDROCK : M_GRANITE); if (column) m = lk == 0 ? M_MARBLE : (lk == 2 || lk == 7 ? M_OBSIDIAN : (lk == 3 ? M_BLACKICE : lk == 4 ? M_BONE : lk == 5 ? M_MARBLE : lk == 6 ? M_CORAL2 : M_ICE));
                 float ore = wn((float)gx,(float)gy,10,S0+27); if (ore > 0.81f && deep > 0.02f && !(lk >= 0 && lr < 100)) m = hot ? (wn((float)gx,(float)gy,40,S0+28) > 0.5f ? M_OBSIDIAN : (wn((float)gx,(float)gy,24,S0+64) > 0.5f ? M_SULFUR : M_GOLD)) : (nGem && wn((float)gx,(float)gy,40,S0+65) > 0.52f ? hereGem[(int)(wn((float)gx,(float)gy,80,S0+66)*nGem*0.999f)] : oreFor(lv, deep, wn((float)gx,(float)gy,40,S0+28)));
                 else if (lv == 5 && wn((float)gx,(float)gy,12,S0+29) > 0.8f) m = M_BLACKICE;
                 else if (h%2600 == 0) m = M_SHINY;
@@ -2580,7 +2738,7 @@ void makeLand(int cx, int cy, Land& L){
             if ((f == FL_GRASS || f == FL_FOREST) && h%170 == 0 && wn((float)gx,(float)gy,36,S0+34) > 0.52f) f = FL_FLOWER1 + (hash2(gx/40, gy/40, S0+35)%3);
         }
         if (wall && c > 2){ float d = 1e9f; for (size_t q = 0; q+1 < E.wall.size(); q++) d = std::min(d, segDist({(float)gx,(float)gy + 9*sinf(gx*0.035f)}, E.wall[q], E.wall[q+1])); if (d < 5){ f = FL_TILE; m = d > 3 && ((gx+gy)/3)%3 ? M_BRICK : (d > 3 ? M_EMPTY : M_CONCRETE); if ((gx/80)%2 == 0 && gx%80 < 13) m = M_EMPTY; } }
-        if (c > 3) for (int q = 0; q < nc; q++) cityCell(CITIES[city[q].id], city[q].id, x-city[q].x, y-city[q].y, m, f);
+        if (c > -40) for (int q = 0; q < nc; q++) cityCell(CITIES[city[q].id], city[q].id, x-city[q].x, y-city[q].y, m, f, c <= 3);
         for (int q = 0; q < nm; q++) if (MARKS[mark[q].id].kind < LM_LAIR){ uint8_t m2 = m, f2 = f; if (markCell(MARKS[mark[q].id].kind, x-mark[q].x, y-mark[q].y, m2, f2)){ m = m2; f = f2; if (caveFloor(f)) top = markRoof(MARKS[mark[q].id].kind, x-mark[q].x, y-mark[q].y, stone); } }
         if (caveFloor(f) && m == M_EMPTY && f != FL_LAVA && !(lk >= 0 && lr < 100) && vk < 0 && wn((float)gx,(float)gy,60,S0+37) > 0.74f) f = FL_POOL; // lakes in the caves
         L.mat[i] = m; L.fl[i] = f; if (caveFloor(f)){ int q = (y>>2)*LN + (x>>2); roof[q]++; L.roof[q] = stone; }
@@ -2595,7 +2753,7 @@ void makeLand(int cx, int cy, Land& L){
         if (len(Vector2{(float)(px-x0), (float)(py-y0)} - home) < 34 || wall) p.busy = true; return p; };
     spots(512, 24, S0+50, [&](int px, int py, uint32_t h){ Place p = look(px, py); if (p.busy || p.hg > 0.36f) return; if (p.c > 40 && h%3 == 0 && p.bi != BI_ICE) putHouse(L, px, py, x0, y0, h>>5); else if (p.c < -90 && h%3 == 0) putBoat(L, px, py, x0, y0, h); });
     if (fabsf(home.x + 66 - CS/2) < 60 && fabsf(home.y - 30 - CS/2) < 60) putHouse(L, x0 + (int)home.x + 66, y0 + (int)home.y - 30, x0, y0, 0xfffffffe); // the first cabin is always close to the start
-    spots(130, 12, S0+67, [&](int px, int py, uint32_t h){ uint8_t g[4]; int n = gemsAt((float)px, (float)py, g, 4); if (!n) return; uint8_t m = g[(h>>4)%n]; if (m != M_PEARL && h%5 > 2) return; Place p = look(px, py); if (p.busy) return; // precious stones: a rock with a treasure inside
+    spots(130, 12, S0+67, [&](int px, int py, uint32_t h){ uint8_t g[6]; int n = gemsAt((float)px, (float)py, g, 6); if (!n) return; uint8_t m = g[(h>>4)%n]; if (m != M_PEARL && h%5 > 2) return; Place p = look(px, py); if (p.busy) return; // precious stones: a rock with a treasure inside
         if (m == M_PEARL){ if (p.c > -14 || p.c < -120) return; putStone(L, px, py, x0, y0, 3.4f, h, M_PEARL, M_PEARL); return; } if (p.c < 14 || p.hg > 0.46f) return; putStone(L, px, py, x0, y0, 5.5f + (h>>9)%30*0.1f, h, p.bi == BI_ICE || p.bi == BI_TUNDRA ? M_ICE : (p.bi == BI_OUTBACK || p.bi == BI_BADLANDS ? M_REDROCK : (p.bi == BI_BLACKSAND ? M_BASALT : M_ROCK)), m); });
     spots(150, 26, S0+68, [&](int px, int py, uint32_t h){ Place p = look(px, py); if (p.bi != BI_BADLANDS || p.busy || p.c < 30 || p.hg > 0.40f || h%5 == 0) return; putBlob(L, px, py, x0, y0, 9.f + (h>>5)%12, h, M_REDROCK, (h>>12)%4 == 0 ? M_COPPER : M_BRICK); }); // the red towers of the badlands
     spots(26, 8, S0+69, [&](int px, int py, uint32_t h){ Place p = look(px, py); if (p.bi != BI_REEF || p.busy || p.c > -16 || h%5 > 2 || wn((float)px,(float)py,80,S0+60)*0.7f + wn((float)px,(float)py,20,S0+61)*0.3f < 0.50f) return; putBlob(L, px, py, x0, y0, 2.2f + (h>>5)%30*0.1f, h, h&256 ? M_CORAL : M_CORAL2, h&512 ? M_CORAL : 0); });
@@ -2652,11 +2810,12 @@ void markPiece(int i){ pieceDirty[(i/W/CS)*PN + (i%W)/CS] = 1; }
 Color floorColor(int f, int gx, int gy, uint32_t h){
     const FloorInfo& fi = FLOORS[f]; float v = ((h&255)/255.f-0.5f)*fi.vary; uint8_t k = fi.kind;
     if (k == FK_GRASS || f == FL_MERC || f == FL_MERCD || f == FL_MARS || f == FL_MARSD || f == FL_VENUS || f == FL_VENUSD || f == FL_DUNE || f == FL_REDSAND || f == FL_SNOW || f == FL_BLACKSAND || f == FL_MUD) v += (wn((float)gx,(float)gy,40,5)-0.5f)*26 + (wn((float)gx,(float)gy,10,6)-0.5f)*12; else if (caveFloor(f) || f == FL_BEACH) v += (wn((float)gx,(float)gy,20,7)-0.5f)*22;
-    if (f == FL_PLANK) v += gy%4 == 0 ? -26 : ((gx + (gy/4)*13)%17 == 0 ? -22 : 0); if (f == FL_TILE) v += gx%8 == 0 || gy%8 == 0 ? -16 : 0; if (f == FL_BADLAND) v += 34*(wn((float)gx,(float)gy,60,8)*9 - floorf(wn((float)gx,(float)gy,60,8)*9)) - 17; if (f == FL_SALT){ float a = fabsf(wn((float)gx,(float)gy,16,12)-0.5f), b = fabsf(wn((float)gx,(float)gy,16,13)-0.5f); if (std::min(a, b) < 0.022f) v -= 26; } if (f == FL_LAVENDER) v += gy%6 < 2 ? -34 : 6; if (f == FL_REEF) v += (wn((float)gx,(float)gy,16,14)-0.5f)*50;
+    if (f == FL_PLANK) v += gy%4 == 0 ? -26 : ((gx + (gy/4)*13)%17 == 0 ? -22 : 0); if (f == FL_COBBLE) v += ((gx + (gy/3%2))%3 == 0 || gy%3 == 0) ? -13 : 0; if (f == FL_TILE || f == FL_CREAMT) v += gx%8 == 0 || gy%8 == 0 ? -16 : 0; if (f == FL_BADLAND) v += 34*(wn((float)gx,(float)gy,60,8)*9 - floorf(wn((float)gx,(float)gy,60,8)*9)) - 17; if (f == FL_SALT){ float a = fabsf(wn((float)gx,(float)gy,16,12)-0.5f), b = fabsf(wn((float)gx,(float)gy,16,13)-0.5f); if (std::min(a, b) < 0.022f) v -= 26; } if (f == FL_LAVENDER) v += gy%6 < 2 ? -34 : 6; if (f == FL_REEF) v += (wn((float)gx,(float)gy,16,14)-0.5f)*50;
     if (f == FL_CARPET) v += (gx+gy)%6 < 2 ? 14 : 0;
     auto c = [&](int x){ return (unsigned char)std::clamp((int)(x+v), 0, 255); }; return { c(fi.col.r), c(fi.col.g), c(fi.col.b), k };
 }
 void setFloor(int i, int f){ ground.mat[i] = (uint8_t)f; ground.pix[i] = floorColor(f, (SV.ox + i%W)%WW, SV.oy + i/W, earthHash(i)); touch(ground, i%W, i/W); }
+bool together();
 void growBack(Land& L, const Land& fresh){ // plants and grass come back when you were away for a while
     for (int i = 0; i < CS*CS; i++){ if (L.fl[i] == FL_ASH) L.fl[i] = fresh.fl[i]; if (!L.mat[i] && isPlant(fresh.mat[i]) && L.fl[i] == fresh.fl[i]) L.mat[i] = fresh.mat[i]; }
 }
@@ -2688,20 +2847,21 @@ void packSome(int most){ for (auto& l : lands) if (l.second->changed && !l.secon
 void tidyLands(){ // ten times per second: pieces that are far away are forgotten, or stored small if you changed them
     int cy = SV.oy/CS, work = 0; for (auto it = lands.begin(); it != lands.end();){ int kx = it->first%CW, ky = it->first/CW, rx = (int)(wrapD((float)(kx*CS - SV.ox))/CS); bool far = rx < -6 || rx > PN+5 || ky < cy-6 || ky > cy+PN+5;
         bool todo = it->second->changed && !it->second->packed; if (!far || (todo && work >= 5)){ ++it; continue; } if (todo){ work++; packPiece(it->first, *it->second); } it = lands.erase(it); }
-    static size_t at = 0; for (int k = 0; k < 40 && !packAge.empty() && !G.free; k++){ if (at >= packAge.size()) at = 0; auto it = packs.find(packAge[at]); if (it == packs.end() || it->second.old){ packAge[at] = packAge.back(); packAge.pop_back(); continue; } if (SV.time - it->second.when < 480 || lands.count(packAge[at])){ at++; continue; } // burned plants are back: maybe there is nothing left to remember
+    static size_t at = 0; for (int k = 0; k < 40 && !packAge.empty() && !G.free && !together(); k++){ if (at >= packAge.size()) at = 0; auto it = packs.find(packAge[at]); if (it == packs.end() || it->second.old){ packAge[at] = packAge.back(); packAge.pop_back(); continue; } if (SV.time - it->second.when < 480 || lands.count(packAge[at])){ at++; continue; } // burned plants are back: maybe there is nothing left to remember
         static Land L, fresh; makeLand(it->first%CW, it->first/CW, fresh); L = fresh; unpackLand(it->second, L); growBack(L, fresh); Pack p = packLand(it->first, L); p.old = true; if (p.data.empty()) packs.erase(it); else it->second = std::move(p); break; }
 }
 void loadPiece(int px, int py){ // from the earth into the window
     int cx = SV.ox/CS + px, cy = SV.oy/CS + py; Land& L = landAt(cx, cy); Grid& g = G.map; static uint8_t life[256]; if (!life[M_WOOD]) for (int m = 0; m < M_COUNT; m++) life[m] = (uint8_t)MATS[m].hp;
-    if (L.changed && !L.built && !G.free && SV.time - L.when > 480){ static Land fresh; makeLand(((cx%CW)+CW)%CW, cy, fresh); growBack(L, fresh); L.when = SV.time; L.painted = L.packed = false; }
+    if (L.changed && !L.built && !G.free && !together() && SV.time - L.when > 480){ static Land fresh; makeLand(((cx%CW)+CW)%CW, cy, fresh); growBack(L, fresh); L.when = SV.time; L.painted = L.packed = false; }
     if (!L.painted) paintLand(L, cx, cy);
     for (int y = 0; y < CS; y++){ int i = (py*CS+y)*W + px*CS, q = y*CS; memcpy(&g.mat[i], &L.mat[q], CS); memcpy(&g.tone[i], &L.tone[q], CS); memset(&g.burn[i], 0, CS); memset(&g.temp[i], 0, CS); memcpy(&ground.mat[i], &L.fl[q], CS); memcpy(&g.pix[i], &L.pm[q], CS*sizeof(Color)); memcpy(&ground.pix[i], &L.pf[q], CS*sizeof(Color)); for (int x = 0; x < CS; x++) g.hp[i+x] = life[L.mat[q+x]]; }
     for (int q : L.gem) gems.push_back((py*CS + q/CS)*W + px*CS + q%CS); for (int q : L.glow) glows.push_back((py*CS + q/CS)*W + px*CS + q%CS);
     for (int y = 0; y < LN; y++) for (int x = 0; x < LN; x++){ int i = (py*LN+y)*LW + px*LN+x, q = y*LN+x; hiWin[i] = L.hi[q]; coldWin[i] = L.cold[q]; roofWin[i] = L.roof[q]; }
     pieceDirty[py*PN+px] = 0; highChanged = true;
 }
+void netDiff(int px, int py, const Land& L); void netTile(int key); bool netLive(); bool together(); // the friends in the lobby hear about it (friends.h)
 void storePiece(int px, int py){ // changed pixels go back to the earth
-    if (!pieceDirty[py*PN+px]) return; Land& L = landAt(SV.ox/CS + px, SV.oy/CS + py); L.changed = true; L.painted = L.packed = false; L.when = SV.time; pieceDirty[py*PN+px] = 0;
+    if (!pieceDirty[py*PN+px]) return; Land& L = landAt(SV.ox/CS + px, SV.oy/CS + py); netDiff(px, py, L); L.changed = true; L.painted = L.packed = false; L.when = SV.time; pieceDirty[py*PN+px] = 0;
     for (int y = 0; y < CS; y++){ int i = (py*CS+y)*W + px*CS; memcpy(&L.mat[y*CS], &G.map.mat[i], CS); memcpy(&L.fl[y*CS], &ground.mat[i], CS); }
 }
 void storeAll(){ for (int y = 0; y < PN; y++) for (int x = 0; x < PN; x++) storePiece(x, y); }
@@ -2733,7 +2893,7 @@ void slideWindow(int dx, int dy){
     for (int y = 0; y < PN; y++) for (int x = 0; x < PN; x++){ int ox = x + dx/CS, oy = y + dy/CS; if (ox < 0 || oy < 0 || ox >= PN || oy >= PN) loadPiece(x, y); }
     // everything that has a place in the window moves too
     G.pos = G.pos - o; C.p = C.p - o; mouseW = mouseW - o; A.lastGhost = A.lastGhost - o; A.lastNozzle = A.lastNozzle - o; Clr.at = Clr.at - o;
-    for (auto& t : A.trail) t.p = t.p - o; for (auto& p : puffs) p.p = p.p - o; for (auto& b : bits) b.p = b.p - o; for (auto& p : specials){ p.p = p.p - o; p.home = p.home - o; for (auto& q : p.tail) q = q - o; } for (auto& r : ripples) r.p = r.p - o; sunAtP = sunAtP - o; for (auto& b : G.chunks) b.pos = b.pos - o;
+    for (auto& t : A.trail) t.p = t.p - o; for (auto& p : puffs) p.p = p.p - o; for (auto& b : bits) b.p = b.p - o; for (auto& p : specials){ p.p = p.p - o; p.home = p.home - o; for (auto& q : p.tail) q = q - o; } for (auto& r : ripples) r.p = r.p - o; sunAtP = sunAtP - o; yoP = yoP - o; zaps.clear(); for (auto& b : G.chunks) b.pos = b.pos - o;
     slideThings(o); fixAltars(); sendWindow();
 }
 void streamWorld(float dt){ // once per frame
@@ -2758,7 +2918,7 @@ static void flood(std::vector<int16_t>& v, int x0, int y0, int x1, int y1, int o
     }
 }
 Texture2D skyTex{}, highTex{}; float indoor = 0, roofR = -30; // indoor: 0 outside, 1 deep inside a mountain. roofR = size of the hole in the mountain picture
-float lampRange(){ return 86.f + 18*SV.gear[GE_LAMP]; }
+float lampRange(){ return (86.f + 18*SV.gear[GE_LAMP])*RULE.light; }
 bool darkAt(Vector2 p){ int x = (int)p.x/LC, y = (int)p.y/LC; if (x < 0 || y < 0 || x >= LW || y >= LW) return false; return roofWin[y*LW+x] && skyL[y*LW+x] < 260; }
 void lightTick(){ // 30 times per second
     static std::vector<Color> px(LW*LW); static std::vector<int16_t> sky(LW*LW), lamp(LW*LW), glow(LW*LW);
@@ -2780,8 +2940,8 @@ void lightTick(){ // 30 times per second
 
 // ---------------- collecting: burned pixels fly to you ----------------
 struct Wipe { bool on = false, moved = false; float t = 0; Vector2 to{0,0}; std::string text; int fly = -1, from = 0; bool jump = false; } wipe; void travelTo(Vector2 e, const std::string& text); // the screen burns away and you are somewhere else
-float maxHp(){ return 100.f + 20*SV.gear[GE_HEART]; }
-float lootRange(){ return 130.f + 32*SV.gear[GE_MAGNET]; }
+float maxHp(){ return std::max(20.f, roundf((100.f + 20*SV.gear[GE_HEART])*RULE.health/20)*20); }
+float lootRange(){ return (130.f + 32*SV.gear[GE_MAGNET])*RULE.reach; }
 struct Pot { float n = 0, rate = 0, sum = 0, idle = 9, pop = 0; Vector2 p{0,0}; } pots[R_COUNT]; // n = burned but not flying yet, sum = the number that counts up on the screen
 double resWhen[R_COUNT] = {}; float fever = 0, burnRate = 0, chipPulse[R_COUNT] = {}, noteT = 0; int noteStep = 0; // burn a lot without a break and the fever starts
 float deadT = -1, hurtCd = 0, healT = 0, dashCd = 0, safeT = 0; // safeT: nothing can hurt you for a moment
@@ -2799,12 +2959,12 @@ void spawnLoot(Vector2 p, int r, int n, Vector2 push){
 }
 void lootPixel(Vector2 p, int m, Vector2 push){
     const Drop& d = DROPS[m]; Vector2 to = p - G.pos; float R = lootRange(); if (d.res < 0 || noLoot || G.free || dot(to, to) > R*R) return;
-    float n = d.amount*(feverT > 0 ? 2 : 1); Pot& q = pots[d.res]; q.n += n; q.rate += n; q.sum += n; q.idle = 0; q.pop = std::min(1.f, q.pop + 0.12f); q.p = q.sum <= n*1.01f ? p : q.p + (p - q.p)*0.06f;
+    float n = d.amount*(feverT > 0 ? 2 : 1)*RULE.loot; Pot& q = pots[d.res]; q.n += n; q.rate += n; q.sum += n; q.idle = 0; q.pop = std::min(1.f, q.pop + 0.12f); q.p = q.sum <= n*1.01f ? p : q.p + (p - q.p)*0.06f;
     float unit = std::clamp(q.rate/70, 1.f, 30.f); if (q.n < unit) return; int k = (int)q.n; q.n -= k; spawnLoot(p, d.res, k, push*0.4f);
 }
 void stepHard(float dt){ // tells you which weapon you need
     Hard& h = tooHard; h.wait -= dt; h.hard *= expf(-3*dt); h.soft *= expf(-3*dt); h.t = h.hard > 4 && h.hard > h.soft*3 ? h.t + dt : std::max(0.f, h.t - dt); if (h.t < 0.8f || h.wait > 0) return; h.t = 0; h.wait = 10;
-    int w = NW-1; while (w > 0 && !(G.owned[w] && WEAPONS[w].tier >= MATS[h.mat].tier)) w--; if (!G.owned[w] || WEAPONS[w].tier < MATS[h.mat].tier) w = TIER_WEAPON[std::clamp(MATS[h.mat].tier, 0, 4)]; toastSay(std::string(MATS[h.mat].name) + " is too hard. " + (G.owned[w] ? (slotOf(w) >= 0 ? "press " + std::to_string((slotOf(w)+1)%10) + " for the " : std::string("take the ")) + WEAPONS[w].name : std::string("you need something like the ") + WEAPONS[w].name), 3); sfx(SX_NO, 0.5f);
+    int w = NW-1; while (w > 0 && !(isWep(w) && G.owned[w] && WEAPONS[w].tier >= MATS[h.mat].tier)) w--; if (!G.owned[w] || WEAPONS[w].tier < MATS[h.mat].tier) w = TIER_WEAPON[std::clamp(MATS[h.mat].tier, 0, 4)]; toastSay(std::string(MATS[h.mat].name) + " is too hard. " + (G.owned[w] ? (slotOf(w) >= 0 ? "press " + std::to_string((slotOf(w)+1)%10) + " for the " : std::string("take the ")) + WEAPONS[w].name : std::string("you need something like the ") + WEAPONS[w].name), 3); sfx(SX_NO, 0.5f);
 }
 void stepLoot(float dt){
     for (auto& q : pots){ q.rate *= expf(-1.6f*dt); q.idle += dt; q.pop *= expf(-9*dt); if (q.idle > 1.5f) q.sum = 0; } for (float& c : chipPulse) c = std::max(0.f, c - dt*3.5f);
@@ -2916,7 +3076,7 @@ void stepSea(float dt){
     if (boat && len(G.vel) > 25){ Vector2 d = {cosf(boatAng), sinf(boatAng)}, n = {-d.y, d.x}; static float acc = 0; acc += dt*(12 + len(G.vel)*0.22f); for (; acc > 1; acc -= 1){ float s = frand() < 0.5f ? -1.f : 1.f; addBit(B_ASH, G.pos - d*(4 + 12*frand()) + n*(s*7), n*(s*(10 + 16*frand())) - d*8, 0.7f + 0.6f*frand(), 1, Color{235,248,255,210}); }
         if (SV.gear[GE_BOAT] > 2 && frand() < dt*90) addPuff(P_FIRE, G.pos - d*18 + rndDir()*2, d*-50 + rndDir()*8, 0.25f + 0.2f*frand(), 3, 1, 1, 0.6f); }
     if (!swim){ air = std::min(1.f, air + dt/1.6f); return; }
-    float was = air; air = std::max(0.f, air - dt/AIR); if (frand() < dt*(4 + 14*(1-air))) addBit(B_DROP, G.pos + Vector2{frandS()*6, 2}, {frandS()*10, -16 - 14*frand()}, 0.5f, 1, Color{190,232,255,255});
+    float was = air; air = std::max(0.f, air - dt/(AIR*RULE.swim)); if (frand() < dt*(4 + 14*(1-air))) addBit(B_DROP, G.pos + Vector2{frandS()*6, 2}, {frandS()*10, -16 - 14*frand()}, 0.5f, 1, Color{190,232,255,255});
     if (was > 0.35f && air <= 0.35f) sfx(SX_NO); if (air > 0) return;
     SV.hp -= maxHp()*0.34f*dt; healT = 0; A.hurt = std::max(A.hurt, 0.2f); static float gulp = 0; gulp -= dt; if (gulp <= 0){ gulp = 0.7f; sfx(SX_HURT, 0.6f, -4); jolt(0.15f); } if (SV.hp <= 0){ drowned = true; byWater = true; splash(40); die(); }
 }
@@ -2941,7 +3101,7 @@ void drawAir(float u){ // bubbles over his head
 
 // ---------------- getting hurt, healing, coming back ----------------
 void hurtPlayer(float dmg, Vector2 from){
-    if (G.free || hurtCd > 0 || safeT > 0 || deadT >= 0 || dashT > 0 || wipe.on) return; dmg *= 1 - 0.13f*SV.gear[GE_ARMOR]; SV.hp -= dmg; fightHits++; hurtCd = 0.7f; healT = 0; A.hurt = 0.35f; A.squash.v += 6; jolt(0.35f); sfx(SX_HURT); G.vel = G.vel + norm(G.pos - from)*150;
+    if (G.free || hurtCd > 0 || safeT > 0 || deadT >= 0 || dashT > 0 || wipe.on) return; dmg *= (1 - 0.13f*SV.gear[GE_ARMOR])*RULE.monsters; SV.hp -= dmg; fightHits++; hurtCd = 0.7f; healT = 0; A.hurt = 0.35f; A.squash.v += 6; jolt(0.35f); sfx(SX_HURT); G.vel = G.vel + norm(G.pos - from)*150;
     for (int k = 0; k < 14; k++) addBit(B_CHIP, G.pos + rndDir()*4, rndDir()*(30 + 60*frand()), 0.4f + 0.4f*frand(), 1, k%3 ? CHARS[skin].y : CHARS[skin].s);
     if (SV.hp > 0) return; byWater = false; die();
 }
@@ -2955,7 +3115,7 @@ void stepLife(float dt){
 
 // ---------------- monsters. they only live in dark caves ----------------
 // a monster is a small floating chunk of pixels with a brain. it burns pixel by pixel like everything else
-enum MobKind : uint8_t { MK_NONE, MK_SLIME, MK_BAT, MK_SPIDER, MK_GOLEM, MK_FROST, MK_IMP, MK_EYE, MK_KING, MK_WORM, MK_TAIL, MK_HEART, MK_FIST, MK_ZERO, MK_SHARD, MK_COUNT };
+enum MobKind : uint8_t { MK_NONE, MK_SLIME, MK_BAT, MK_SPIDER, MK_GOLEM, MK_FROST, MK_IMP, MK_EYE, MK_KING, MK_WORM, MK_TAIL, MK_HEART, MK_FIST, MK_ZERO, MK_SHARD, MK_QUEEN, MK_SCORP, MK_CLAW, MK_KRAKEN, MK_ARM, MK_DRAGON, MK_COUNT };
 struct MobInfo { const char* name; float speed, dmg; int ember; bool ghost; std::vector<const char*> look; }; // ghost = flies through walls
 const MobInfo MOBS[MK_COUNT] = {
     {"",0,0,0,false,{}},
@@ -2967,6 +3127,7 @@ const MobInfo MOBS[MK_COUNT] = {
     {"imp",70,15,6,false,{ "m...........m","mm.........mm",".mm.mmmmm.mm.","..mmmmmmmmm..","..mmyymyymm..","..mmyymyymm..","..mmmmmmmmm..","...mmoommm...",".mmmmmmmmmmm.","mm.mmmmmmm.mm","...mmmmmmm...","...mm...mm...","..mmm...mmm.." }},
     {"void eye",46,18,9,true,{ "....vvvvv....","..vvvvvvvvv..",".vvvwwwwwvvv.",".vvwwwwwwwvv.","vvwwppppwwwvv","vvwwpzzpwwwvv","vvwwpzzpwwwvv","vvwwppppwwwvv",".vvwwwwwwwvv.",".vvvwwwwwvvv.","..vvvvvvvvv..","....vvvvv....","...v..v..v..." }},
     {"the slime king",150,20,60,false,{}}, {"the frost worm",106,24,90,true,{}}, {"",0,16,8,true,{}}, {"the magma heart",0,20,120,true,{}}, {"",120,24,15,true,{}}, {"absolute zero",30,20,250,true,{}}, {"",0,16,12,true,{}},
+    {"the spider queen",62,18,80,true,{}}, {"the scorpion king",70,20,110,true,{}}, {"",0,18,12,true,{}}, {"the kraken",26,20,160,true,{}}, {"",0,20,14,true,{}}, {"the fire dragon",112,26,260,true,{}},
 };
 const Color GOO[5] = { {92,204,92,255},{84,150,236,255},{226,86,92,255},{176,96,232,255},{120,226,236,255} };
 void paintMob(char ch, int lvl, uint8_t& m, Color& c){
@@ -2974,9 +3135,9 @@ void paintMob(char ch, int lvl, uint8_t& m, Color& c){
         case 'b': m = M_FUR; c = {104,80,120,255}; break; case 'r': m = M_FUR; c = {255,70,60,255}; break; case 's': m = M_FUR; c = lvl >= 3 ? Color{150,60,54,255} : Color{84,66,62,255}; break; case 'k': m = M_BONE; c = lvl >= 3 ? Color{130,96,110,255} : Color{128,126,136,255}; break; case 'l': m = M_BONE; c = {182,182,190,255}; break;
         case 'y': m = M_BONE; c = {255,196,60,255}; break; case 'f': m = M_FROST; c = {150,214,246,255}; break; case 'm': m = M_MAGMA; c = {226,88,34,255}; break; case 'o': m = M_MAGMA; c = {60,20,20,255}; break; case 'v': m = M_VOID; c = {84,60,142,255}; break; case 'p': m = M_VOID; c = {150,60,230,255}; break; case 'z': m = M_VOID; c = {16,10,30,255}; break; default: m = M_EMPTY; c = {0,0,0,0}; }
 }
-struct Shot { Vector2 p, v; float age, life, r, dmg; uint8_t kind; }; std::vector<Shot> shots; // 0 rock, 1 ice, 2 fire, 3 void, 4 goo
+struct Shot { Vector2 p, v; float age, life, r, dmg; uint8_t kind; }; std::vector<Shot> shots; float webT = 0; // 0 rock, 1 ice, 2 fire, 3 void, 4 goo, 5 spider web (you get slow, webT), 6 ink
 struct Warn { Vector2 p; float r, t, life, dmg; uint8_t kind; }; std::vector<Warn> warns;     // a circle on the ground: get out of there! 0 slam, 1 ice, 2 fire
-struct Fight { int boss = -1; float t = 0, a = 0, shown = 1, title = 0; int step = 0; Vector2 home{0,0}; std::vector<Vector2> path; float win = -1; } fight; float altarHeat[4] = {};
+struct Fight { int boss = -1; float t = 0, a = 0, shown = 1, title = 0; int step = 0; Vector2 home{0,0}; std::vector<Vector2> path; float win = -1; } fight; float altarHeat[8] = {};
 Chunk* findMob(int kind){ for (auto& b : G.chunks) if (b.mob.kind == kind) return &b; return nullptr; }
 Chunk& addMob(int kind, Vector2 p, int lvl, int w, int h){
     Chunk b; sizeChunk(b, w, h); b.skin.assign(w*h, {0,0,0,0}); b.mob.kind = (uint8_t)kind; b.mob.lvl = (uint8_t)lvl; b.pos = {p.x - w/2.f, p.y - h/2.f}; b.mob.cd = 0.6f + frand(); b.mob.t = frand()*10; b.mob.safe = p; G.chunks.push_back(std::move(b)); return G.chunks.back();
@@ -2998,19 +3159,20 @@ bool wayTo(Vector2 p, Vector2& dir, int& far){ int x = (int)p.x/FC, y = (int)p.y
     int e = flowDir[i]; Vector2 next = { (x - DX8[e] + 0.5f)*FC, (y - DY8[e] + 0.5f)*FC }; dir = norm(next - p); far = flowFar[i]; return true; }
 bool canSee(Vector2 a, Vector2 b){ Vector2 d = b-a; int n = (int)(len(d)/3)+1; for (int k = 1; k < n; k++){ Vector2 p = a + d*(k/(float)n); if (solidW((int)p.x, (int)p.y)) return false; } return true; }
 void shoot(Vector2 p, Vector2 v, int kind, float dmg, float r = 2.4f, float life = 3){ if (shots.size() < 400) shots.push_back({p, v, 0, life, r, dmg, (uint8_t)kind}); }
-Color shotColor(int k){ static const Color C5[] = {{150,146,156,255},{160,226,255,255},{255,140,40,255},{190,90,255,255},{110,220,100,255}}; return C5[k]; }
+Color shotColor(int k){ static const Color C5[] = {{150,146,156,255},{160,226,255,255},{255,140,40,255},{190,90,255,255},{110,220,100,255},{240,240,252,255},{70,50,170,255}}; return C5[k]; }
 void popShot(const Shot& s){ for (int k = 0; k < 6; k++) addBit(s.kind == 2 ? B_HOT : B_CHIP, s.p, rndDir()*(20 + 40*frand()), 0.3f + 0.3f*frand(), 0.8f, shotColor(s.kind)); }
 void stepShots(float dt){
+    webT = std::max(0.f, webT - dt*(A.fire ? 1.8f : 1.f)); // your fire burns the web away
     for (size_t k = 0; k < shots.size();){ Shot& s = shots[k]; s.age += dt; s.p = s.p + s.v*dt; bool gone = s.age > s.life; if (!gone && s.kind != 3 && solidW((int)floorf(s.p.x), (int)floorf(s.p.y))) gone = true;
-        if (!gone && len(s.p - G.pos) < s.r + PR - 1){ hurtPlayer(s.dmg, s.p - s.v*0.05f); gone = true; }
-        if (!gone && (s.kind == 1 || s.kind == 4 || s.kind == 3) && gasRead(gasM, gasSpot(s.p)) > (s.kind == 3 ? 5.f : 1.6f)){ gone = true; if (s.kind == 1) addPuff(P_STEAM, s.p, {0,-14}, 0.6f, 2, 6, 1, 0.6f); sfx(SX_CLINK, 0.4f); } // your fire melts it in the air
+        if (!gone && len(s.p - G.pos) < s.r + PR - 1){ if (s.kind == 5 && dashT <= 0 && deadT < 0) webT = 1.5f; hurtPlayer(s.dmg, s.p - s.v*0.05f); gone = true; }
+        if (!gone && (s.kind == 1 || s.kind >= 3) && gasRead(gasM, gasSpot(s.p)) > (s.kind == 3 ? 5.f : 1.6f)){ gone = true; if (s.kind == 1) addPuff(P_STEAM, s.p, {0,-14}, 0.6f, 2, 6, 1, 0.6f); sfx(SX_CLINK, 0.4f); } // your fire melts it in the air
         if (s.kind == 2 && frand() < dt*30) addPuff(P_FIRE, s.p, rndDir()*5, 0.25f, 2.6f, 1, 1, 0.5f); if (gone){ popShot(s); shots[k] = shots.back(); shots.pop_back(); } else k++; }
     for (size_t k = 0; k < warns.size();){ Warn& w = warns[k]; w.t += dt; if (w.t < w.life){ k++; continue; } Warn o = w; warns[k] = warns.back(); warns.pop_back(); if (o.dmg <= 0) continue; float d = len(o.p - G.pos); // no damage = it only shows where something lands
         if (d < o.r + PR*0.6f) hurtPlayer(o.dmg, o.p); rings.push_back({o.p, o.r*0.5f, o.r*1.35f, 5, o.kind == 1 ? Color{170,230,255,255} : Color{255,190,110,255}}); jolt(0.28f); sfx(o.kind == 1 ? SX_CLINK : SX_THUD, 0.9f);
         for (int j = 0; j < 26; j++) if (o.kind == 1) addBit(B_CHIP, o.p + rndDir()*(o.r*frand()), rndDir()*(20 + 60*frand()), 0.5f + 0.4f*frand(), 1.2f, Color{190,234,255,255}); else { addBit(B_CHIP, o.p + rndDir()*o.r, rndDir()*(20 + 60*frand()), 0.4f + 0.4f*frand(), 1, Color{150,130,120,255}); if (o.kind == 2) addPuff(P_FIRE, o.p + rndDir()*(o.r*frand()), rndDir()*40, 0.4f + 0.3f*frand(), 4, 8, 2, 0.5f); } }
 }
 int mobDamage(Chunk& b, int dmg, int wep){ // called when fire hits a monster. bosses are tough, strong weapons help less against them
-    if (b.mob.flash <= 0.02f) b.mob.flash = b.mob.kind < MK_KING ? 1.f : 0.5f; if (b.mob.kind < MK_KING) return dmg; float k = dmg/powf(std::max(1.f, TIER_POWER[std::clamp(wep, 0, 4)]/3000.f), 0.5f); return (int)(k + frand());
+    if (b.mob.flash <= 0.02f) b.mob.flash = b.mob.kind < MK_KING ? 1.f : 0.5f; if (b.mob.kind < MK_KING) return dmg; float k = dmg/powf(std::max(1.f, TIER_POWER[std::clamp(wep, 0, 4)]/3000.f), 0.5f); if (b.mob.kind == MK_QUEEN) k *= 0.8f; if (b.mob.kind == MK_KRAKEN) k *= 0.42f; return (int)(k + frand());
 }
 void hurtMobs(Vector2 p, float r, int dmg){ for (auto& b : G.chunks) if (b.mob.kind && len(b.pos - p) < r + b.rad) for (int i = 0; i < b.w*b.h; i++) if (b.mat[i]){ Vector2 c = cellPos(b, &b, i); if (len(c - p) < r) hurtCell(b, &b, i, dmg, 4, norm(c-p)*60, 0); } }
 void killMob(Chunk& b){
@@ -3054,12 +3216,13 @@ void stepMobs(float dt){
 }
 
 // ---------------- bosses ----------------
-const char* BOSS_NAME[4] = {"the slime king", "the frost worm", "the magma heart", "absolute zero"}; const int BOSS_MARK = 14; // number of the first lair in MARKS
-const int CORE[4] = {R_CROWN, R_FROST, R_MAGMA, R_ZERO}; const float ARENA = 205; // a ring around the boss. you can only leave it with dashes
+const char* BOSS_NAME[] = {"the slime king", "the frost worm", "the magma heart", "absolute zero", "the spider queen", "the scorpion king", "the kraken", "the fire dragon"}; enum { NBOSS = 8 }; int bossMark(int b){ static int at[NBOSS] = {}; if (!at[0]) for (int k = 0; k < (int)(sizeof MARKS/sizeof *MARKS); k++) if (MARKS[k].kind >= LM_LAIR) at[MARKS[k].kind - LM_LAIR] = k; return at[b]; } // the lair of a boss in MARKS
+const int CORE[] = {R_CROWN, R_FROST, R_MAGMA, R_ZERO, R_SILK, R_STING, R_INK, R_SCALE}; const float ARENA = 205; // a ring around the boss. you can only leave it with dashes
 Chunk& blobMob(int kind, Vector2 p, int lvl, int w, int h, float hp, uint8_t (*f)(float, float, int, int, Color&)){ // a round monster made by a rule. u,v = -1..1
     Chunk& b = addMob(kind, p, lvl, w, h); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++){ Color c = WHITE; uint8_t m = f((x+0.5f)/w*2-1, (y+0.5f)/h*2-1, x, y, c); if (m){ mobCell(b, y*w+x, m, c, 1); b.hp[y*w+x] = (uint8_t)std::clamp(hp, 1.f, 250.f); } } finishMob(b); return b;
 }
 void placeAltar(Vector2 c, bool camp){ for (int y = -7; y <= 7; y++) for (int x = -7; x <= 7; x++){ int i = ((int)c.y+y)*W + (int)c.x+x; if (camp){ if (x >= -4 && y >= -4 && x < 4 && y < 4){ int m = tileCell(BL_FIRE, x+4, y+4); if (m){ setCell(i, m); if (emits(m)) glows.push_back(i); markPiece(i); } } } else if (x*x+y*y < 36){ setCell(i, M_ALTAR); glows.push_back(i); } } }
+void startFight2(int k, Vector2 p);
 void startFight(int k, Vector2 home){
     for (int y = -8; y <= 8; y++) for (int x = -8; x <= 8; x++){ int i = ((int)home.y+y)*W + (int)home.x+x; if (G.map.mat[i] == M_ALTAR) clearCell(G.map, i); } for (auto& b : G.chunks) if (b.mob.kind && b.mob.kind < MK_KING) killMob(b);
     fight = Fight(); fightHits = 0; fight.boss = k; fight.home = home; fight.title = 3.4f; shots.clear(); warns.clear(); jolt(1); sfx(SX_ROAR); rings.push_back({home, 5, 120, 10, Color{190,120,255,255}}); Vector2 p = home;
@@ -3070,13 +3233,34 @@ void startFight(int k, Vector2 home){
         for (int j = 0; j < 9; j++){ int s = 20 - j; Chunk& b = blobMob(MK_TAIL, p - Vector2{12.f + j*13, 0}, 4, s, s, 150, plate); b.mob.part = j+1; } }
     if (k == 2){ blobMob(MK_HEART, p, 4, 45, 42, 190, [](float u, float v, int x, int y, Color& c) -> uint8_t { float a = u*1.18f, b = -v*1.12f + 0.16f, q = a*a + b*b - 0.62f; if (q*q*q - a*a*b*b*b*0.95f > 0) return 0; float n = vnoise(x*0.28f, y*0.28f, 77); bool crack = fabsf(n-0.5f) < 0.07f; float edge = q; if (crack || edge > -0.1f && n > 0.6f){ c = {255,190,70,255}; return M_MAGMA; } c = n > 0.5f ? Color{190,46,30,255} : Color{150,32,28,255}; for (int e = 0; e < 2; e++) if (fabsf(u - (e ? 0.36f : -0.36f)) < 0.12f && fabsf(v+0.22f) < 0.09f) c = {255,240,160,255}; return M_MAGMA; });
         for (int j = 0; j < 2; j++){ Chunk& b = blobMob(MK_FIST, p + Vector2{j ? 60.f : -60.f, 20}, 4, 23, 23, 200, [](float u, float v, int x, int y, Color& c) -> uint8_t { if (powf(fabsf(u),3) + powf(fabsf(v),3) > 1) return 0; float n = vnoise(x*0.35f, y*0.35f, 78); c = fabsf(n-0.5f) < 0.08f ? Color{255,150,50,255} : (y%6 == 0 ? Color{40,34,42,255} : Color{74,62,72,255}); return M_BASALT; }); b.mob.part = j; } }
+    if (k > 3) startFight2(k, p);
     if (k == 3){ blobMob(MK_ZERO, p, 5, 61, 61, 250, [](float u, float v, int x, int y, Color& c) -> uint8_t { float r = sqrtf(u*u+v*v), a = atan2f(v,u); if (r > 0.86f + 0.13f*cosf(a*8)) return 0; if (r > 0.78f){ c = {40,60,130,255}; return M_VOID; } if (r > 0.62f){ c = ((int)((a+3.2f)*8))%2 ? Color{120,180,240,255} : Color{84,130,210,255}; return M_VOID; } if (r > 0.34f){ c = Color{236,246,255,255}; if (r < 0.40f) c = {150,200,250,255}; return M_VOID; } c = r > 0.17f ? Color{70,40,190,255} : Color{10,6,30,255}; if (u < -0.06f && u > -0.2f && v < -0.06f && v > -0.2f) c = WHITE; return M_VOID; });
         for (int j = 0; j < 6; j++){ Chunk& b = blobMob(MK_SHARD, p, 5, 15, 21, 235, [](float u, float v, int x, int y, Color& c) -> uint8_t { if (fabsf(u) + fabsf(v) > 1.02f) return 0; c = u < 0 ? Color{70,96,190,255} : Color{38,52,120,255}; if (fabsf(u) < 0.14f) c = {150,190,255,255}; return M_BLACKICE; }); b.mob.part = j; } }
 }
+void startFight2(int k, Vector2 p){ // the four newer bosses
+    if (k == 4) blobMob(MK_QUEEN, p, 3, 67, 53, 230, [](float u, float v, int x, int y, Color& c) -> uint8_t { const float X = x - 33.f, Y = y - 26.f; // a fat body, a head and eight legs
+        float body = (X*X)/196.f + (Y+7)*(Y+7)/225.f, head = X*X/64.f + (Y-12)*(Y-12)/49.f; if (head < 1){ c = {92,58,96,255}; for (int e = 0; e < 4; e++){ float ex = (e < 2 ? 2.f : 5.f)*(e&1 ? 1 : -1), ey = e < 2 ? 14.f : 11.f; if (fabsf(X - ex) < 1.4f && fabsf(Y - ey) < 1.4f) c = {255,60,70,255}; } if (Y > 16 && fabsf(fabsf(X) - 3) < 1.2f) c = {236,230,220,255}; return M_BONE; }
+        if (body < 1){ c = body > 0.8f ? Color{44,28,54,255} : Color{70,42,82,255}; if (fabsf(X) < 5.5f - fabsf(Y+8)*0.75f || (fabsf(Y+8) > 3 && fabsf(X) < (fabsf(Y+8) - 3)*0.8f && fabsf(Y+8) < 9)) c = {236,60,92,255}; return M_BONE; }
+        for (int l = 0; l < 4; l++){ float ax = fabsf(X), knee = -9.f + l*6.f, foot = -22.f + l*15.f, d = ax < 20 ? fabsf(Y - (knee + (ax - 8)*(foot*0.62f - knee)/12.f)) : fabsf(Y - (foot*0.62f + (ax - 20)*(foot - foot*0.62f)/12.f)); if (ax > 7 && ax < 33 && d < (ax < 20 ? 1.7f : 1.2f)){ c = ((int)ax/5)%2 ? Color{112,72,120,255} : Color{58,36,68,255}; return M_BONE; } } return 0; });
+    if (k == 5){ blobMob(MK_SCORP, p, 4, 45, 63, 220, [](float u, float v, int x, int y, Color& c) -> uint8_t { const float X = x - 22.f, Y = y - 31.f; // body below, the tail bends over it
+        auto shell = [&](float r){ c = r > 0.78f ? Color{120,62,20,255} : ((y/4)%2 ? Color{226,152,54,255} : Color{198,118,38,255}); return (uint8_t)M_BONE; }; float b = X*X/144.f + (Y-10)*(Y-10)/196.f; if (b < 1){ shell(b); for (int e = -1; e <= 1; e += 2) if (fabsf(X - e*4) < 1.7f && fabsf(Y - 18) < 1.7f) c = {255,40,50,255}; if (Y > 0 && Y < 3 && fabsf(X) < 6) c = {255,214,90,255}; return M_BONE; }
+        for (int j = 0; j < 6; j++){ float tx = 10*sinf(j*0.62f), ty = -4.f - j*5.0f, r = 5.2f - j*0.45f, q = ((X-tx)*(X-tx) + (Y-ty)*(Y-ty))/(r*r); if (q < 1) return shell(q); } { float q = ((X-3)*(X-3) + (Y+28)*(Y+28))/16.f; if (q < 1){ c = {255,214,70,255}; return M_BONE; } if (fabsf(X + 2) < 2 && fabsf(Y + 25) < 1.6f){ c = {255,250,210,255}; return M_BONE; } }
+        for (int l = 0; l < 3; l++) if (fabsf(X) > 10 && fabsf(X) < 21 && fabsf(Y - (3 + l*7 + (fabsf(X)-10)*0.35f)) < 1.3f){ c = {150,84,28,255}; return M_BONE; } return 0; });
+        for (int j = 0; j < 2; j++){ Chunk& b = blobMob(MK_CLAW, p + Vector2{j ? 40.f : -40.f, 30}, 4, 25, 21, 210, [](float u, float v, int x, int y, Color& c) -> uint8_t { float r = u*u + v*v; if (r > 1 || (u > 0.05f && fabsf(v) < 0.16f + (u > 0.5f ? 0.14f : 0))) return 0; c = r > 0.74f ? Color{120,62,20,255} : (u > 0.35f ? Color{255,206,96,255} : Color{214,136,46,255}); return M_BONE; }); b.mob.part = j; } }
+    if (k == 6){ blobMob(MK_KRAKEN, p, 4, 51, 57, 240, [](float u, float v, int x, int y, Color& c) -> uint8_t { float w = v < 0.1f ? 1 : 1 - (v - 0.1f)*0.35f, a = u/w, r = a*a + (v < 0.2f ? (v-0.2f)*(v-0.2f)/1.44f : (v-0.2f)*(v-0.2f)/0.64f); if (r > 1) return 0; if (v > 0.72f && fmodf(u*5 + 20, 1.f) < 0.25f) return 0; c = r > 0.8f ? Color{96,24,70,255} : Color{176,52,104,255}; if (hash32(x/4*31 + y/4*77)%9 == 0 && v < -0.05f) c = {226,96,140,255};
+        for (int e = -1; e <= 1; e += 2){ float ex = u - e*0.42f, ey = v - 0.28f, q = ex*ex/0.036f + ey*ey/0.03f; if (q < 1) c = q > 0.7f ? Color{60,10,40,255} : (fabsf(ex) < 0.06f ? Color{20,10,30,255} : Color{255,222,90,255}); } return M_FROST; });
+        for (int j = 0; j < 6; j++){ Chunk& b = blobMob(MK_ARM, p, 4, 45, 15, 190, [](float u, float v, int x, int y, Color& c) -> uint8_t { float half = 0.95f - 0.6f*(u*0.5f + 0.5f), bend = 0.25f*sinf(u*4); if (fabsf(v - bend) > half) return 0; c = v - bend > half*0.35f ? (x%5 < 3 ? Color{255,190,206,255} : Color{214,110,150,255}) : (v - bend < -half*0.7f ? Color{96,24,70,255} : Color{176,52,104,255}); return M_FROST; }); b.mob.part = j; } }
+    if (k == 7){ blobMob(MK_DRAGON, p, 5, 53, 61, 250, [](float u, float v, int x, int y, Color& c) -> uint8_t { const float X = x - 26.f, Y = fabsf(y - 30.f); // looks to the right: head, horns and two wings
+        float h = (X-12)*(X-12)/121.f + Y*Y/64.f, snout = (X-21)*(X-21)/30.f + Y*Y/20.f; if (h < 1 || snout < 1){ c = std::min(h, snout) > 0.76f ? Color{110,16,20,255} : (((int)X + (int)Y)%4 == 0 ? Color{255,112,60,255} : Color{212,40,34,255}); if (fabsf(X-15) < 1.8f && fabsf(Y-4) < 1.5f) c = {255,240,110,255}; if (X > 22 && fabsf(Y-2) < 0.8f) c = {60,8,12,255}; if (X < 6 && Y < 1.5f) c = {255,196,70,255}; return M_MAGMA; }
+        if (X > -2 && X < 9 && fabsf(Y - (9 + (6-X)*0.45f)) < 1.6f){ c = {255,226,150,255}; return M_MAGMA; } float wing = 29 - fabsf(X+8)*0.35f; if (Y > 4 && Y < wing && X > -24 + (Y-4)*0.35f && X < 1 - (Y-4)*0.55f + 5*sinf(Y*0.25f)){ bool bone = fabsf(fmodf(X + Y*0.5f + 60, 9.f) - 4) < 0.8f || Y > wing - 2; c = bone ? Color{120,18,22,255} : Color{255,130,50,255}; return M_MAGMA; } return 0; });
+        auto plate = [](float u, float v, int x, int y, Color& c) -> uint8_t { float r = u*u+v*v; if (r > 1) return 0; c = r > 0.70f ? Color{120,18,22,255} : (fabsf(v) < 0.16f ? Color{255,196,70,255} : ((x+y)%5 == 0 ? Color{255,120,60,255} : Color{204,40,34,255})); return M_MAGMA; };
+        for (int j = 0; j < 10; j++){ int s = 21 - j; Chunk& b = blobMob(MK_TAIL, p - Vector2{12.f + j*13, 0}, 5, s, s, 200, plate); b.mob.part = j+1; } }
+}
+void netWin(int boss, Vector2 at);
 void endFight(bool won){
     int k = fight.boss; if (k < 0) return; Vector2 home = fight.home; for (auto& b : G.chunks) if (b.mob.kind >= MK_KING){ if (won) killMob(b); else { for (auto& c : b.mat) c = 0; b.mob.kind = MK_NONE; } } shots.clear(); warns.clear(); altarHeat[k] = 0;
     if (!won){ fight = Fight(); placeAltar(home, false); toastSay(std::string(BOSS_NAME[k]) + " went back to sleep", 2.5f); return; }
-    if (!fightHits) cleanWin = true; SV.bosses |= 1u<<k; SV.res[CORE[k]]++; chipPulse[CORE[k]] = 1; openChest(home, k == 0 ? 2 : (k == 3 ? 5 : 4), true); placeAltar(home, true); { Vector2 e = earthPos(home); SV.camps.push_back({(int)e.x, (int)e.y}); SV.home = (int)SV.camps.size()-1; }
+    netWin(k, home); if (!fightHits) cleanWin = true; SV.bosses |= 1u<<k; SV.res[CORE[k]]++; chipPulse[CORE[k]] = 1; openChest(home, k == 0 ? 2 : (k == 3 || k == 7 ? 5 : (k == 4 ? 3 : 4)), true); placeAltar(home, true); { Vector2 e = earthPos(home); SV.camps.push_back({(int)e.x, (int)e.y}); SV.home = (int)SV.camps.size()-1; }
     for (auto& b : G.chunks) if (b.mob.kind) killMob(b); safeT = 3; fight = Fight(); fight.win = 0; fight.step = k; fight.home = home; SV.hp = maxHp(); slowT = 1.5f; jolt(1); sfx(SX_BOOM); sfx(SX_WIN); A.happy = 4; for (int j = 0; j < 4; j++) rings.push_back({home, 4.f + j*8, 100.f + j*60, 10, j%2 ? Color{255,240,200,255} : RES[CORE[k]].col}); saveGame();
 }
 void bossBrain(Chunk& b, float dt){
@@ -3101,19 +3285,43 @@ void bossBrain(Chunk& b, float dt){
                 else { m.cd = 0.55f; fan(12, 92, m.step%2 ? 1 : 3, m.step*0.21f); if (m.step%3 == 0) warns.push_back({G.pos + G.vel*0.4f, 24, 0, 0.8f, 18, 1}); } } } break;
         case MK_SHARD: { Chunk* z = findMob(MK_ZERO); Vector2 c = z ? z->pos : fight.home; float a = fight.t*0.9f + m.part*1.0472f, r = 48 + 12*sinf(fight.t*0.8f); Vector2 o = c + Vector2{cosf(a), sinf(a)}*r; m.ang = a + 1.5708f; b.vel = {0,0}; b.pos = b.pos + (o - b.pos)*approach(9, dt); int left = 0; for (uint8_t q : b.mat) left += q != 0; if (left < m.full*0.4f){ killMob(b); return; } } break;
     }
-    if (d < b.rad*0.74f + PR && !(m.kind == MK_KING && m.hop > 0.15f)) hurtPlayer(mi.dmg, b.pos);
+    auto gone = [&](){ int left = 0; for (uint8_t c : b.mat) left += c != 0; if (left >= m.full*0.4f) return false; killMob(b); return true; };
+    switch (m.kind){ default: break;
+        case MK_QUEEN: { // walks around you, spits webs, jumps and calls her children
+            Vector2 side = {-dir.y, dir.x}; if (m.hop > 0){ m.hop -= dt; crush(); if (m.hop <= 0){ b.vel = {0,0}; warns.push_back({b.pos, 34, 0, 0.01f, mi.dmg, 0}); m.cd = 0.8f/power; } break; }
+            Vector2 want = d > 105 ? dir : (d < 60 ? dir*-1.f : side*(sinf(m.t*0.6f) > 0 ? 1.f : -1.f)); if (len(b.pos - fight.home) > 120) want = norm(fight.home - b.pos); b.vel = b.vel + (want*(calm ? 0 : mi.speed*power) - b.vel)*approach(4, dt); if (len(b.vel) > 20) crush();
+            if (!calm && m.cd <= 0){ m.step++; m.cd = 1.15f/power; if (m.step%5 == 0 && d < 190){ float t = 0.6f; Vector2 go = to + G.vel*0.3f; b.vel = go*(1/t); m.hop = t; warns.push_back({b.pos + go, 34, 0, t, 0, 0}); sfx(SX_WHOOSH, 0.8f, -6); break; }
+                if (m.step%4 == 3){ int small = 0; for (auto& o : G.chunks) small += o.mob.kind == MK_SPIDER; if (small < 5){ Vector2 q = b.pos + rndDir()*40; if (!solidAround(q, 7)){ m.spawn = MK_SPIDER; m.safe = q; } } }
+                int n = fight.shown < 0.5f ? 7 : 5; float a0 = atan2f(dir.y, dir.x); for (int j = 0; j < n; j++){ float a = a0 + (j - (n-1)/2.f)*0.21f; shoot(b.pos + Vector2{cosf(a), sinf(a)}*18, Vector2{cosf(a), sinf(a)}*98, 5, 8, 2.8f, 2.6f); } if (m.step%6 == 0) fan(14, 72, 4, frand()); sfx(SX_SLIME, 0.7f, 5); } } break;
+        case MK_SCORP: { // the claws grab, the sting comes from above
+            Vector2 want = d > 62 ? dir : Vector2{0,0}; if (len(b.pos - fight.home) > 130) want = norm(fight.home - b.pos); float rush = fmodf(m.t, 6.5f) > 5.4f ? 2.6f : 1.f; b.vel = b.vel + (want*(calm ? 0 : mi.speed*power*0.55f*rush) - b.vel)*approach(4, dt); if (len(b.vel) > 20) crush(); m.ang = 0.08f*sinf(m.t*3);
+            if (!calm && m.cd <= 0){ m.step++; m.cd = 1.5f/power; int n = 1 + (fight.shown < 0.6f) + (fight.shown < 0.3f); for (int j = 0; j < n; j++) warns.push_back({G.pos + G.vel*(0.35f + 0.2f*j) + rndDir()*(j*18.f), 14, -0.16f*j, 0.7f, 22, 2}); sfx(SX_WHOOSH, 0.6f, 4); if (m.step%3 == 0){ float a0 = atan2f(dir.y, dir.x); for (int j = -3; j <= 3; j++){ float a = a0 + j*0.17f; shoot(b.pos - Vector2{0,26}, Vector2{cosf(a), sinf(a)}*(104 + 5*abs(j)), 4, 12, 2.6f, 2.6f); } } if (m.step%7 == 0) fan(18, 66, 0, frand()); } } break;
+        case MK_CLAW: { Chunk* z = findMob(MK_SCORP); Vector2 c = z ? z->pos : fight.home; if (m.hop > 0){ m.hop -= dt; if (m.hop <= 0){ warns.push_back({b.pos, 20, 0, 0.01f, mi.dmg, 0}); m.cd = 2.2f/power; b.vel = {0,0}; } } else if (m.cd <= 0 && !calm && d < 120){ m.hop = 0.42f; m.safe = G.pos + G.vel*0.25f; warns.push_back({m.safe, 20, 0, 0.42f, 0, 2}); b.vel = (m.safe - b.pos)*(1/0.42f); sfx(SX_WHOOSH, 0.6f, -2); }
+            else { Vector2 q = c + dir*30 + Vector2{-dir.y, dir.x}*((m.part ? 26.f : -26.f) + 5*sinf(m.t*3)); b.vel = b.vel + ((q - b.pos)*6 - b.vel)*approach(8, dt); } m.ang += remainderf(atan2f(dir.y, dir.x) - m.ang, 6.2832f)*approach(9, dt); if (gone()) return; } break;
+        case MK_KRAKEN: { Vector2 o = fight.home + Vector2{cosf(fight.t*0.4f)*34, sinf(fight.t*0.55f)*24}; b.vel = b.vel + ((o - b.pos)*1.4f - b.vel)*approach(2, dt);
+            if (!calm && m.cd <= 0){ m.step++; m.cd = 1.7f/power; if (m.step%4 == 0) for (int j = 0; j < 6; j++) warns.push_back({fight.home + rndDir()*(30 + 120*frand()), 20, -0.12f*j, 1.1f, 18, 1}); else if (m.step%4 == 2) for (int q = 0; q < 3; q++) for (int j = 0; j < 9; j++){ float a = j*0.6981f + q*0.23f + m.step; shoot(b.pos + Vector2{cosf(a), sinf(a)}*20, Vector2{cosf(a), sinf(a)}*(58.f + q*22), 6, 13, 3, 3.6f); } else { float a0 = atan2f(dir.y, dir.x); for (int j = -2; j <= 2; j++) shoot(b.pos + dir*20, Vector2{cosf(a0 + j*0.24f), sinf(a0 + j*0.24f)}*112, 6, 13, 3.4f, 3); } sfx(SX_SLIME, 0.8f, -6); } } break;
+        case MK_ARM: { Chunk* z = findMob(MK_KRAKEN); Vector2 c = z ? z->pos : fight.home; float a = fight.t*0.45f + m.part*1.0472f; const bool hit = m.hop > 0; if (hit){ m.hop -= dt; if (m.hop <= 0){ for (int j = 0; j < 3; j++) warns.push_back({b.pos + Vector2{cosf(m.ang), sinf(m.ang)}*(j*15.f - 15), 13, 0, 0.01f, mi.dmg, 0}); m.cd = 3.4f/power + frand(); } }
+            else if (m.cd <= 0 && !calm && d < 130 && (fight.step = fight.step + 1)%3 == 0){ m.hop = 0.55f; m.safe = c + norm(G.pos - c)*std::min(120.f, len(G.pos - c)); Vector2 dd = norm(G.pos - c); for (int j = 0; j < 3; j++) warns.push_back({m.safe + dd*(j*15.f - 15), 13, 0, 0.55f, 0, 2}); } else if (m.cd <= 0) m.cd = 0.4f;
+            Vector2 q = m.hop > 0 ? m.safe : c + Vector2{cosf(a), sinf(a)}*(40 + 7*sinf(m.t*2 + m.part)); b.vel = {0,0}; b.pos = b.pos + (q - b.pos)*approach(m.hop > 0 ? 8.f : 5.f, dt); float w = m.hop > 0 ? atan2f(m.safe.y - c.y, m.safe.x - c.x) : a + 0.3f*sinf(m.t*2.4f); m.ang += remainderf(w - m.ang, 6.2832f)*approach(10, dt); if (gone()) return; } break;
+        case MK_DRAGON: { // flies in big circles, breathes fire and dives
+            const bool dive = m.step%4 == 3, breath = m.step%4 == 1; float want = atan2f(dir.y, dir.x) + (dive ? 0.f : sinf(m.t*1.3f)*0.9f); if (len(b.pos - fight.home) > 175) want = atan2f(fight.home.y - b.pos.y, fight.home.x - b.pos.x); m.ang += std::clamp(remainderf(want - m.ang, 6.2832f), -1.f, 1.f)*(calm ? 0.8f : (dive ? 3.0f : 2.3f)*power)*dt; float sp = mi.speed*power*(dive ? 1.75f : breath ? 0.6f : 1.f); b.vel = b.vel + (Vector2{cosf(m.ang), sinf(m.ang)}*sp - b.vel)*approach(6, dt); crush();
+            if (breath && !calm && (int)(m.t*14) != (int)((m.t - dt)*14)){ float a = m.ang + 0.38f*sinf(m.t*7); shoot(b.pos + Vector2{cosf(m.ang), sinf(m.ang)}*24, Vector2{cosf(a), sinf(a)}*(125 + 20*frand()) + b.vel*0.3f, 2, 13, 3, 1.5f); if (frand() < 0.3f) sfx(SX_WHOOSH, 0.35f, -3); }
+            if (m.cd <= 0 && !calm){ m.step++; m.cd = (m.step%4 == 1 ? 1.9f : 1.7f)/power; if (m.step%4 == 2) for (int j = 0; j < 7; j++) warns.push_back({G.pos + rndDir()*(j*22.f) + G.vel*0.3f, 17, -0.13f*j, 1, 20, 2}); if (m.step%4 == 0) fan(16, 88, 2, frand()); if (m.step%4 == 3) sfx(SX_ROAR, 0.7f, 5); }
+            if (fight.path.empty() || len(fight.path.front() - b.pos) > 2) fight.path.insert(fight.path.begin(), b.pos); if (fight.path.size() > 130) fight.path.pop_back(); if (frand() < dt*26) addPuff(P_FIRE, b.pos + rndDir()*14, {0,-14}, 0.5f, 4, 2, 1, 0.4f); } break; }
+    if (m.kind == MK_QUEEN && m.hop > 0.12f) return;
+    if (d < b.rad*(m.kind == MK_DRAGON || m.kind == MK_ARM || m.kind == MK_QUEEN ? 0.5f : 0.74f) + PR && !(m.kind == MK_KING && m.hop > 0.15f)) hurtPlayer(mi.dmg, b.pos);
 }
 void stepFight(float dt){
     // light an altar to wake its boss
     if (fight.boss < 0){ if (fight.win >= 0){ fight.win += dt; if (fight.win > 9) fight.win = -1; }
-        for (int k = 0; k < 4 && !planet; k++){ const Spot2& s = MARKS[BOSS_MARK+k]; Vector2 p = windowPos(lonlat(s.lon, s.lat)); bool hit = altarHit >= 0 && len(p - G.pos) < 200; altarHeat[k] = std::max(0.f, altarHeat[k] + (hit ? dt*0.75f : -dt*0.4f)); if (hit && frand() < dt*40) addBit(B_SPARK, p + rndDir()*6, rndDir()*(30 + 90*altarHeat[k]), 0.5f, 0.8f, Color{200,130,255,255}, 0); if (hit) jolt(dt*1.6f*altarHeat[k]); if (altarHeat[k] >= 1 && p.x > 60 && p.y > 60 && p.x < W-60 && p.y < H-60){ altarHeat[k] = 0; startFight(k, p); } }
+        for (int k = 0; k < NBOSS && !planet; k++){ const Spot2& s = MARKS[bossMark(k)]; Vector2 p = windowPos(lonlat(s.lon, s.lat)); bool hit = altarHit >= 0 && len(p - G.pos) < 200; altarHeat[k] = std::max(0.f, altarHeat[k] + (hit ? dt*0.75f : -dt*0.4f)); if (hit && frand() < dt*40) addBit(B_SPARK, p + rndDir()*6, rndDir()*(30 + 90*altarHeat[k]), 0.5f, 0.8f, Color{200,130,255,255}, 0); if (hit) jolt(dt*1.6f*altarHeat[k]); if (altarHeat[k] >= 1 && p.x > 60 && p.y > 60 && p.x < W-60 && p.y < H-60){ altarHeat[k] = 0; startFight(k, p); } }
         altarHit = -1; return; }
     fight.t += dt; fight.title -= dt; altarHit = -1; { Vector2 o = G.pos - fight.home; float d = len(o); if (d > ARENA && dashT <= 0){ Vector2 n = o*(1/d); G.vel = G.vel - n*(std::max(0.f, dot(G.vel, n))*approach(10, dt) + (d-ARENA)*60*dt); } }
-    double now = 0, full = 0; bool alive = false; for (auto& b : G.chunks) if (b.mob.kind >= MK_KING && b.mob.kind != MK_FIST && b.mob.kind != MK_SHARD){ double s = 0; for (uint8_t h : b.hp) s += h; now += s; if (b.mob.kind != MK_TAIL) alive = true; } full = fight.a; if (full <= 0) fight.a = (float)now; else { float v = (float)((now/full - 0.42)/0.58); fight.shown += (clamp01(v) - fight.shown)*approach(8, dt); if (v <= 0 || !alive){ endFight(true); return; } }
-    int make = 0; Vector2 at{0,0}; for (auto& b : G.chunks) if (b.mob.spawn){ make = b.mob.spawn; at = b.mob.safe; b.mob.spawn = 0; } if (make) spawnMob(make, at, make == MK_EYE ? 4 : 1);
+    double now = 0, full = 0; bool alive = false; for (auto& b : G.chunks) if (b.mob.kind >= MK_KING && b.mob.kind != MK_FIST && b.mob.kind != MK_SHARD && b.mob.kind != MK_CLAW && b.mob.kind != MK_ARM){ double s = 0; for (uint8_t h : b.hp) s += h; now += s; if (b.mob.kind != MK_TAIL) alive = true; } full = fight.a; if (full <= 0) fight.a = (float)now; else { float v = (float)((now/full - 0.42)/0.58); fight.shown += (clamp01(v) - fight.shown)*approach(8, dt); if (v <= 0 || !alive){ endFight(true); return; } }
+    int make = 0; Vector2 at{0,0}; for (auto& b : G.chunks) if (b.mob.spawn){ make = b.mob.spawn; at = b.mob.safe; b.mob.spawn = 0; } if (make) spawnMob(make, at, make == MK_EYE ? 4 : (make == MK_SPIDER ? 2 : 1));
     if (deadT > 1.2f || len(G.pos - fight.home) > 300) endFight(false);
 }
-void resetFight(){ fight = Fight(); shots.clear(); warns.clear(); for (float& h : altarHeat) h = 0; altarHit = -1; }
+void resetFight(){ fight = Fight(); webT = 0; shots.clear(); warns.clear(); for (float& h : altarHeat) h = 0; altarHit = -1; }
 
 
 // ---------------- survival shaders ----------------
@@ -3197,6 +3405,7 @@ void main(){
 }
 )";
 struct EarthShaders { Shader floor{}, solid{}, roof{}; bool ok = false; } ES3;
+void freeEarthShaders(){ if (!ES3.ok) return; UnloadShader(ES3.floor); UnloadShader(ES3.solid); UnloadShader(ES3.roof); ES3 = EarthShaders(); }
 void loadEarthShaders(){
     if (ES3.ok) return; ES3.ok = true; std::string head = shaderHead() + EARTH_HEAD;
     ES3.floor = LoadShaderFromMemory(nullptr, (head + FLOOR_FS).c_str()); ES3.solid = LoadShaderFromMemory(nullptr, (head + EARTH_FS).c_str()); ES3.roof = LoadShaderFromMemory(nullptr, (head + ROOF_FS).c_str());
@@ -3237,7 +3446,7 @@ const char* ICONS[IC_COUNT][9] = { // the first 18 items, then gear and the othe
 Color iconColor(int k){ if (k < R_COUNT) return RES[k].col; static const Color C2[] = { {226,70,52,255},{90,190,255,255},{190,120,60,255},{255,220,120,255},{226,60,70,255},{120,160,220,255},{255,70,90,255},{170,112,58,255},{84,88,110,255},{236,56,40,255},{150,100,60,255},{240,240,250,255},{255,214,70,255},{255,64,78,255},{226,232,246,255} }; return C2[k-R_COUNT]; }
 void makeIcons(){
     std::vector<Color> px(IC_COUNT*10*9, Color{0,0,0,0});
-    for (int k = 0; k < IC_COUNT; k++){ const char* const* I = ICONS[k < R_OLD ? k : std::max(R_OLD, k - R_COUNT + R_OLD)]; if (k >= R_OLD && k < R_COUNT) I = isWoodRes(k) ? ICON_LOG : (k == R_PEARL ? ICON_PEARL : (k == R_CORAL ? ICON_CORAL : (k == R_SULFUR || k == R_METEORITE || k == R_URANIUM || k == R_GRAPHITE || k == R_RUST || k == R_METALSNOW || k == R_AMMONIA || k == R_RINGICE || k == R_NITROGEN || k == R_DRYICE ? ICON_LUMP : (k == R_HYDROGEN || k == R_HELIUM || k == R_PLASMA ? ICON_PEARL : k == R_SILVER || k == R_COREIRON || k == R_METALH ? ICON_BAR : ICON_GEM[(k == R_SALT ? 1 : k)%4])))); if (k == R_STONE || k == R_COAL) I = ICON_LUMP; if (k == R_COPPER || k == R_IRON || k == R_GOLD || k == R_TITAN) I = ICON_BAR; Color b = iconColor(k);
+    for (int k = 0; k < IC_COUNT; k++){ const char* const* I = ICONS[k < R_OLD ? k : std::max(R_OLD, k - R_COUNT + R_OLD)]; if (k >= R_OLD && k < R_COUNT) I = isWoodRes(k) ? ICON_LOG : (k == R_PEARL ? ICON_PEARL : (k == R_CORAL ? ICON_CORAL : (k == R_SULFUR || k == R_METEORITE || k == R_URANIUM || k == R_GRAPHITE || k == R_RUST || k == R_METALSNOW || k == R_AMMONIA || k == R_RINGICE || k == R_NITROGEN || k == R_DRYICE ? ICON_LUMP : (k == R_HYDROGEN || k == R_HELIUM || k == R_PLASMA ? ICON_PEARL : k == R_SILVER || k == R_COREIRON || k == R_METALH || k == R_TIN || k == R_COBALT || k == R_PLATINUM ? ICON_BAR : k == R_INK || k == R_SILK ? ICON_PEARL : ICON_GEM[(k == R_SALT ? 1 : k)%4])))); if (k == R_STONE || k == R_COAL) I = ICON_LUMP; if (k == R_COPPER || k == R_IRON || k == R_GOLD || k == R_TITAN) I = ICON_BAR; Color b = iconColor(k);
         for (int y = 0; y < 9; y++) for (int x = 0; x < 9; x++){ char c = I[y] && (int)strlen(I[y]) > x ? I[y][x] : '.'; Color o{0,0,0,0}; switch (c){ case 'o': o = lerpC(b, Color{14,10,20,255}, 0.78f); break; case 'b': o = b; break; case 'l': o = lerpC(b, WHITE, 0.45f); break; case 'd': o = lerpC(b, Color{20,10,30,255}, 0.32f); break; case 'w': o = {250,250,255,255}; break; case 'y': o = {255,206,70,255}; break; case 'g': o = {90,190,80,255}; if (k == IC_ROCKET) o = {255,150,40,255}; break; } if (k == IC_ROCKET && c == 'y') o = {232,64,52,255}; px[y*IC_COUNT*10 + k*10 + x] = o; } }
     Image im = { px.data(), IC_COUNT*10, 9, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 }; iconTex = LoadTextureFromImage(im); SetTextureFilter(iconTex, TEXTURE_FILTER_POINT);
 }
@@ -3246,33 +3455,54 @@ void icon(int k, float x, float y, float size, float a = 1){ if (!iconTex.id) ma
 // ---------------- crafting ----------------
 struct WeaponRecipe { Cost cost[7]; bool forge; const char* desc; };
 // what a weapon costs, same order as WEAPONS. common wood comes from every normal tree, the other woods and the stones have their own places on the earth (REGIONS and GEMS)
-const WeaponRecipe WEAPON_COST[NW] = {
+WeaponRecipe WEAPON_COST[NW] = {
     {{}, false, "burns wood, plants and snow"},
+    {{{R_WOOD,60},{R_FIBER,60}}, false, "like new year. small sparks everywhere"},
     {{{R_WOOD,150},{R_FIBER,100}}, false, "a wide little flame. burns wood faster"},
+    {{{R_WOOD,200},{R_FIBER,200},{R_COAL,20}}, false, "shoots its own little flames"},
     {{{R_WOOD,250},{R_FIBER,150},{R_SCRAP,15}}, false, "a long thin flame for plants and wood"},
+    {{{R_WOOD,350},{R_FIBER,700},{R_SCRAP,20}}, false, "it cracks. good against trees"},
+    {{{R_WOOD,400},{R_FIBER,250},{R_COAL,60},{R_SCRAP,25}}, false, "a cheap little rocket"},
     {{{R_WOOD,500},{R_FIBER,300},{R_SCRAP,30}}, false, "burns rock, sand, coal and copper"},
+    {{{R_WOOD,600},{R_FIBER,500},{R_TIN,150}}, false, "spins where your mouse is. let go and it comes back"},
+    {{{R_STONE,800},{R_TIN,200},{R_COAL,200}}, false, "short, but it eats tunnels into rock"},
     {{{R_BIRCH,400},{R_FIBER,400},{R_COPPER,200}}, false, "burning arrows that fly far"},
+    {{{R_STONE,1200},{R_GARNET,120},{R_COAL,350}}, false, "jumps from wall to wall"},
     {{{R_CHERRY,700},{R_FIBER,600},{R_COPPER,600},{R_COAL,400}}, false, "a storm of pink fire, from japan"},
     {{{R_PINE,800},{R_COPPER,900},{R_COAL,600},{R_SCRAP,60}}, false, "one big blast per shot. burns rock"},
+    {{{R_PINE,900},{R_FIBER,1200},{R_AMBER,60},{R_TIN,300}}, false, "three angry bees. they find the monsters"},
     {{{R_ACACIA,600},{R_BAOBAB,500},{R_COPPER,900},{R_COAL,700}}, false, "saws through rock and comes back"},
+    {{{R_TIN,500},{R_COPPER,900},{R_QUARTZ,250},{R_COAL,500}}, false, "throw it, it burns everything around it"},
     {{{R_COPPER,1500},{R_COAL,1000},{R_STONE,3000},{R_SCRAP,100}}, true, "melts stone, brick, iron and gold"},
+    {{{R_FLUORITE,700},{R_IRON,1200},{R_COAL,1200},{R_EMBER,40}}, true, "violet fire from the black forest"},
     {{{R_MAPLE,500},{R_IRON,2500},{R_GOLD,800},{R_EMBER,80}}, true, "cuts stone and iron, throws fire waves"},
+    {{{R_COPPER,4000},{R_TIN,900},{R_QUARTZ,700},{R_EMBER,90}}, true, "lightning that jumps from stone to stone"},
     {{{R_BAMBOO,900},{R_COAL,2000},{R_SULFUR,250},{R_COPPER,1500},{R_EMBER,100}}, true, "rockets that explode in every color"},
     {{{R_MANGROVE,500},{R_COAL,4000},{R_SULFUR,400},{R_GLASS,400},{R_EMBER,120}}, true, "sticky fire that eats into stone"},
+    {{{R_GARNET,900},{R_IRON,2500},{R_MAPLE,600},{R_EMBER,120}}, true, "a big red blast that goes through stone"},
     {{{R_REDWOOD,1200},{R_IRON,4000},{R_STONE,6000},{R_SULFUR,500},{R_AMBER,150}}, true, "hits the ground: a wave of lava"},
+    {{{R_TOPAZ,600},{R_GLASS,900},{R_GOLD,900},{R_EMBER,150}}, true, "a thin yellow laser"},
     {{{R_PALM,1000},{R_IRON,5000},{R_COPPER,4000},{R_SILVER,600},{R_EMBER,200}}, true, "18 burning bullets per second"},
+    {{{R_MALACHITE,500},{R_TURQUOISE,500},{R_GLASS,2000},{R_SILVER,400},{R_EMBER,200}}, true, "dance! it burns in every color"},
     {{{R_JADE,600},{R_BAMBOO,1000},{R_GOLD,2000},{R_IRON,4000},{R_EMBER,250}}, true, "five green fires that fly around you"},
+    {{{R_MOONSTONE,700},{R_IRON,5000},{R_TITAN,800},{R_EMBER,250}}, true, "a little moon that never stops jumping"},
     {{{R_IRON,6000},{R_GOLD,2500},{R_COPPER,3000},{R_EMBER,300},{R_CROWN,1}}, true, "cuts granite, crystal, titanium and obsidian"},
+    {{{R_PLATINUM,900},{R_COBALT,900},{R_IRON,8000},{R_EMBER,300},{R_STING,1}}, true, "tunnels through granite like butter"},
     {{{R_IRON,5000},{R_CRYSTAL,2000},{R_SAPPHIRE,400},{R_SILVER,800},{R_CORAL,400}}, true, "a storm that follows your mouse"},
+    {{{R_ONYX,900},{R_TITAN,2500},{R_AMETHYST,300},{R_EMBER,500},{R_SILK,1}}, true, "a long whip of burning silk"},
     {{{R_GOLD,6000},{R_TITAN,3000},{R_RUBY,400},{R_AMBER,400},{R_ACACIA,1500},{R_EMBER,600}}, true, "fire birds that hunt monsters"},
     {{{R_SALT,600},{R_AMBER,300},{R_GLASS,1500},{R_GOLD,3000},{R_DIAMOND,150}}, true, "a laser made of sunlight"},
+    {{{R_ONYX,1200},{R_COBALT,900},{R_BAOBAB,1500},{R_TITAN,3000}}, true, "black, sharp and it always comes back"},
     {{{R_JADE,1200},{R_CHERRY,1500},{R_BAMBOO,1500},{R_EMERALD,300},{R_TITAN,3000},{R_EMBER,500}}, true, "a dragon that eats its way to your mouse"},
+    {{{R_COBALT,1500},{R_PLATINUM,1000},{R_LAPIS,600},{R_CRYSTAL,5000}}, true, "a thunderstorm in your hands"},
     {{{R_ICE,6000},{R_SAPPHIRE,700},{R_BIRCH,2000},{R_DIAMOND,300},{R_CRYSTAL,4000}}, true, "fire so cold that it burns"},
     {{{R_METEORITE,500},{R_EBONY,1000},{R_AMETHYST,600},{R_LAPIS,500},{R_TITAN,4000}}, true, "calls burning stones from the sky"},
     {{{R_TITAN,8000},{R_CRYSTAL,8000},{R_OBSIDIAN,1500},{R_RUBY,400},{R_SALT,500},{R_FROST,1},{R_MAGMA,1}}, true, "nothing can stop it. not even black ice"},
+    {{{R_TANZANITE,900},{R_ONYX,2500},{R_TITAN,8000},{R_AMETHYST,800},{R_INK,1}}, true, "ghost fire from the deep sea"},
     {{{R_SULFUR,1500},{R_OBSIDIAN,3000},{R_RUBY,700},{R_EBONY,1500},{R_AMBER,700},{R_TITAN,8000}}, true, "throws big sticky balls of lava"},
     {{{R_URANIUM,900},{R_SILVER,3000},{R_MANGROVE,1500},{R_EMERALD,700},{R_TITAN,10000}}, true, "green nuclear fire"},
     {{{R_SAPPHIRE,1200},{R_AMETHYST,1200},{R_PEARL,300},{R_CORAL,1200},{R_REDWOOD,3000},{R_CRYSTAL,10000}}, true, "a giant tornado of violet fire"},
+    {{{R_SCALE,1},{R_TOPAZ,2000},{R_GARNET,3000},{R_PLATINUM,1500},{R_RUBY,900},{R_TITAN,12000}}, true, "real dragons. two of them"},
     {{{R_OPAL,900},{R_RUBY,600},{R_AMBER,600},{R_EMERALD,600},{R_LAPIS,600},{R_AMETHYST,600},{R_SALT,1000}}, true, "every color burns"},
     {{{R_RUBY,1200},{R_GOLD,20000},{R_ROSEWOOD,2500},{R_BAOBAB,2500},{R_PEARL,400},{R_EMBER,1500}}, true, "three golden birds with every shot"},
     {{{R_METEORITE,1500},{R_URANIUM,1200},{R_EBONY,3000},{R_OPAL,800},{R_DIAMOND,900},{R_OBSIDIAN,5000}}, true, "eats everything, then it explodes"},
@@ -3281,7 +3511,15 @@ const WeaponRecipe WEAPON_COST[NW] = {
     {{{R_RUST,6000},{R_OLIVINE,2500},{R_DRYICE,2500},{R_ACID,2500},{R_METALSNOW,2000},{R_GRAPHITE,3000}}, true, "throws little red planets"},
     {{{R_RINGICE,8000},{R_HELIUM,4000},{R_AMMONIA,6000},{R_HYDROGEN,3000},{R_COREIRON,2000},{R_GOLD,40000}}, true, "rings of fire that fly around you"},
     {{{R_BLUEDIAMOND,1500},{R_NITROGEN,8000},{R_METHANE,8000},{R_SUPERICE,2000},{R_DIAMOND,3000}}, true, "blue light that cuts everything"},
-    {{{R_STARCORE,2000},{R_PLASMA,10000},{R_METALH,4000},{R_SUPERICE,3000},{R_BLUEDIAMOND,2500},{R_COREIRON,5000},{R_HELIUM,6000}}, true, "the beginning of everything. the best weapon of all"} };
+    {{{R_STARCORE,2000},{R_PLASMA,10000},{R_METALH,4000},{R_SUPERICE,3000},{R_BLUEDIAMOND,2500},{R_COREIRON,5000},{R_HELIUM,6000}}, true, "the beginning of everything. the best weapon of all"},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""},
+    {{}, false, ""} };
 struct GearInfo { const char* name; const char* desc; int max, res; float much; }; // res = the special ingredient, much = how much of it
 const GearInfo GEARS[GE_COUNT] = { {"fuel tank","+25% firing time",5,R_COAL,1}, {"coolant","cools down faster",5,R_ICE,1}, {"jet boots","fly faster, smash trees",5,R_FIBER,1.5f}, {"lamp","more light in caves",4,R_GLASS,1}, {"magnet","collects from further away",4,R_COPPER,1}, {"armor","-13% damage",5,R_IRON,1}, {"heart","+20 health",5,R_EMBER,0.15f}, {"boat","cross the sea, faster",3,R_WOOD,1} };
 struct NewThing { int kind = -1, id = 0; float t = 0; } newThing; // the big "new weapon" picture
@@ -3301,7 +3539,7 @@ bool nearForge(){ for (int i : glows) if (G.map.mat[i] == M_FORGE && len(cellPos
 bool needsForge(int kind, int id){ return kind == 0 ? WEAPON_COST[id].forge : (kind == 1 && SV.gear[id] >= 2); }
 bool isMax(int kind, int id){ return kind == 0 ? G.owned[id] : (kind == 1 && SV.gear[id] >= GEARS[id].max); }
 void syncGear(){ G.upg[0] = SV.gear[GE_TANK]; G.upg[1] = SV.gear[GE_COOL]; }
-void startCraft(int kind, int id, Vector2 at){ if (forging.kind >= 0 || isMax(kind, id) || (needsForge(kind, id) && !nearForge())) return; auto c = costOf(kind, id); if (!canPay(c)) return; pay(c); forging = {kind, id, 0, 0, at}; }
+void startCraft(int kind, int id, Vector2 at){ if (forging.kind >= 0 || (kind == 0 && !isWep(id)) || isMax(kind, id) || (needsForge(kind, id) && !nearForge())) return; auto c = costOf(kind, id); if (!canPay(c)) return; pay(c); forging = {kind, id, 0, 0, at}; }
 struct UiSpark { Vector2 p, v; float age, life, s; Color c; }; std::vector<UiSpark> uiSparks;
 void uiBurst(Vector2 p, int n, float speed, Color c){ for (int k = 0; k < n; k++) uiSparks.push_back({p, rndDir()*(speed*(0.3f + 0.7f*frand())), 0, 0.4f + 0.5f*frand(), 2 + 3*frand(), c}); }
 void stepForging(float dt){ // three hits with the hammer, then it is yours
@@ -3331,11 +3569,11 @@ void removeTile(Vector2 c, bool wall){ // takes away the wall or the floor. you 
     if (!wall && wallOf(t) != 15){ wallGone(wallOf(t), ex, ey); t |= 15; if (t == 255) tiles.erase(key); else tiles[key] = t; } int b = wall ? wallOf(t) : floorOf(t), left = 0, all = 0; if (b == 15) return;
     t |= wall ? 15 : 240; if (t == 255) tiles.erase(key); else tiles[key] = t; static Land fresh; if (!wall) makeLand(((ex%WW)+WW)%WW/CS, ey/CS, fresh);
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int i = ((int)c.y+y)*W + (int)c.x+x, q = ((ey+y)%CS)*CS + (((ex+x)%CS)+CS)%CS; if (BLOCKS[b].floor){ all++; left++; setFloor(i, fresh.fl[q]); } else if (int m = tileCell(b, x, y)){ all++; if (G.map.mat[i] == m || (b == BL_FIRE && G.map.mat[i])){ left++; clearCell(G.map, i); } } markPiece(i); }
-    for (auto& k : BLOCKS[b].cost) if (k.n) spawnLoot(c + Vector2{4,4}, k.res, k.n*left/std::max(1, all), {0,0}); sfx(SX_THUD, 0.6f, 4); if (wall) wallGone(b, ex, ey);
+    netTile(key); for (auto& k : BLOCKS[b].cost) if (k.n) spawnLoot(c + Vector2{4,4}, k.res, k.n*left/std::max(1, all), {0,0}); sfx(SX_THUD, 0.6f, 4); if (wall) wallGone(b, ex, ey);
 }
 void placeTile(Vector2 c){
     int b = buildBlock; if (!canBuild(b, c)) return; std::vector<Cost> v; for (auto& k : BLOCKS[b].cost) if (k.n) v.push_back(k); static float said = -9; if (G.free) v.clear(); if (!canPay(v)){ if (gameTime - said > 1.5f){ said = gameTime; std::string s = "you need"; for (auto& k : v) if (SV.res[k.res] < k.n) s += " " + std::to_string(k.n) + " " + RES[k.res].name; toastSay(s, 1.4f); sfx(SX_NO); } return; }
-    pay(v); int ex = SV.ox + (int)c.x, ey = SV.oy + (int)c.y; uint8_t t = tileNow(c); if (BLOCKS[b].floor) t = (uint8_t)((t & 15) | b << 4); else { if (wallOf(t) != 15) wallGone(wallOf(t), ex, ey); t = (uint8_t)((t & 240) | b); } tiles[tileKey(ex, ey)] = t; SV.stat[ST_BUILT]++; landAt(((ex%WW)+WW)%WW/CS, ey/CS).built = true;
+    pay(v); int ex = SV.ox + (int)c.x, ey = SV.oy + (int)c.y; uint8_t t = tileNow(c); if (BLOCKS[b].floor) t = (uint8_t)((t & 15) | b << 4); else { if (wallOf(t) != 15) wallGone(wallOf(t), ex, ey); t = (uint8_t)((t & 240) | b); } tiles[tileKey(ex, ey)] = t; SV.stat[ST_BUILT]++; landAt(((ex%WW)+WW)%WW/CS, ey/CS).built = true; netTile(tileKey(ex, ey));
     for (int y = 0; y < TS; y++) for (int x = 0; x < TS; x++){ int i = ((int)c.y+y)*W + (int)c.x+x, m = tileCell(b, x, y); if (isPlant(G.map.mat[i])) destroyCell(G.map, nullptr, i, rndDir()*24, 0); if (BLOCKS[b].floor) setFloor(i, m); else { if (G.map.mat[i]) clearCell(G.map, i); if (m){ setCell(i, m); if (emits(m)) glows.push_back(i); } } markPiece(i); }
     for (int k = 0; k < (BLOCKS[b].floor ? 6 : 14); k++){ int e = k%4; Vector2 p = c + Vector2{ e == 0 ? 0.f : (e == 1 ? 8.f : 8*frand()), e == 2 ? 0.f : (e == 3 ? 8.f : 8*frand()) }; addBit(B_CHIP, p, norm(p - c - Vector2{4,4})*(18 + 26*frand()), 0.3f + 0.3f*frand(), 1, Color{214,206,190,255}); } jolt(0.05f); sfx(SX_THUD, 0.7f);
     if (b == BL_FIRE){ SV.camps.push_back({((ex%WW)+WW)%WW + 4, ey + 4}); SV.home = (int)SV.camps.size()-1; toastSay("a new campfire. you come back here, and you can travel to it (m)", 3); sfx(SX_GOAL); } if (b == BL_FORGE){ forges++; toastSay("a forge! stand next to it to craft the big weapons", 3); sfx(SX_GOAL); }
@@ -3386,13 +3624,13 @@ void lookAround(float dt){ // new places, new parts of the map
 }
 struct Goal { const char* text; const char* hint; double need; double (*now)(); int gift, much, mark; }; // mark = the place it is about (number in MARKS), or -1
 double countOf(const std::vector<uint8_t>& v, int n){ double c = 0; for (int k = 0; k < n && k < (int)v.size(); k++) c += v[k]; return c; }
-int stoneKinds(){ int n = 0; for (int r = R_SALT; r <= R_PEARL; r++) n += SV.res[r] > 0; return n; } int weaponsMade(){ int n = 0; for (int k = 0; k < NW; k++) n += G.owned[k]; return n; }
+int stoneKinds(){ int n = 0; for (int r = R_SALT; r <= R_TANZANITE; r++) n += SV.res[r] > 0 && (r <= R_PEARL || r >= R_TIN); return n; } int weaponsMade(){ int n = 0; for (int k = 0; k < NW; k++) n += G.owned[k] && isWep(k); return n; }
 // ---- the way to space. nasa opens when every dot of the earth map has been seen
-const int NASA_MARK = NMARK - 1, PARTS = 6; int partsDone(){ int n = 0; for (int k = 0; k < PARTS; k++) n += SV.parts>>k & 1; return n; } bool rocketDone(){ return partsDone() == PARTS; } int landedOn(int p){ return (SV.landed>>p & 1) && !(wipe.on && wipe.fly == p); } int planetsSeen(){ int n = 0; for (int k = PL_MERCURY; k <= PL_NEPTUNE; k++) n += landedOn(k); return n; } // it only counts after the landing
+int markOf(int kind){ for (int k = 0; k < NMARK; k++) if (MARKS[k].kind == kind) return k; return 0; } const int NASA_MARK = markOf(LM_NASA), PARTS = 6; int partsDone(){ int n = 0; for (int k = 0; k < PARTS; k++) n += SV.parts>>k & 1; return n; } bool rocketDone(){ return partsDone() == PARTS; } int landedOn(int p){ return (SV.landed>>p & 1) && !(wipe.on && wipe.fly == p); } int planetsSeen(){ int n = 0; for (int k = PL_MERCURY; k <= PL_NEPTUNE; k++) n += landedOn(k); return n; } // it only counts after the landing
 int countSeen(const std::vector<uint8_t>& v){ int n = 0; for (uint8_t q : v) n += q != 0; return n; } int earthSeenN = 0; int earthSeen(){ return planet ? earthSeenN : SV.seenN; } bool earthDone(){ return SV.nasa || SV.parts || earthSeen() >= EW*EH; } // earthSeenN = the dots of the earth while you are somewhere else
 std::string seenText(){ double p = floor(SV.seenN*1000.0/(EW*EH))/10; return TextFormat("%.1f", !planet && earthDone() ? 100.0 : p); } // never says 100 too early
 const float GATE = 122; // how far the closed gate is from the rocket
-const uint8_t GOAL_ORDER[] = {0,1,2,3,4,5,6,7,8,9,26,10,28,11,24,25,12,27,13,29,14,15,16,17,18,19,20,21,22,23,30,31,32,33,34,35,36}; // which goal comes next. the numbers are saved, so new goals go at the end of GOALS and get a place here
+const uint8_t GOAL_ORDER[] = {0,1,2,3,4,5,6,7,8,9,26,37,10,28,38,11,24,25,12,27,39,13,29,40,14,15,16,17,18,19,20,21,22,23,30,31,32,33,34,35,36,41,42}; // which goal comes next. the numbers are saved, so new goals go at the end of GOALS and get a place here
 int woodKinds(){ int n = 0; for (int r = 0; r < R_COUNT; r++) n += isWoodRes(r) && SV.res[r] > 0; return n; }
 const Goal GOALS[] = {
     {"burn a tree","aim with the mouse, hold left click",30,[]{ return SV.stat[ST_WOOD]; },R_FIBER,20,-1}, {"collect 400 wood","burn more trees, fire jumps to the next one",400,[]{ return SV.stat[ST_WOOD]; },R_SCRAP,6,-1}, {"smash 3 crates","there is a cabin close to your campfire",3,[]{ return SV.stat[ST_CRATES]; },R_SCRAP,12,-1}, {"craft the classic flamethrower","press e",1,[]{ return (double)G.owned[WP_CLASSIC]; },R_COAL,15,-1},
@@ -3403,6 +3641,7 @@ const Goal GOALS[] = {
     {"collect 300 cherry wood","the sakura woods are in japan. bring a boat",300,[]{ return (double)SV.res[R_CHERRY]; },R_EMBER,60,-1}, {"find 3 kinds of precious stones","open the map (m) and move the mouse over the land",3,[]{ return (double)stoneKinds(); },R_GOLD,400,-1}, {"craft 10 weapons","",10,[]{ return (double)weaponsMade(); },R_EMBER,200,-1}, {"collect 500 pink himalayan salt","in the rock of the himalaya and in tibet",500,[]{ return (double)SV.res[R_SALT]; },R_CRYSTAL,800,-1}, {"visit 10 climates","forest, desert, salt flats, reefs ...",10,[]{ return (double)biomesSeen(); },R_TITAN,500,-1}, {"craft the sun","the best weapon of the earth",1,[]{ return (double)G.owned[WP_SUN]; },R_DIAMOND,2000,-1},
     {"see the whole earth","every dot of the map. the blue arrow on the small map shows what is missing",100,[]{ return earthDone() ? 100.0 : std::min(99.9, floor(earthSeen()*1000.0/(EW*EH))/10); },R_DIAMOND,3000,-1}, {"go to the nasa space center","in florida. the gate is open for you now",1,[]{ return (double)SV.nasa; },R_GOLD,20000,NASA_MARK}, {"build the rocket","press r next to it. it has 6 parts",6,[]{ return (double)partsDone(); },R_EMBER,2000,NASA_MARK},
     {"land on another planet","press r next to your rocket. flying is free now",1,[]{ return (double)planetsSeen(); },R_TITAN,20000,-1}, {"land on all 7 planets","",7,[]{ return (double)planetsSeen(); },R_CRYSTAL,30000,-1}, {"land on the sun","you are made of fire, it can't hurt you",1,[]{ return (double)(landedOn(PL_SUN)); },R_PLASMA,3000,-1},
+    {"beat the spider queen","her nest is in the carpathians",1,[]{ return (double)(SV.bosses>>4&1); },R_GARNET,600,bossMark(4)}, {"beat the scorpion king","in the ahaggar mountains, middle of the sahara",1,[]{ return (double)(SV.bosses>>5&1); },R_TOPAZ,800,bossMark(5)}, {"beat the kraken","in the cold sea west of norway. bring a boat",1,[]{ return (double)(SV.bosses>>6&1); },R_MOONSTONE,1500,bossMark(6)}, {"beat the fire dragon","in the drakensberg, south africa",1,[]{ return (double)(SV.bosses>>7&1); },R_TANZANITE,2500,bossMark(7)}, {"visit 100 cities","",100,[]{ return countOf(SV.city, NCITY); },R_PLATINUM,2000,-1}, {"craft 40 weapons","",40,[]{ return (double)weaponsMade(); },R_DIAMOND,3000,-1},
 };
 const int NGOAL = (int)(sizeof GOALS/sizeof *GOALS); float goalFlash = 0; int goalShown = 0;
 void checkGoals(float dt){
@@ -3429,11 +3668,11 @@ void drawCraft(){
     int sw = GetScreenWidth(), sh = GetScreenHeight(); float u = uS(), e = easeOut(craftAnim); DrawRectangle(0, 0, sw, sh, Color{0,0,0,(unsigned char)(150*e)}); float w = 1240*u, h = TC.on ? std::min(880*u, sh - 16*u) : 880*u; Rectangle r = { sw/2.f - w/2, sh/2.f - h/2 + (1-e)*50, w, h }; panel(r, e); float x = r.x + 28*u, y = r.y + 20*u; bool forge = nearForge();
     txt("crafting", x, y, 36*u, ACC); const char* f = forge ? "forge is close: everything can be made" : says("tip: the big things need a forge next to you (b to build)"); txtR(f, x + 170*u, y + 12*u, 19*u, forge ? Color{255,190,110,255} : Color{160,162,180,255}); if (button(TC.on ? Rectangle{r.x + r.width - 80*u, r.y + 12*u, 64*u, 52*u} : Rectangle{r.x + r.width - 60*u, r.y + 16*u, 42*u, 42*u}, "x", true, (int)(22*u))) craftOpen = false;
     // all weapons in one list, from the worst to the best. the mouse wheel moves it
-    const float RH = 116*u, top = y + 58*u, seen = TC.on ? h - 206*u : 6*RH - 20*u, most = NW*RH - 10*u - seen; Rectangle area = { x - 4*u, top, 616*u, seen }; Vector2 mp = mouseAt(); bool inside = CheckCollisionPointRec(mp, area); static bool was = false; if (!was && craftOpen){ int k = 0; while (k < NW-1 && (G.owned[k] || !canPay(costOf(0, k)))) k++; if (G.owned[k] || !canPay(costOf(0, k))){ k = 0; while (k < NW-1 && G.owned[k]) k++; } craftScroll = craftWant = std::clamp((k - 1)*RH, 0.f, most); } was = craftOpen; // it opens at the next thing you can make
+    const int LW2 = allWeps(); const float RH = 116*u, top = y + 58*u, seen = TC.on ? h - 206*u : 6*RH - 20*u, most = LW2*RH - 10*u - seen; Rectangle area = { x - 4*u, top, 616*u, seen }; Vector2 mp = mouseAt(); bool inside = CheckCollisionPointRec(mp, area); static bool was = false; if (!was && craftOpen){ int k = 0; while (k < LW2-1 && (G.owned[k] || !canPay(costOf(0, k)))) k++; if (G.owned[k] || !canPay(costOf(0, k))){ k = 0; while (k < LW2-1 && G.owned[k]) k++; } craftScroll = craftWant = std::clamp((k - 1)*RH, 0.f, most); } was = craftOpen; // it opens at the next thing you can make
     if (craftOpen) craftWant += dragIn(area) - wheel()*RH; { static float grab = -1; Rectangle rail = { x + 604*u, top, 16*u, seen }; if (craftOpen && !TC.on && pressedNow() && CheckCollisionPointRec(mp, rail)) grab = 1; if (!mouseHeld()) grab = -1; if (grab > 0) craftWant = clamp01((mp.y - top - 40*u)/(seen - 80*u))*most; } craftWant = std::clamp(craftWant, 0.f, most); craftScroll += (craftWant - craftScroll)*approach(16, uiDt); craftScroll = std::clamp(craftScroll, 0.f, most);
-    { float bh = seen*seen/(seen + most); DrawRectangleRounded({x + 606*u, top, 8*u, seen}, 1, 6, Color{60,34,30,255}); DrawRectangleRounded({x + 606*u, top + (seen - bh)*craftScroll/most, 8*u, bh}, 1, 6, ACC); for (int k = 0; k < NW; k++) if (!G.owned[k] && canPay(costOf(0, k))) DrawRectangleRec({x + 604*u, top + seen*(k + 0.4f)/NW, 12*u, 5*u}, fade(Color{255,240,150,255}, 0.6f + 0.4f*sinf((float)GetTime()*5))); } // small marks: you can craft these
+    { float bh = seen*seen/(seen + most); DrawRectangleRounded({x + 606*u, top, 8*u, seen}, 1, 6, Color{60,34,30,255}); DrawRectangleRounded({x + 606*u, top + (seen - bh)*craftScroll/most, 8*u, bh}, 1, 6, ACC); for (int k = 0; k < LW2; k++) if (!G.owned[k] && canPay(costOf(0, k))) DrawRectangleRec({x + 604*u, top + seen*(k + 0.4f)/LW2, 12*u, 5*u}, fade(Color{255,240,150,255}, 0.6f + 0.4f*sinf((float)GetTime()*5))); } // small marks: you can craft these
     BeginScissorMode((int)area.x, (int)area.y, (int)area.width, (int)area.height);
-    for (int k = 0; k < NW; k++){
+    for (int k = 0; k < LW2; k++){
         float cy = top + k*RH - craftScroll; if (cy > top + seen || cy < top - RH) continue; Rectangle c = { x, cy, 596*u, 106*u }; bool own = G.owned[k], now = G.equipped == k, hov = inside && CheckCollisionPointRec(mp, c); auto cost = costOf(0, k); bool ready2 = !own && canPay(cost) && !(WEAPON_COST[k].forge && !forge); float glow = ready2 ? 0.5f + 0.5f*sinf((float)GetTime()*5) : 0;
         DrawRectangleRounded(c, 0.12f, 8, own ? Color{58,33,26,255} : Color{34,20,20,255}); DrawRectangleRoundedLinesEx(c, 0.12f, 8, 1.6f*u, now ? ACC : lerpC(Color{255,255,255,24}, Color{255,190,80,255}, glow)); DrawCircleGradient((int)(x + 78*u), (int)(cy + 53*u), 56*u, fade(WEAPONS[k].flame, own ? 0.30f : 0.10f), fade(WEAPONS[k].flame, 0));
         drawGunAt(k, {x + (k == 0 ? 42 : 26)*u, cy + (k == 0 ? 60 : 70)*u}, -0.32f, (k == 0 ? 10.f : 7.4f)*u, false, true); if (!own) DrawRectangleRounded({x, cy, 150*u, 106*u}, 0.12f, 8, Color{26,15,15,130}); txtR(TextFormat("%d", k+1), x + 8*u, cy + 5*u, 16*u, Color{170,140,124,255});
@@ -3450,7 +3689,7 @@ void drawCraft(){
         bool max = isMax(kind, id); const char* d = gear ? GEARS[k].desc : says(kind == 2 ? "q to throw" : "f to eat, +50 health"); if (max) txtR(d, gx + 62*u, cy + 29*u, 17*u, Color{120,200,130,255}); else { costChips(costOf(kind, id), gx + 62*u, cy + 27*u, u*0.88f); txtR(d, gx + 440*u - tw(d, 15*u), cy + 6*u, 15*u, Color{130,132,152,255}); }
         Rectangle b = { gx + 448*u, cy + 8*u, 102*u, 36*u }; if (craftButton(b, kind, id, u, gear && !(k == GE_BOAT && !SV.gear[k]) ? "upgrade" : "craft") && gin) startCraft(kind, id, {b.x + b.width/2, b.y + b.height/2}); }
     if (TC.on) EndScissorMode();
-    { float rx = x, ry = r.y + h - 112*u; DrawRectangleRounded({x - 8*u, ry - 8*u, w - 40*u, 108*u}, 0.14f, 8, Color{24,13,13,255}); int n = 0; for (int k = 0; k < R_COUNT; k++) n += SV.res[k] > 0; float q = n > 38 ? 0.82f : (n > 28 ? 0.9f : 1.f); for (int k = 0; k < R_COUNT; k++){ if (!SV.res[k]) continue; std::string s = fmt((double)SV.res[k]); float ww = (34*u + tw(s.c_str(), 19*u))*q; if (rx + ww > r.x + w - 40*u){ rx = x; ry += 32*u*q + 1*u; } icon(k, rx, ry, 25*u*q); txt(s.c_str(), rx + 29*u*q, ry + 3*u*q, 19*u*q, RES[k].col); if (CheckCollisionPointRec(mouseAt(), {rx, ry, ww, 28*u*q})) resTip(k, RES[k].name, rx, ry); rx += ww + 13*u*q; } }
+    { float rx = x, ry = r.y + h - 112*u; DrawRectangleRounded({x - 8*u, ry - 8*u, w - 40*u, 108*u}, 0.14f, 8, Color{24,13,13,255}); int n = 0; for (int k = 0; k < R_COUNT; k++) n += SV.res[k] > 0; float q = 1; for (; q > 0.4f; q -= 0.04f){ float tx = x; int lines = 1; for (int k = 0; k < R_COUNT; k++){ if (!SV.res[k]) continue; float ww = (34*u + tw(fmt((double)SV.res[k]).c_str(), 19*u))*q; if (tx + ww > r.x + w - 40*u){ tx = x; lines++; } tx += ww + 13*u*q; } if (lines*(32*u*q + u) < 100*u) break; } /* so small that everything fits */ for (int k = 0; k < R_COUNT; k++){ if (!SV.res[k]) continue; std::string s = fmt((double)SV.res[k]); float ww = (34*u + tw(s.c_str(), 19*u))*q; if (rx + ww > r.x + w - 40*u){ rx = x; ry += 32*u*q + 1*u; } icon(k, rx, ry, 25*u*q); txt(s.c_str(), rx + 29*u*q, ry + 3*u*q, 19*u*q, RES[k].col); if (CheckCollisionPointRec(mouseAt(), {rx, ry, ww, 28*u*q})) resTip(k, RES[k].name, rx, ry); rx += ww + 13*u*q; } }
     drawTip(u);
 }
 void drawNewThing(){ // the big moment after you crafted a weapon
@@ -3465,7 +3704,7 @@ void drawMap(){
     for (int k = 0; k < 96 && !planet; k++){ float s = sunAt((k+0.5f)/96*WW), x0 = roundf(r.x + k*r.width/96), x1 = roundf(r.x + (k+1)*r.width/96); DrawRectangleRec({x0, r.y, x1-x0, r.height}, fade(Color{4,6,26,255}, 0.42f*(1-s)*e)); } // night
     std::string tag; Vector2 tagAt{0,0}; float best = (TC.on ? 26 : 16)*u; auto hover = [&](Vector2 p, const std::string& s){ float d = len(m - p); if (d < best){ best = d; tag = s; tagAt = p; } };
     for (int k = 0; k < NCITY; k++) if (SV.city[k] && !planet){ Vector2 p = mapSpot(r, lonlat(CITIES[k].lon, CITIES[k].lat)); float s = 4*u; DrawRectangleRec({p.x-s-1, p.y-s-1, 2*s+2, 2*s+2}, BLACK); DrawRectangleRec({p.x-s, p.y-s, 2*s, 2*s}, Color{255,240,210,255}); hover(p, CITIES[k].name); }
-    for (int k = 0; k < NMARK; k++){ bool lair = MARKS[k].kind >= LM_LAIR; int b = k - BOSS_MARK; bool nasa = k == NASA_MARK, known = SV.mark[k] || nasa || (lair && (SV.goals >> (b == 0 ? 8 : (b == 3 ? 13 : 10)) & 1)); if (!known || planet) continue; Vector2 p = mapSpot(r, lonlat(MARKS[k].lon, MARKS[k].lat)); bool dead = lair && (SV.bosses>>b & 1); icon(lair ? IC_SKULL : nasa ? IC_ROCKET : IC_STAR, p.x - 12*u, p.y - 12*u, 24*u, dead ? 0.4f : 1); hover(p, lair ? (dead ? std::string(BOSS_NAME[b]) + " (beaten)" : std::string(BOSS_NAME[b])) : nasa && !earthDone() ? std::string("nasa space center (closed)") : MARKS[k].name); }
+    for (int k = 0; k < NMARK; k++){ bool lair = MARKS[k].kind >= LM_LAIR; int b = lair ? MARKS[k].kind - LM_LAIR : 0; bool nasa = k == NASA_MARK, known = SV.mark[k] || nasa || (lair && (SV.goals >> (b == 0 || b == 4 ? 8 : (b == 3 || b == 7 ? 13 : 10)) & 1)); if (!known || planet) continue; Vector2 p = mapSpot(r, lonlat(MARKS[k].lon, MARKS[k].lat)); bool dead = lair && (SV.bosses>>b & 1); icon(lair ? IC_SKULL : nasa ? IC_ROCKET : IC_STAR, p.x - 12*u, p.y - 12*u, 24*u, dead ? 0.4f : 1); hover(p, lair ? (dead ? std::string(BOSS_NAME[b]) + " (beaten)" : std::string(BOSS_NAME[b])) : nasa && !earthDone() ? std::string("nasa space center (closed)") : MARKS[k].name); }
     if (planet){ Vector2 p = mapSpot(r, padOf(planet)); icon(IC_ROCKET, p.x - 13*u, p.y - 22*u, 26*u); for (auto& s : SPOTS) if (s.planet == planet && s.kind){ Vector2 c = lonlat(s.lon, s.lat); if (!SV.seen[std::clamp((int)(c.y/ES), 0, EH-1)*EW + std::clamp((int)(c.x/ES), 0, EW-1)]) continue; Vector2 q = mapSpot(r, c); icon(IC_STAR, q.x - 9*u, q.y - 9*u, 18*u, 0.8f); hover(q, s.name); } }
     if (!planet && !earthDone() && EW*EH - SV.seenN < 9000){ float s = std::max(EW*EH - SV.seenN < 400 ? 13*u : 4*u, r.width/EW), g = 0.5f + 0.5f*sinf((float)GetTime()*6); for (int i = 0; i < EW*EH; i++) if (!SV.seen[i]) DrawRectangleRec({r.x + (i%EW)*r.width/EW - s/2, r.y + (i/EW)*r.height/EH - s/2, s, s}, fade(Color{90,210,255,255}, (0.45f + 0.55f*g)*e)); } // almost done: the last dark dots blink
     int camp = -1; float cb = (TC.on ? 40 : 24)*u; for (int k = 0; k < (int)SV.camps.size(); k++){ Vector2 p = mapSpot(r, {(float)SV.camps[k].x, (float)SV.camps[k].y}); float d = len(m-p); if (d < cb){ cb = d; camp = k; } }
@@ -3475,7 +3714,7 @@ void drawMap(){
     else if (G.free && mapOpen && tapped() && !wipe.on && fight.boss < 0 && CheckCollisionPointRec(m, r)){ Vector2 to = { (m.x - r.x)/r.width*WW, std::clamp((m.y - r.y)/r.height*WH, 40.f, WH - 40.f) }; mapOpen = false; travelTo(to, whereAmI(to)); }
     if (planet && tag.empty() && CheckCollisionPointRec(m, r)){ Vector2 ep = { (m.x - r.x)/r.width*WW, (m.y - r.y)/r.height*WH }; std::string nm = whereAmI(ep); const std::vector<int>& v = PLANETS[planet].res; float w = tw(nm.c_str(), 21*u); for (int k : v) w = std::max(w, 34*u + tw(RES[k].name, 18*u)); w += 28*u; float hh = (40 + v.size()*28)*u; Rectangle q = { std::clamp(TC.on ? m.x - w/2 : m.x + 18*u, 8.f, sw - w - 8.f), TC.on ? std::max(8.f, m.y - hh - 40*u) : std::clamp(m.y + 18*u, 8.f, sh - hh - 8.f), w, hh }; panel(q); txt(nm.c_str(), q.x + 14*u, q.y + 9*u, 21*u, RAYWHITE); for (int k = 0; k < (int)v.size(); k++){ icon(v[k], q.x + 14*u, q.y + (37 + k*28)*u, 23*u); txtR(RES[v[k]].name, q.x + 46*u, q.y + (39 + k*28)*u, 18*u, RES[v[k]].col); } }
     if (!planet && tag.empty() && CheckCollisionPointRec(m, r)){ Vector2 ep = { (m.x - r.x)/r.width*WW, (m.y - r.y)/r.height*WH }; int i = earthDot(ep.x, ep.y), bi = E.biome[i]; if (E.coast[i] > 0 || bi == BI_REEF || E.coast[i] > -120){ // the place under the mouse: its name, its wood and its stones
-        static const int8_t WOODS[BI_COUNT] = {R_PALM, R_WOOD, R_WOOD, R_WOOD, R_ACACIA, -1, R_ACACIA, -1, R_PINE, R_PINE, -1, R_WOOD, R_CHERRY, R_BIRCH, R_BAMBOO, R_REDWOOD, R_MAPLE, R_ROSEWOOD, R_EBONY, R_MANGROVE, -1, -1, -1, -1, R_BAOBAB, -1, R_MANGROVE, R_BIRCH, R_CORAL}; int res[6], n = 0; if ((E.coast[i] > 0 || bi == BI_REEF) && WOODS[bi] >= 0) res[n++] = WOODS[bi]; uint8_t g[4]; int ng = gemsAt(ep.x, ep.y, g, 4); for (int k = 0; k < ng; k++) if ((g[k] == M_PEARL) == (E.coast[i] < 0)) res[n++] = DROPS[g[k]].res;
+        static const int8_t WOODS[BI_COUNT] = {R_PALM, R_WOOD, R_WOOD, R_WOOD, R_ACACIA, -1, R_ACACIA, -1, R_PINE, R_PINE, -1, R_WOOD, R_CHERRY, R_BIRCH, R_BAMBOO, R_REDWOOD, R_MAPLE, R_ROSEWOOD, R_EBONY, R_MANGROVE, -1, -1, -1, -1, R_BAOBAB, -1, R_MANGROVE, R_BIRCH, R_CORAL}; int res[9], n = 0; if ((E.coast[i] > 0 || bi == BI_REEF) && WOODS[bi] >= 0) res[n++] = WOODS[bi]; uint8_t g[6]; int ng = gemsAt(ep.x, ep.y, g, 6); for (int k = 0; k < ng; k++) if ((g[k] == M_PEARL) == (E.coast[i] < 0)) res[n++] = DROPS[g[k]].res;
         std::string nm = whereAmI(ep); float w = tw(nm.c_str(), 21*u); for (int k = 0; k < n; k++) w = std::max(w, 34*u + tw(RES[res[k]].name, 18*u)); w += 28*u; float hh = (40 + n*28)*u; Rectangle q = { std::clamp(TC.on ? m.x - w/2 : m.x + 18*u, 8.f, sw - w - 8.f), TC.on ? std::max(8.f, m.y - hh - 40*u) : std::clamp(m.y + 18*u, 8.f, sh - hh - 8.f), w, hh }; panel(q); txt(nm.c_str(), q.x + 14*u, q.y + 9*u, 21*u, RAYWHITE); for (int k = 0; k < n; k++){ icon(res[k], q.x + 14*u, q.y + (37 + k*28)*u, 23*u); txtR(RES[res[k]].name, q.x + 46*u, q.y + (39 + k*28)*u, 18*u, RES[res[k]].col); } } }
     if (!tag.empty()){ float w = tw(tag.c_str(), 22*u) + 28*u; Rectangle q = { std::clamp(tagAt.x - w/2, 8.f, sw - w - 8.f), tagAt.y - 62*u, w, 38*u }; panel(q); txt(tag.c_str(), q.x + 14*u, q.y + 7*u, 22*u, RAYWHITE); }
     if (G.free) return;
@@ -3675,7 +3914,7 @@ void slideThings(Vector2 d){ // the window moved: everything that has a place in
     fight.home = fight.home - d; for (auto& p : fight.path) p = p - d; if (indoor > 0.05f || fight.boss >= 0) flowTick();
 }
 void fixAltars(){ // the altar of a boss that is still alive is always there
-    if (planet) return; for (int k = 0; k < 4; k++){ if (SV.bosses>>k & 1 || fight.boss == k) continue; const Spot2& s = MARKS[BOSS_MARK+k]; Vector2 p = windowPos(lonlat(s.lon, s.lat)); if (p.x > 20 && p.y > 20 && p.x < W-20 && p.y < H-20 && G.map.mat[(int)p.y*W + (int)p.x] != M_ALTAR) placeAltar(p, false); }
+    if (planet) return; for (int k = 0; k < NBOSS; k++){ if (SV.bosses>>k & 1 || fight.boss == k) continue; const Spot2& s = MARKS[bossMark(k)]; Vector2 p = windowPos(lonlat(s.lon, s.lat)); if (p.x > 20 && p.y > 20 && p.x < W-20 && p.y < H-20 && G.map.mat[(int)p.y*W + (int)p.x] != M_ALTAR) placeAltar(p, false); }
 }
 void enterWorld(Vector2 e){ // open the window at this place and forget everything that was going on at the old one
     loadEarthShaders(); openWindow(e); later.clear(); rings.clear(); bombs.clear(); meteor.on = false; resetFight(); for (auto& q : pots) q = Pot(); indoor = 0; roofR = -30; fixAltars(); unstick(); G.vel = {0,0}; A.trail.clear(); A.lastGhost = A.lastNozzle = G.pos; C.p = G.pos; Clr.reveal = 9999; placeT = 0; placeName = whereAmI(earthPos(G.pos));
@@ -3704,6 +3943,7 @@ void putPlanets(Blob& f){ // the rocket and the other planets. runs while the ea
     for (int p = PL_EARTH + 1; p < PL_COUNT; p++){ const Globe& g = globes[p]; if (!(SV.landed>>p & 1) || g.seen.empty()) continue; { Blob b; b.put(p); b.put(g.home); b.put((int)g.camps.size()); for (auto& c : g.camps){ b.put(c.x); b.put(c.y); } putRuns(b, g.seen); for (auto& t : g.tiles){ b.put(t.first); b.put(t.second); } putBlock(f, "PLNT", b); }
         for (auto& l : g.packs){ Blob b; b.put((uint8_t)p); b.put(l.first); b.put((uint8_t)l.second.built); b.put(l.second.when); b.v.insert(b.v.end(), l.second.data.begin(), l.second.data.end()); putBlock(f, "PLND", b); } }
 }
+struct Blob; void putModGuns(Blob& f), getModGuns(Blob& b); extern std::vector<std::string> lostGuns;
 bool saveSurvival(){
     storeAll(); packSome(1<<30); const int here = planet; Vector2 spot = earthPos(G.pos); if (deadT >= 0 && !SV.camps.empty()){ const Camp& c = SV.camps[std::clamp(SV.home, 0, (int)SV.camps.size()-1)]; spot = {(float)c.x, c.y+14.f}; } if (flying() && wipe.moved) spot = padOf(planet) + Vector2{0, 24};
     if (here) swapGlobeData(PL_EARTH); struct Back { int p; ~Back(){ if (p) swapGlobeData(p); } } back{here}; // the old blocks are always about the earth 
@@ -3713,10 +3953,10 @@ bool saveSurvival(){
     { Blob b; for (int k : G.slot) b.put(k < 0 ? -1 : WEAPONS[k].id); putBlock(f, "SLOT", b); } { Blob b; b.put(SV.biomes); b.put((uint32_t)(SV.goals>>32)); putBlock(f, "MORE", b); }
     { Blob b; for (int id = 0; id < NW; id++) b.put((uint8_t)G.owned[byId(id)]); putBlock(f, "ARMS", b); } { Blob b; for (int g : SV.gear) b.put(g); putBlock(f, "GEAR", b); } { Blob b; for (long long r : SV.res) b.put(r); putBlock(f, "ITEM", b); } { Blob b; for (double s : SV.stat) b.put(s); putBlock(f, "STAT", b); }
     { Blob b; for (auto& c : SV.camps){ b.put(c.x); b.put(c.y); } putBlock(f, "CAMP", b); } { Blob b; putRuns(b, SV.seen); putBlock(f, "SEEN", b); } { Blob b; putRuns(b, SV.city); putBlock(f, "CITY", b); } { Blob b; putRuns(b, SV.mark); putBlock(f, "MARK", b); } { Blob b; for (auto& t : tiles){ b.put(t.first); b.put(t.second); } putBlock(f, "TILE", b); }
-    putPlanets(f); for (auto& l : packs){ Blob b; b.put(l.first); b.put((uint8_t)l.second.built); b.put(l.second.when); b.v.insert(b.v.end(), l.second.data.begin(), l.second.data.end()); putBlock(f, "LAND", b); }
+    putModGuns(f); putPlanets(f); for (auto& l : packs){ Blob b; b.put(l.first); b.put((uint8_t)l.second.built); b.put(l.second.when); b.v.insert(b.v.end(), l.second.data.begin(), l.second.data.end()); putBlock(f, "LAND", b); }
     FILE* o = fopen((G.savePath + ".new").c_str(), "wb"); if (!o) return false; bool ok = fwrite(f.v.data(), 1, f.v.size(), o) == f.v.size(); ok = fclose(o) == 0 && ok; return ok && swapSave();
 }
-void clearWorld(){ planet = PL_EARTH; for (auto& g : globes) g = Globe(); planetRows = 0; earthSeenN = 0; mapKind = 0; shipSel = -1; makeEarth(); tooHard = Hard(); lands.clear(); packs.clear(); packAge.clear(); tiles.clear(); forges = 0; SV = Survival(); SV.seen.assign(EW*EH, 0); SV.city.assign(NCITY, 0); SV.mark.assign(NMARK, 0); drowned = cleanWin = false; air = 1; boatIn = 0; swimming = inBoat = byWater = false; fever = feverT = burnRate = 0; deadT = -1; dashT = dashCd = hurtCd = 0; healT = 9; slowT = 0; wipe = Wipe(); newThing.kind = forging.kind = -1; uiSparks.clear(); craftOpen = mapOpen = buildOn = false; craftAnim = mapAnim = 0; meteorWait = 200; goalFlash = 0; goalShown = 0; earthTexOld = true; for (float& c : chipPulse) c = 0; for (double& q : resWhen) q = 0; }
+void clearWorld(){ lostGuns.clear(); planet = PL_EARTH; for (auto& g : globes) g = Globe(); planetRows = 0; earthSeenN = 0; mapKind = 0; shipSel = -1; makeEarth(); tooHard = Hard(); lands.clear(); packs.clear(); packAge.clear(); tiles.clear(); forges = 0; SV = Survival(); SV.seen.assign(EW*EH, 0); SV.city.assign(NCITY, 0); SV.mark.assign(NMARK, 0); drowned = cleanWin = false; air = 1; boatIn = 0; swimming = inBoat = byWater = false; fever = feverT = burnRate = 0; deadT = -1; dashT = dashCd = hurtCd = 0; healT = 9; slowT = 0; wipe = Wipe(); newThing.kind = forging.kind = -1; uiSparks.clear(); craftOpen = mapOpen = buildOn = false; craftAnim = mapAnim = 0; meteorWait = 200; goalFlash = 0; goalShown = 0; earthTexOld = true; for (float& c : chipPulse) c = 0; for (double& q : resWhen) q = 0; }
 void growWorld(int old, Vector2& at){ // the earth became bigger: everything you made moves to the new place. the land itself is made new
     { std::error_code ec; std::string copy = G.savePath + ".old"; if (!fs::exists(copy, ec)) fs::copy_file(G.savePath, copy, ec); } // keep the old file, just in case
     const float f = DEG/(float)old; const int OW = 360*old; auto far = [&](int ax, int bx){ int d = ((ax - bx)%OW + OW)%OW; return d > OW/2 ? d - OW : d; }; const int hx = (int)((8.6f+180)*old) + 22, hy = (int)((90-48.95f)*old) + 14; std::vector<Camp> was = SV.camps, now; if (was.empty()) was.push_back({hx, hy});
@@ -3738,7 +3978,7 @@ bool loadSurvival(const std::string& path){
         std::string tag((const char*)&f.v[f.at], 4); f.at += 4; uint32_t n = f.get<uint32_t>(); if (f.at + n > f.v.size()) break; Blob b; b.v.assign(f.v.begin()+f.at, f.v.begin()+f.at+n); f.at += n;
         if (tag == "BASE"){ SV.seed = b.get<uint32_t>(); SV.time = sane(b.get<double>(), 0, 1e10, 0); at.x = b.get<float>(); at.y = b.get<float>(); hp = (float)sane(b.get<float>(), 1, 1e4, 100); SV.bombs = (int)sane(b.get<int>(), 0, 1e6, 0); SV.chili = (int)sane(b.get<int>(), 0, 1e6, 0); SV.home = b.get<int>(); SV.bosses = b.get<uint32_t>(); SV.goals |= b.get<uint32_t>(); SV.lonTrip = (float)sane(b.get<float>(), -1e9, 1e9, 0); G.equipped = byId(b.get<int>()); fever = (float)sane(b.get<float>(), 0, 1, 0); }
         if (tag == "SIZE") deg = std::clamp(b.get<int>(), 16, 4096); if (tag == "SLOT"){ hasSlots = true; for (int& s : G.slot){ int id = b.end() ? -1 : b.get<int>(); s = id < 0 ? -1 : byId(id); } } if (tag == "MORE"){ SV.biomes = b.get<uint32_t>(); SV.goals |= (uint64_t)b.get<uint32_t>()<<32; }
-        if (tag == "ARMS") for (int id = 0; id < NW && !b.end(); id++) G.owned[byId(id)] = b.get<uint8_t>() != 0; if (tag == "GEAR") for (int k = 0; k < GE_COUNT && !b.end(); k++) SV.gear[k] = std::clamp(b.get<int>(), 0, GEARS[k].max); if (tag == "ITEM") for (int k = 0; k < R_COUNT && !b.end(); k++) SV.res[k] = std::clamp(b.get<long long>(), 0LL, 1000000000000LL); if (tag == "STAT") for (int k = 0; k < ST_COUNT && !b.end(); k++) SV.stat[k] = sane(b.get<double>(), 0, 1e15, 0);
+        if (tag == "ARMS") for (int id = 0; id < NW && !b.end(); id++){ bool has = b.get<uint8_t>() != 0; int k = byId(id); if (k < WP_MOD1) G.owned[k] = has; } if (tag == "MODW") getModGuns(b); if (tag == "GEAR") for (int k = 0; k < GE_COUNT && !b.end(); k++) SV.gear[k] = std::clamp(b.get<int>(), 0, GEARS[k].max); if (tag == "ITEM") for (int k = 0; k < R_COUNT && !b.end(); k++) SV.res[k] = std::clamp(b.get<long long>(), 0LL, 1000000000000LL); if (tag == "STAT") for (int k = 0; k < ST_COUNT && !b.end(); k++) SV.stat[k] = sane(b.get<double>(), 0, 1e15, 0);
         if (tag == "CAMP") while (!b.end()){ Camp c; c.x = b.get<int>(); c.y = b.get<int>(); if (deg == DEG){ c.x = (int)wrapX((float)c.x); c.y = std::clamp(c.y, 24, WH-24); } SV.camps.push_back(c); } if (tag == "SEEN") getRuns(b, SV.seen, EW*EH); if (tag == "CITY") getRuns(b, SV.city, NCITY); if (tag == "MARK") getRuns(b, SV.mark, NMARK); if (tag == "TILE") while (!b.end()){ int k = b.get<int>(); uint8_t v = b.get<uint8_t>(); int w = wallOf(v), f = floorOf(v); if (v != 255 && (w == 15 || (w < BL_COUNT && !BLOCKS[w].floor)) && (f == 15 || (f < BL_COUNT && BLOCKS[f].floor))){ tiles[k] = v; forges += w == BL_FORGE; } }
         if (tag == "SHIP"){ SV.parts = b.get<uint32_t>() & 63; SV.landed = b.get<uint32_t>(); SV.nasa = b.get<uint8_t>() != 0; here = b.get<int>(); hereAt.x = b.get<float>(); hereAt.y = b.get<float>(); }
         if (tag == "PLNT" && deg == DEG){ int p = b.get<int>(); if (p > 0 && p < PL_COUNT){ Globe& g = globes[p]; g.home = b.get<int>(); int many = std::clamp(b.get<int>(), 0, 100000); g.camps.clear(); for (int k = 0; k < many && !b.end(); k++){ Camp c; c.x = (int)wrapX((float)b.get<int>()); c.y = std::clamp(b.get<int>(), 24, WH-24); g.camps.push_back(c); } getRuns(b, g.seen, EW*EH); while (!b.end()){ int k = b.get<int>(); uint8_t v = b.get<uint8_t>(); int w = wallOf(v), fl = floorOf(v); if (v != 255 && (w == 15 || (w < BL_COUNT && !BLOCKS[w].floor)) && (fl == 15 || (fl < BL_COUNT && BLOCKS[fl].floor))) g.tiles[k] = v; } } }
@@ -3749,8 +3989,9 @@ bool loadSurvival(const std::string& path){
     if (here > 0 && here < PL_COUNT && rocketDone() && deg == DEG){ swapGlobeData(here); at = fabsf(hereAt.x) < 1e6f && fabsf(hereAt.y) < 1e6f ? Vector2{ wrapX(hereAt.x), std::clamp(hereAt.y, 8.f, WH-8.f) } : padOf(here); } // you were on another planet
     resetEffects(); enterWorld(at); checkGoals(9); if (deg != DEG) toastSay("the earth is bigger now! your things and buildings came with you", 7); return true;
 }
+extern uint32_t wantSeed;
 void newSurvival(){
-    clearWorld(); SV.seed = landSeed = rnd32() | 1; SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.mark.assign(NMARK, 0); for (int k = 0; k < NW; k++) G.owned[k] = k == 0; G.equipped = 0; if (G.free){ freeWorld(); G.equipped = WP_INDUSTRIAL; } bestSlots(); syncGear(); resetEffects(); enterWorld(HOME); goalShown = G.free ? -1 : 0;
+    clearWorld(); SV.seed = landSeed = wantSeed ? wantSeed : rnd32() | 1; SV.camps.push_back({(int)HOME.x+22, (int)HOME.y+14}); SV.mark.assign(NMARK, 0); for (int k = 0; k < NW; k++) G.owned[k] = k == 0; G.equipped = 0; if (G.free){ freeWorld(); G.equipped = WP_INDUSTRIAL; } bestSlots(); syncGear(); resetEffects(); enterWorld(HOME); goalShown = G.free ? -1 : 0;
 }
 
 // ---------------- the little life around you ----------------
@@ -3802,8 +4043,8 @@ bool survivalKeys(Vector2& in, bool press){ // returns if the weapon may fire
 }
 float cruise = 0; // 0..1: flying without shooting gets faster and faster
 void stepCruise(float dt){
-    bool go = len(G.vel) > 80 && !A.fire && indoor < 0.4f && hurtCd <= 0 && fight.boss < 0 && deadT < 0 && !swimming; cruise = std::clamp(cruise + (go ? dt/2.4f : -dt*2.2f), 0.f, 1.f); playerSpeed = 1.2f*(1 + 0.14f*SV.gear[GE_BOOTS])*(1 + 2.0f*cruise*cruise); if (swimming) playerSpeed = 0.62f; if (inBoat){ static const float K[4] = {1, 1.05f, 1.25f, 1.5f}; playerSpeed *= K[SV.gear[GE_BOAT]]; }
-    if (cruise < 0.5f || !SV.gear[GE_BOOTS] || (G.free && (G.tool || buildOn))) return; Vector2 d = norm(G.vel), c = G.pos + d*5; int n = 0; // with jet boots you smash through trees at full speed
+    bool go = len(G.vel) > 80 && !A.fire && indoor < 0.4f && hurtCd <= 0 && fight.boss < 0 && deadT < 0 && !swimming; cruise = std::clamp(cruise + (go ? dt/2.4f : -dt*2.2f), 0.f, 1.f); playerSpeed = 1.2f*(1 + 0.14f*SV.gear[GE_BOOTS])*(1 + 2.0f*cruise*cruise); if (swimming) playerSpeed = 0.62f; if (webT > 0) playerSpeed *= 0.42f; if (inBoat){ static const float K[4] = {1, 1.05f, 1.25f, 1.5f}; playerSpeed *= K[SV.gear[GE_BOAT]]; }
+    playerSpeed *= RULE.speed; if (cruise < 0.5f || !SV.gear[GE_BOOTS] || (G.free && (G.tool || buildOn))) return; Vector2 d = norm(G.vel), c = G.pos + d*5; int n = 0; // with jet boots you smash through trees at full speed
     for (int y = (int)c.y-9; y <= c.y+9; y++) for (int x = (int)c.x-9; x <= c.x+9; x++){ if (!solidW(x, y) || !isPlant(G.map.mat[y*W+x]) || len(Vector2{x+0.5f, y+0.5f} - c) > 9.2f) continue; destroyCell(G.map, nullptr, y*W+x, d*(40 + 70*frand()) + rndDir()*40, 0); n++; }
     if (n > 12) jolt(0.07f); if (cruise > 0.85f && frand() < dt*70) addPuff(P_FIRE, G.pos - d*6 + rndDir()*3, d*-26 + rndDir()*8, 0.3f + 0.2f*frand(), 3.4f, 1, 1, 0.55f);
 }
@@ -3818,24 +4059,26 @@ void survivalUpdate(float dt){ // once per frame, after the physics
 }
 void drawMobs(){
     BeginShaderMode(ES3.solid); earthUniforms(ES3.solid);
-    for (int pass = 0; pass < 2; pass++) for (auto& b : G.chunks){ if (!b.mob.kind || !b.tex.id || !inView(b.pos, b.rad*1.4f + 4) || (pass == 1) != (b.mob.kind == MK_KING || b.mob.kind == MK_WORM || b.mob.kind == MK_ZERO || b.mob.kind == MK_HEART)) continue;
+    for (int pass = 0; pass < 2; pass++) for (auto& b : G.chunks){ if (!b.mob.kind || !b.tex.id || !inView(b.pos, b.rad*1.4f + 4) || (pass == 1) != (b.mob.kind == MK_KING || b.mob.kind == MK_WORM || b.mob.kind == MK_ZERO || b.mob.kind == MK_HEART || b.mob.kind == MK_QUEEN || b.mob.kind == MK_SCORP || b.mob.kind == MK_KRAKEN || b.mob.kind == MK_DRAGON)) continue;
         const Mob& m = b.mob; float sx = 1, sy = 1, up = 0, t = m.t; switch (m.kind){ case MK_SLIME: { float q = m.hop > 0 ? sinf(m.hop*3.1416f) : 0; up = q*5; sx = 1 - q*0.14f + (m.cd < 0.18f ? 0.14f : 0) + 0.04f*sinf(t*4); sy = 2 - sx; } break; case MK_BAT: sy = 0.86f + 0.22f*sinf(t*17); up = 2.f*sinf(t*9); break; case MK_SPIDER: sx = 1 + 0.06f*sinf(t*26)*std::min(1.f, len(b.vel)*0.02f); break; case MK_GOLEM: up = std::max(0.f, sinf(t*5))*std::min(1.5f, len(b.vel)*0.06f) + m.hop*2; break;
-            case MK_FROST: case MK_EYE: up = 1.6f*sinf(t*2.4f); break; case MK_IMP: up = sinf(clamp01(m.hop)*3.1416f)*4 + sinf(t*5); break; case MK_KING: { float q = m.hop > 0 ? sinf(clamp01(m.hop/0.62f)*3.1416f) : 0; up = q*26; sx = 1 - q*0.10f + (m.hop <= 0 ? 0.05f*sinf(t*5) + 0.10f*clamp01((m.cd < 0.2f ? 0.2f-m.cd : 0)*5) : 0); sy = 2 - sx; } break; case MK_HEART: sx = sy = 1 + 0.10f*m.hop; break; case MK_FIST: up = m.hop > 0 ? sinf(m.hop*2*3.1416f)*14 : 2*sinf(t*2); break; case MK_ZERO: up = 3*sinf(t*1.4f); break; }
+            case MK_FROST: case MK_EYE: up = 1.6f*sinf(t*2.4f); break; case MK_IMP: up = sinf(clamp01(m.hop)*3.1416f)*4 + sinf(t*5); break; case MK_KING: { float q = m.hop > 0 ? sinf(clamp01(m.hop/0.62f)*3.1416f) : 0; up = q*26; sx = 1 - q*0.10f + (m.hop <= 0 ? 0.05f*sinf(t*5) + 0.10f*clamp01((m.cd < 0.2f ? 0.2f-m.cd : 0)*5) : 0); sy = 2 - sx; } break; case MK_HEART: sx = sy = 1 + 0.10f*m.hop; break; case MK_FIST: up = m.hop > 0 ? sinf(m.hop*2*3.1416f)*14 : 2*sinf(t*2); break; case MK_ZERO: up = 3*sinf(t*1.4f); break; case MK_QUEEN: up = m.hop > 0 ? sinf(clamp01(m.hop/0.6f)*3.1416f)*24 : 0; sx = 1 + 0.05f*sinf(t*16)*std::min(1.f, len(b.vel)*0.02f); sy = 2 - sx; break; case MK_SCORP: sy = 1 + 0.03f*sinf(t*5); break; case MK_CLAW: up = m.hop > 0 ? sinf(m.hop*2.38f*3.1416f)*9 : 0; break; case MK_KRAKEN: sx = 1 + 0.05f*sinf(t*2.4f); sy = 2 - sx; up = 2*sinf(t*1.6f); break; case MK_ARM: sy = 1 + 0.08f*sinf(t*4 + m.part); break; case MK_DRAGON: sy = 1 + 0.12f*sinf(t*7); break; }
         float shake = m.flash > 0.4f ? 0.6f : 0; Color tint{0, (unsigned char)(255*clamp01(m.flash*0.55f)), 255, 255}; Vector2 p = { b.pos.x + frandS()*shake, b.pos.y - up + frandS()*shake };
         DrawTexturePro(b.tex, {0,0,(float)b.w,(float)b.h}, {p.x, p.y, b.w*sx, b.h*sy}, {b.com.x*sx, b.com.y*sy}, b.ang*RAD2DEG, tint); }
     EndShaderMode();
 }
 void drawRoof(){ if (!ES3.ok) return; BeginShaderMode(ES3.roof); earthUniforms(ES3.roof); DrawTexture(ground.tex, 0, 0, WHITE); EndShaderMode(); }
+void drawFriends(); void drawFriendNames(); void drawFriendChip(); void drawFriendsPanel(); void drawFriendsPage(); void friendsUpdate(float dt); void loadLocalName(); extern bool friendsOpen, hostAfter;
 void drawSurvival(){
     BeginMode2D(FX.cam); if (!skyTex.id) lightTick(); drawFloor(); drawThings(true); drawSolids(); drawMobs(); drawGems(); drawRoof(); drawFlames(); drawThings(false); drawBits(); drawSpecials(); drawTileGhost(); EndMode2D();
     addBlend(); DrawTexturePro(FX.light.texture, {0,0,(float)FX.light.texture.width,-(float)FX.light.texture.height}, {0,0,(float)FX.sw,(float)FX.sh}, {0,0}, 0, Color{64,64,64,0}); EndBlendMode();
-    BeginMode2D(FX.cam); drawGate(); drawRocketWorld(false); if (deadT < 0 && !flying()){ drawBoat(); drawPlayer(); drawSwim(); } drawRocketWorld(true); if (hurtCd > 0.35f && deadT < 0 && fmodf(gameTime*14, 1) < 0.4f) drawCharPic(skin, 2, {G.pos.x-6.5f, G.pos.y-6.5f+A.bob}, 1, 1, Color{255,255,255,150}); EndMode2D(); drawPots();
+    BeginMode2D(FX.cam); drawGate(); drawRocketWorld(false); drawFriends(); if (deadT < 0 && !flying()){ drawBoat(); drawPlayer(); drawSwim(); } drawRocketWorld(true); if (hurtCd > 0.35f && deadT < 0 && fmodf(gameTime*14, 1) < 0.4f) drawCharPic(skin, 2, {G.pos.x-6.5f, G.pos.y-6.5f+A.bob}, 1, 1, Color{255,255,255,150}); EndMode2D(); drawPots();
 }
 void survivalScreen(float dt){ // hud and menus
-    if (flying()){ drawFlight(); return; } if (mapAnim < 0.6f) drawHud(dt); if (craftAnim > 0.02f) drawCraft(); if (mapAnim > 0.02f){ if (mapKind) drawShip(); else drawMap(); } drawNewThing(); for (auto& s : uiSparks){ float q = 1 - s.age/s.life; DrawRectangleRec({s.p.x - s.s/2*uS(), s.p.y - s.s/2*uS(), s.s*uS(), s.s*uS()}, fade(s.c, q)); } drawWipe();
+    if (flying()){ drawFlight(); return; } if (mapAnim < 0.6f){ drawFriendNames(); drawHud(dt); drawFriendChip(); } if (craftAnim > 0.02f) drawCraft(); if (mapAnim > 0.02f){ if (mapKind) drawShip(); else drawMap(); } drawNewThing(); for (auto& s : uiSparks){ float q = 1 - s.age/s.life; DrawRectangleRec({s.p.x - s.s/2*uS(), s.p.y - s.s/2*uS(), s.s*uS(), s.s*uS()}, fade(s.c, q)); } drawWipe();
 }
 
 // ---------------- achievements. each one gives you a character (CHARS, same order) ----------------
+int friendsHere(); int modsOn(); const char* charKey(int k); // charKey = the real name of a character: mods can change the one on the screen
 struct Achievement { Mode mode; const char* text; double need; double (*now)(); };
 const Achievement ACHS[] = { // number 0 is the smiley, you always have him
     {MODE_SURVIVAL,"always yours",0,[]{ return 0.0; }}, {MODE_SURVIVAL,"burn your first tree",30,[]{ return SV.stat[ST_WOOD]; }}, {MODE_SURVIVAL,"collect 2000 wood",2000,[]{ return SV.stat[ST_WOOD]; }}, {MODE_SURVIVAL,"smash 10 crates",10,[]{ return SV.stat[ST_CRATES]; }}, {MODE_SURVIVAL,"craft the classic flamethrower",1,[]{ return (double)G.owned[1]; }},
@@ -3850,6 +4093,8 @@ const Achievement ACHS[] = { // number 0 is the smiley, you always have him
     {MODE_SURVIVAL,"find the lavender and tulip fields",2,[]{ return (double)((SV.biomes>>BI_LAVENDER & 1) + (SV.biomes>>BI_TULIP & 1)); }}, {MODE_SURVIVAL,"carry 200 coral",200,[]{ return (double)SV.res[R_CORAL]; }}, {MODE_SURVIVAL,"carry 300 uranium",300,[]{ return (double)SV.res[R_URANIUM]; }}, {MODE_SURVIVAL,"throw 25 bombs",25,[]{ return SV.stat[ST_BOMBS]; }}, {MODE_SURVIVAL,"carry 50 pearls",50,[]{ return (double)SV.res[R_PEARL]; }}, {MODE_SURVIVAL,"craft the rainbow flamethrower",1,[]{ return (double)G.owned[WP_RAINBOW]; }},
     {MODE_SURVIVAL,"build 500 blocks",500,[]{ return SV.stat[ST_BUILT]; }}, {MODE_SURVIVAL,"fly 500k pixels",500000,[]{ return SV.stat[ST_FLOWN]; }}, {MODE_SURVIVAL,"visit 100 cities",100,[]{ return countOf(SV.city, NCITY); }},
     {MODE_SURVIVAL,"see the whole earth map",100,[]{ return earthDone() ? 100.0 : floor(earthSeen()*100.0/(EW*EH)); }}, {MODE_SURVIVAL,"build the rocket",6,[]{ return (double)partsDone(); }}, {MODE_SURVIVAL,"land on mars",1,[]{ return (double)(landedOn(PL_MARS)); }}, {MODE_SURVIVAL,"land on all 7 planets",7,[]{ return (double)planetsSeen(); }}, {MODE_SURVIVAL,"land on the sun",1,[]{ return (double)(landedOn(PL_SUN)); }}, {MODE_SURVIVAL,"craft the big bang",1,[]{ return (double)G.owned[WP_BANG]; }},
+    {MODE_SURVIVAL,"beat the spider queen",1,[]{ return (double)(SV.bosses>>4 & 1); }}, {MODE_SURVIVAL,"beat the scorpion king",1,[]{ return (double)(SV.bosses>>5 & 1); }}, {MODE_SURVIVAL,"beat the kraken",1,[]{ return (double)(SV.bosses>>6 & 1); }}, {MODE_SURVIVAL,"beat the fire dragon",1,[]{ return (double)(SV.bosses>>7 & 1); }},
+    {MODE_SURVIVAL,"beat all 8 bosses",8,[]{ int n = 0; for (int k = 0; k < NBOSS; k++) n += SV.bosses>>k & 1; return (double)n; }}, {MODE_SURVIVAL,"craft 50 weapons",50,[]{ return (double)weaponsMade(); }}, {MODE_SURVIVAL,"visit 150 cities",150,[]{ return countOf(SV.city, NCITY); }}, {MODE_SURVIVAL,"play with a friend",1,[]{ return (double)(together() && friendsHere() > 0); }}, {MODE_SURVIVAL,"play with a mod",1,[]{ return (double)(modsOn() > 0); }},
 };
 static_assert(sizeof ACHS/sizeof *ACHS == sizeof CHARS/sizeof *CHARS, "every character needs an achievement");
 struct AchState { bool open = false; double best = 0; } achs[NCHAR]; std::vector<int> achNews; float achT = 0; Screen charsBack = S_MENU; // achNews = the ones that still have to be shown
@@ -3858,7 +4103,7 @@ struct UserName { std::string name; double when = 0; }; std::map<int, UserName> 
 std::string cleanUser(const std::string& s){ std::string r; for (unsigned char c : s) if (c < 127 && (isalnum(c) || c == '_' || c == '-') && r.size() < 16) r += (char)tolower(c); return r; }
 void saveChars(){ // a small text file: name, best number, unlocked. it belongs to you and not to a world
     const char *path = "saves/characters.txt", *tmp = "saves/characters.txt.new"; FILE* f = fopen(tmp, "w"); if (!f) return; fprintf(f, "wearing %d %d\n", skin, 1); // the 1 = these achievements are from after the old sandbox mode
-    for (int k = 1; k < NCHAR; k++) fprintf(f, "%s %.4f %d\n", CHARS[k].name, achs[k].best, (int)achs[k].open);
+    for (int k = 1; k < NCHAR; k++) fprintf(f, "%s %.4f %d\n", charKey(k), achs[k].best, (int)achs[k].open);
     for (auto& u : userNames) fprintf(f, "@%s %.0f %d\n", u.second.name.c_str(), u.second.when, u.first); // old versions of the game jump over these lines
     bool ok = !ferror(f); ok = fclose(f) == 0 && ok; std::error_code ec; if (ok) fs::rename(tmp, path, ec);
 }
@@ -3866,7 +4111,7 @@ void loadChars(const char* path = "saves/characters.txt", int join = 0){ // join
     FILE* f = fopen(path, "r"); if (!f) return; char n[32]; double v; int o, wear = 0, ver = 0, lines = 0;
     while (fscanf(f, "%31s %lf %d", n, &v, &o) == 3){ if (!strcmp(n, "wearing")){ wear = v >= 0 && v < NCHAR ? (int)v : 0; ver = o; } if (!ver && !o && (!strcmp(n, "coin") || !strcmp(n, "asteroid"))) v = 0; // these two had another task before
         if (n[0] == '@'){ std::string s = cleanUser(n+1); UserName& u = userNames[o]; if (!s.empty() && v > u.when && v < 1e12) u = {s, v}; if (u.name.empty()) userNames.erase(o); continue; }
-        for (int k = 1; k < NCHAR; k++) if (!strcmp(n, CHARS[k].name)){ v = v >= 0 && v < 1e15 ? v : 0; achs[k].best = join ? std::max(achs[k].best, v) : v; achs[k].open = o != 0 || (join && achs[k].open); lines++; } } fclose(f);
+        for (int k = 1; k < NCHAR; k++) if (!strcmp(n, charKey(k))){ v = v >= 0 && v < 1e15 ? v : 0; achs[k].best = join ? std::max(achs[k].best, v) : v; achs[k].open = o != 0 || (join && achs[k].open); lines++; } } fclose(f);
     if (!lines && wear){ achs[wear].open = true; achs[wear].best = ACHS[wear].need; } // one old version forgot to write the list. you can only wear a character that you have, so this one is yours
     if (join != 2 || !skin) skin = wear == 0 || achs[wear].open ? wear : 0;
 }
@@ -4057,6 +4302,10 @@ void drawOnlineChip(float u, float e){ // the small button in the main menu
     if (acc.in()){ Color c = onlineBad ? Color{255,110,70,255} : job ? Color{255,200,80,255} : syncLast >= 0 ? Color{120,230,110,255} : Color{160,140,130,255}; float d = std::max(4.f, floorf(9*u)); DrawRectangleRec({sw - 20*u - 26*u, sh - h - 20*u + 12*u, d, d}, fade(c, e)); } }
 void onlineSaved(){ if (acc.in()){ syncWant = true; syncNext = 0; } }
 std::string onlineLine(){ return acc.in() ? onlineState() : ""; }
+#include <unordered_set>
+#include "friends.h"
+#include <deque>
+#include "mods.h"
 bool screenAsk(){ return !asks.empty() && acc.in() && (screen == S_MENU || screen == S_SAVES || screen == S_ACCOUNT); }
 
 // ================ 8. main ================
@@ -4071,17 +4320,17 @@ Font loadFont(const unsigned char* data, int size, int px){ // mipmaps keep smal
 void loadAll(){
     fUI = loadFont(ui_ttf, ui_ttf_len, 72); fReg = loadFont(uireg_ttf, uireg_ttf_len, 48); fTitle = loadFont(title_ttf, title_ttf_len, 64);
     for (int k=0;k<400;k++) stars.push_back({frand(), frand()});
-    initEffects(); fs::create_directories("saves"); loadChars(); initSound(); makeEarth(); onlineStart();
+    startMods(); initEffects(); fs::create_directories("saves"); loadChars(); loadLocalName(); initSound(); makeEarth(); onlineStart();
 }
 void phoneEvent(int what){ // the phone shows another app or a message: stop, save, be quiet
     if (soundOn){ if (what) PauseAudioStream(soundOutS); else ResumeAudioStream(soundOutS); } if (!what || !charTex.id) return; bool game = screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME); if (game && !craftOpen && !mapOpen && screen == S_GAME) paused = true;
-    if (what == 2){ if (game){ saveGame(); onlineSaved(); } saveChars(); }
+    if (what == 2){ if (lobby) closeLobby("the lobby was closed because you left the game"); if (game){ saveGame(); onlineSaved(); } saveChars(); }
 }
 int main(){
 #if defined(PLATFORM_ANDROID) || defined(PLATFORM_IOS)
     phoneStart(); phonePause = phoneEvent; const int SW = 900, SH = 470; InitWindow(0, 0, "pixel inferno"); SetExitKey(0); rngState = hash32((uint32_t)time(0)) | 1;
 #else
-    ChangeDirectory(GetApplicationDirectory()); // saves/ is always next to the exe, no matter where the game is started from
+    ChangeDirectory(GetApplicationDirectory()); if (const char* home = getenv("PIXEL_HOME")) if (DirectoryExists(home)) ChangeDirectory(home); // the launcher says where the saves and mods are. else: saves/ is always next to the exe, no matter where the game is started from
     SetConfigFlags(FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TOPMOST | FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT);
     const int SW = 900, SH = 470;
     InitWindow(SW, SH, "pixel inferno"); rngState = hash32((uint32_t)GetRandomValue(1, 1<<30)) | 1;
@@ -4123,18 +4372,18 @@ int main(){
     fadeA = 1;
     while (!WindowShouldClose() && !wantQuit){
         if (IsWindowMinimized() || GetScreenHeight() < 100){ BeginDrawing(); EndDrawing(); continue; } // nothing to draw, so the game waits
-        float dt = std::min(GetFrameTime(), 1/30.f); uiDt = dt; TC.edge = phoneEdge(); touchFrame(touchMode(), dt); onlineUpdate();
+        float dt = std::min(GetFrameTime(), 1/30.f); uiDt = dt; TC.edge = phoneEdge(); touchFrame(touchMode(), dt); onlineUpdate(); friendsUpdate(dt); modsUpdate();
         if (!PHONE && keyHit(KEY_F11)){ full = !full; goFull(full); }
         bool inGame = screen == S_GAME; if (inGame){ gameUpdate(dt); renderEffects(); }
         BeginDrawing(); ClearBackground(Color{8,9,16,255});
-        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_CHARS) drawChars(); else drawSaves();
+        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_FRIENDS) drawFriendsPage(); else if (screen == S_MODS) drawModsPage(); else if (screen == S_CHARS) drawChars(); else drawSaves();
         // force framebuffer alpha to opaque so the transparent splash window never shows the desktop in-game
         rlSetBlendFactorsSeparate(0 /*ZERO*/, 1 /*ONE*/, 1 /*ONE*/, 0 /*ZERO*/, 0x8006, 0x8006);
         BeginBlendMode(BLEND_CUSTOM_SEPARATE); DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,255}); EndBlendMode();
         if (fadeA > 0){ DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{8,9,16,(unsigned char)(255*fadeA)}); fadeA = std::max(0.f, fadeA - dt*3.5f); }
         EndDrawing();
     }
-    if (screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME)) saveGame(); saveChars();
+    if (lobby) closeLobby(""); if (screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME)) saveGame(); saveChars();
     if (acc.in() && !(PHONE && WindowShouldClose())){ // the last changes go online before the window closes. a click or esc skips it
         screen = S_MENU; wantQuit = false; syncWant = true; syncNext = 0; double end = clockSec() + 12, from = clockSec(); bool stop = WindowShouldClose();
         while ((job || (syncWant && !onlineBad)) && clockSec() < end && (stop || !WindowShouldClose())){ uiDt = std::min(GetFrameTime(), 1/30.f); touchFrame(0, uiDt); onlineUpdate(); if (clockSec() - from > 0.5 && (keyHit(KEY_ESCAPE) || tapped())) break;

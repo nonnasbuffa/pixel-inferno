@@ -1,0 +1,49 @@
+name = candy world
+by = pixel inferno
+about = pink grass, lemonade sea and chocolate mountains
+version = 1
+
+[ground]
+of = grass
+color = 250 176 214
+[ground]
+of = savanna
+color = 255 222 150
+[ground]
+of = steppe
+color = 196 236 190
+[ground]
+of = beach
+color = 255 240 214
+[ground]
+of = sea
+color = 120 210 236
+[ground]
+of = deep sea
+color = 84 160 224
+[ground]
+of = shallow sea
+color = 176 240 240
+
+[material]
+of = grass
+color = 232 120 180
+[material]
+of = leaves
+color = 150 226 190
+[material]
+of = wood
+color = 220 130 96
+[material]
+of = rock
+color = 134 86 62
+[material]
+of = stone
+color = 104 64 48
+
+[character]
+of = smiley
+color = 255 160 206
+shine = 255 224 240
+shadow = 230 110 170
+line = 140 40 90

@@ -1,0 +1,10 @@
+name = super speed
+by = pixel inferno
+about = you fly two times faster, see more and carry more
+version = 1
+
+[rules]
+speed = 2
+reach = 1.6
+light = 1.4
+loot = 1.5
