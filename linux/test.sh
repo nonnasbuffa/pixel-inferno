@@ -6,7 +6,7 @@ case $D in
   arch) pacman -Syu --noconfirm --needed libgl mesa libx11 libxrandr libxinerama libxcursor libxi curl > /dev/null;;
   gentoo) emerge-webrsync -q > /dev/null 2>&1; getuto > /dev/null 2>&1; echo 'FEATURES="getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox -sandbox -usersandbox"' >> /etc/portage/make.conf; mkdir -p /etc/portage/package.use; echo '*/* X opengl -wayland llvm' > /etc/portage/package.use/x; echo '*/* VIDEO_CARDS: -* lavapipe llvmpipe swrast' >> /etc/portage/package.use/x; emerge -q --getbinpkg --noreplace --autounmask-write --autounmask-continue media-libs/libglvnd media-libs/mesa x11-libs/libX11 x11-libs/libXrandr x11-libs/libXinerama x11-libs/libXcursor x11-libs/libXi net-misc/curl 2>&1 | tail -15;;
 esac
-. /etc/os-release; echo "== $PRETTY_NAME, $(ldd --version 2>&1 | head -1)"; useradd -m player 2>/dev/null; cp -r /game /home/player/game; chown -R player /home/player /out/$D
+. /etc/os-release; echo "== $PRETTY_NAME, $(ldd --version 2>&1 | head -1)"; useradd -m player 2>/dev/null; cp -r /game /home/player/game; chown -R player /home/player; chmod 777 /out/$D
 su player -s /bin/bash -c "export DISPLAY=$DISPLAY LIBGL_ALWAYS_SOFTWARE=1 HOME=/home/player; cd ~/game; ./test_net; ./'pixel inferno launcher' > /out/$D/log.txt 2>&1 & echo \$! > /tmp/pid"; touch /out/$D/started
-for k in $(seq 70); do [ -f /out/$D/stop ] && break; ls /proc/*/comm 2>/dev/null | xargs cat 2>/dev/null | grep -i "pixel" | sort | uniq -c | tr '\n' ' ' > /out/$D/running.txt; sleep 1; done
-echo "saves:"; ls -la /home/player/game/saves; cat /out/$D/log.txt | grep -iE "GL:|renderer|vendor|version|error|warn" | head; pkill -f "pixel inferno"; true
+for k in $(seq 110); do [ -f /out/$D/stop ] && break; ls /proc/*/comm 2>/dev/null | xargs cat 2>/dev/null | grep -i "pixel" | sort | uniq -c | tr '\n' ' ' > /out/$D/running.txt; sleep 1; done
+cat /out/$D/log.txt | grep -iE "GL:|renderer|vendor|version|error|warn" | head; for p in /proc/[0-9]*; do grep -qi "^pixel" $p/comm 2>/dev/null && kill ${p#/proc/}; done; sleep 3; echo "saves at the end:"; ls /home/player/game/saves; true
