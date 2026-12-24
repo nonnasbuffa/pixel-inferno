@@ -5,7 +5,7 @@
 import os, sys, glob, shutil, subprocess, zipfile, secrets
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TOOLS = os.environ.get('PIXEL_ANDROID', os.path.expanduser('~/android_tools')); TEST = '--test' in sys.argv
-VERSION = 7; NAME = '1.5 beta'                       # make VERSION one bigger for every new apk that you give to people
+VERSION = 8; NAME = '1.6 beta'                       # make VERSION one bigger for every new apk that you give to people
 MIN, TARGET = 26, 34                                  # android 8 and newer
 one = lambda p: sorted(glob.glob(os.path.join(TOOLS, p)))[-1]
 JDK, NDK, BT, JAR = one('jdk/jdk*'), one('sdk/ndk/*'), one('sdk/build-tools/*'), one('sdk/platforms/android-*/android.jar')

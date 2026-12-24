@@ -446,7 +446,7 @@ float fallR(int w){ return w == WP_MARS ? 62.f : (w == WP_NOVA ? 52.f : 30.f); }
 const float TIER_POWER[5] = {320, 3000, 14500, 37000, 76000}; const int TIER_WEAPON[5] = {WP_LIGHTER, WP_CLASSIC, WP_INDUSTRIAL, WP_PLASMA, WP_INFERNO}; // the big steps: the first good weapon of every level
 inline bool isWep(int k){ return k >= 0 && k < NW && WEAPONS[k].name[0]; } int allWeps(){ int n = 0; for (int k = 0; k < NW; k++) n += isWep(k); return n; } // the places for mods can be empty
 int byId(int id){ for (int k = 0; k < NW; k++) if (WEAPONS[k].id == id) return k; return 0; } // from the number in a save file to the place in the list
-const char* GAME_VERSION = "1.5"; // the launcher and the main menu show it
+const char* GAME_VERSION = "1.6"; // the launcher and the main menu show it
 struct Rules { float speed = 1, health = 1, loot = 1, reach = 1, light = 1, swim = 1, monsters = 1, heat = 1, draw = 0; } RULE; // mods can change these (mods.h)
 const int NU = 3; // G.upg: 0 fuel tank, 1 coolant, 2 not used anymore (but old limitless files have it)
 
@@ -4161,7 +4161,7 @@ void drawChars(){ // the page with all characters
         const float q = easeOut(menuT*3); Rectangle r = { x0, y0 + (1-q)*40 - roll, cw, ch }, edit = { r.x + 118, r.y + 80, 134, 40 }; const bool have = drawn[0].have, on = myHead() == DRAWN, seen = r.y + ch > y0 - 8, in = seen && m.y > y0 - 8, hov = in && CheckCollisionPointRec(m, r), onEdit = CheckCollisionPointRec(m, edit);
         if (seen){ panel(r, q); if (on || hov) DrawRectangleRoundedLinesEx(r, 0.14f, 10, on ? 3.f : 1.6f, fade(on ? ACC : Color{255,210,150,255}, q)); if (on) DrawCircleGradient((int)(r.x+58), (int)(r.y+70), 60, Color{255,150,40,120}, Color{255,120,30,0}); float s = 4.4f; Vector2 d = nobody(mouseAt()) ? Vector2{0,0} : norm(m - Vector2{r.x+58, r.y+72}); if (have) drawHead(DRAWN, {r.x + 58 - 6.5f*s, r.y + 72 - 6.5f*s + (hov ? sinf(T*7)*3 : 0)}, s, s, (int)roundf(d.x*1.3f), (int)roundf(d.y*1.2f), hov ? 4 : 0, fmodf(T, 3.7f) < 0.12f, 0, fade(WHITE, q)); else txt("?", r.x + 46, r.y + 44, 52, fade(ACC, q));
             txt("my skin", r.x + 118, r.y + 14, 23, fade(on ? ACC : RAYWHITE, q)); txtR(on ? "playing" : have ? says("click to play") : "draw your own", r.x + 118, r.y + 46, 17, fade(on ? Color{140,230,120,255} : Color{255,190,110,255}, q));
-            if (button(edit, have ? "change it" : "draw", in, 19)) openSkin(); else if (hov && !onEdit && !on && tapped()){ if (!have) openSkin(); else { wearDrawn = true; saveSkin(); netSkin(); sfx(SX_GOAL, 0.6f); A.happy = 1.5f; A.squash.v += 6; } } } }
+            if (button(edit, have ? "change it" : "draw", edit.y > y0 - 8, 19)) openSkin(); else if (hov && !onEdit && !on && tapped()){ if (!have) openSkin(); else { wearDrawn = true; saveSkin(); netSkin(); sfx(SX_GOAL, 0.6f); A.happy = 1.5f; A.squash.v += 6; } } } }
     for (int c = 0; c < NCHAR; c++){
         const int at = c + own; float q = easeOut(menuT*3 - (at%COLS + at/COLS*2)*0.03f); if (q <= 0) continue; bool open = c == 0 || achs[c].open, on = myHead() == c; Rectangle r = { x0 + (at%COLS)*(cw+gx), y0 + (at/COLS)*(ch+gy) + (1-q)*40 - roll, cw, ch }; if (r.y > sh || r.y + ch < y0 - 8) continue; bool hov = m.y > y0 - 8 && m.y < sh - 16 && CheckCollisionPointRec(m, r);
         panel(r, q); if (on || (hov && open)) DrawRectangleRoundedLinesEx(r, 0.14f, 10, on ? 3.f : 1.6f, fade(on ? ACC : Color{255,210,150,255}, q)); if (on) DrawCircleGradient((int)(r.x+58), (int)(r.y+70), 60, Color{255,150,40,120}, Color{255,120,30,0});

@@ -55,11 +55,12 @@ deep sea, sea, shallow sea, beach, grass, savanna, steppe, tundra, flowers, autu
 `name color shine shadow line face`
 
 **[rules]** changes the game:
-`speed health loot reach light swim monsters heat`
+`speed health loot reach light swim monsters heat draw`
 
 - `loot = 2` = two times more loot
 - `monsters = 0` = monsters don't hurt
 - `heat = 0` = weapons never get too hot
+- `draw = 1` = you can draw your own character (version 1.6 and newer)
 
 ## good to know
 
@@ -69,4 +70,4 @@ deep sea, sea, shallow sea, beach, grass, savanna, steppe, tundra, flowers, autu
 
 ## share your mod
 
-give your folder to a friend: they put it in their `mods` folder. a website with mods for everybody comes later.
+give your folder to a friend: they put it in their `mods` folder. or share it with everybody: https://nonnasbuffa.github.io/pixel-inferno (somebody looks at every mod before it is online).
