@@ -1,7 +1,7 @@
 # a pretend supabase for tests: same addresses and answers as the real one
 import os,json,sys,uuid,time,re,base64,hashlib,struct; from http.server import *; from urllib.parse import *
-U={};TOK={};REF={};DB={};LOG=[];CTL={"down":0,"slow":0}
-UP={}; MODS={}; SITE=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"website"); ROOMS={}; WS=dict(joined=0,msgs=0)
+U={};TOK={};REF={};DB={};LOG=[];CTL={"down":0,"slow":0,"noprof":0}
+PROF={}; UP={}; MODS={}; SITE=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"website"); ROOMS={}; WS=dict(joined=0,msgs=0)
 class H(BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(s,*a): pass
@@ -65,6 +65,7 @@ class H(BaseHTTPRequestHandler):
         if p.path.startswith("/site/"): return s.site(p.path)
         if p.path=="/ctl" and "mod" in q: MODS[q["mod"]]=dict(folder=q["mod"],user="x",name=q["mod"],maker="anna",about="a mod from a player",version="1",body="name = "+q["mod"]+"\nby = anna\nabout = a mod from a player\n[rules]\nspeed = x1.5\n")
         if p.path=="/ctl": CTL.update({k:float(v) for k,v in q.items() if k in CTL}); 
+        if p.path=="/ctl" and "prof" in q: PROF[q["prof"]]=dict(name=q["prof"],head=int(q["head"]),chars=20,secs=int(q["secs"]),mobs=321,bosses=3,which=11,burned=1234567,chests=40,flown=9876543,planets=7,t=time.time())
         if p.path=="/ctl" and "expire" in q: TOK.clear(); REF.clear() 
         if p.path=="/ctl": return s.out(200,dict(rows={k[1]:dict(rev=v["rev"],deleted=v["deleted"],n=len(v["data"])) for k,v in DB.items()},users=len(U),log=len(LOG),lobby=WS))
         if CTL["down"]: return s.out(503,{})
@@ -76,6 +77,19 @@ class H(BaseHTTPRequestHandler):
             U.setdefault(j["email"],str(uuid.uuid4())); return s.out(200,s.sess(j["email"]))
         if p.path=="/auth/v1/token":
             u=REF.pop(j["refresh_token"],None); return s.out(200,s.sess(u)) if u else s.out(400,{})
+        fn=p.path.split("/")[-1]
+        if p.path=="/ctl" or fn not in ("find_profiles","my_profile","send_profile","hide_profile"): pass
+        elif CTL.get("noprof"): return s.out(404,{})
+        elif fn=="find_profiles": # does what supabase/profiles.sql does
+            w=j["p_name"].lower(); r=[v for v in PROF.values() if v["name"].startswith(w)]; r.sort(key=lambda v:(v["name"]!=w,-v["t"])); return s.out(200,[{k:x for k,x in v.items() if k!="t"} for v in r[:20]])
+        else:
+            u=TOK.get((s.headers.get("Authorization") or "")[7:])
+            if not u: return s.out(401,{})
+            if fn=="my_profile": return s.out(200,[dict(name=PROF[u]["name"])] if u in PROF else [])
+            if fn=="hide_profile": PROF.pop(u,None); return s.out(204,None)
+            assert set(j)=={"p_"+k for k in "name head chars secs mobs bosses which burned chests flown planets".split()}
+            if any(k!=u and v["name"]==j["p_name"] for k,v in PROF.items()): return s.out(400,dict(message="this name is taken",code="P0001"))
+            PROF[u]=dict({k[2:]:v for k,v in j.items()},t=time.time()); return s.out(204,None)
         if p.path=="/rest/v1/mods": return s.mods(p.path,q,j,None)
         a=(s.headers.get("Authorization") or "")[7:]; u=TOK.get(a)
         if not u: return s.out(401,{})

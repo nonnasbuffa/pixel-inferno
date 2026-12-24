@@ -446,7 +446,7 @@ float fallR(int w){ return w == WP_MARS ? 62.f : (w == WP_NOVA ? 52.f : 30.f); }
 const float TIER_POWER[5] = {320, 3000, 14500, 37000, 76000}; const int TIER_WEAPON[5] = {WP_LIGHTER, WP_CLASSIC, WP_INDUSTRIAL, WP_PLASMA, WP_INFERNO}; // the big steps: the first good weapon of every level
 inline bool isWep(int k){ return k >= 0 && k < NW && WEAPONS[k].name[0]; } int allWeps(){ int n = 0; for (int k = 0; k < NW; k++) n += isWep(k); return n; } // the places for mods can be empty
 int byId(int id){ for (int k = 0; k < NW; k++) if (WEAPONS[k].id == id) return k; return 0; } // from the number in a save file to the place in the list
-const char* GAME_VERSION = "1.6"; // the launcher and the main menu show it
+const char* GAME_VERSION = "1.7"; // the launcher and the main menu show it
 struct Rules { float speed = 1, health = 1, loot = 1, reach = 1, light = 1, swim = 1, monsters = 1, heat = 1, draw = 0; } RULE; // mods can change these (mods.h)
 const int NU = 3; // G.upg: 0 fuel tank, 1 coolant, 2 not used anymore (but old limitless files have it)
 
@@ -1937,7 +1937,7 @@ void bar(Rectangle r, float v, Color c){
 }
 
 // ---------------- screens ----------------
-enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT, S_FRIENDS, S_MODS, S_SKIN };
+enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT, S_FRIENDS, S_MODS, S_SKIN, S_PROFILE };
 Screen screen = S_MENU; Mode menuMode = MODE_SURVIVAL;
 float fadeA = 1, menuT = 0, pauseAnim = 0, toastAge = 0;
 bool paused = false, wantQuit = false; int deleteArmed = -1; float toast = 0; std::string toastMsg;
@@ -1959,7 +1959,7 @@ void drawEmbers(float dt, int sw, int sh, float rate){
 }
 
 bool field(Rectangle r, std::string& s, const char* hint, size_t most, int kind, float f); void center(const char* t, float x, float y, float f, Color c, bool bold = false);
-int charsOpen(); void openChars(Screen back); std::string friendName(); bool needSignIn(); void drawModsChip(float u, float e), onlineDeleted(const std::string& path), onlineSaved(); std::string onlineLine();
+void drawProfileChip(float u, float e); int charsOpen(); void openChars(Screen back); std::string friendName(); bool needSignIn(); void drawModsChip(float u, float e), onlineDeleted(const std::string& path), onlineSaved(); std::string onlineLine();
 extern bool friendsOpen;
 void drawMenu(){
     int sw = GetScreenWidth(), sh = GetScreenHeight(); float t = (float)GetTime(), u = std::min(sh/1080.f, sw/1300.f); menuT += uiDt; // u: the whole menu grows with the window
@@ -1992,7 +1992,7 @@ void drawMenu(){
       std::string l1 = friendName().empty() ? artOf(myHead()).name : friendName(), l2 = on ? "name, account, character" : needSignIn() ? "sign in + characters" : TextFormat("%d / %d characters", charsOpen(), NCHAR); float f1 = 30*u, f2 = std::max(12.f, 20*u), w = std::max(tw(l1.c_str(), f1), tw(l2.c_str(), f2)) + 36*u, py = cy + 104*u; panel({cx - w/2, py, w, f1 + f2 + 24*u}, e);
       txt(l1.c_str(), cx - tw(l1.c_str(), f1)/2, py + 8*u, f1, fade(on ? ACC : RAYWHITE, e)); txtR(l2.c_str(), cx - tw(l2.c_str(), f2)/2, py + 14*u + f1, f2, fade(on ? Color{255,214,150,255} : Color{216,190,176,255}, e));
       if ((on && tapped()) || keyHit(KEY_C)) openChars(S_MENU); }
-    drawModsChip(u, easeOut(menuT*2.f - 0.8f));
+    drawModsChip(u, easeOut(menuT*2.f - 0.8f)); drawProfileChip(u, easeOut(menuT*2.f - 0.8f));
     const std::string betaText = std::string(GAME_VERSION) + (TC.on ? " beta" : " beta  -  f11 fullscreen"); const char* beta = betaText.c_str(); float f = std::max(14.f, 20*u); float by2 = sh - 92*u; panel({20*u, by2 - f*2.0f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 20*u + 0.8f*f, by2 - f*1.6f, f, Color{220,196,180,220});
 }
 // ---- the name of a world is the name of its file
@@ -3978,7 +3978,8 @@ bool saveSurvival(){
     putModGuns(f); putPlanets(f); for (auto& l : packs){ Blob b; b.put(l.first); b.put((uint8_t)l.second.built); b.put(l.second.when); b.v.insert(b.v.end(), l.second.data.begin(), l.second.data.end()); putBlock(f, "LAND", b); }
     FILE* o = fopen((G.savePath + ".new").c_str(), "wb"); if (!o) return false; bool ok = fwrite(f.v.data(), 1, f.v.size(), o) == f.v.size(); ok = fclose(o) == 0 && ok; return ok && swapSave();
 }
-void clearWorld(){ lostGuns.clear(); planet = PL_EARTH; for (auto& g : globes) g = Globe(); planetRows = 0; earthSeenN = 0; mapKind = 0; shipSel = -1; makeEarth(); tooHard = Hard(); lands.clear(); packs.clear(); packAge.clear(); tiles.clear(); claims.clear(); anySafe = false; wandOn = claimStart = false; forges = 0; SV = Survival(); SV.seen.assign(EW*EH, 0); SV.city.assign(NCITY, 0); SV.mark.assign(NMARK, 0); drowned = cleanWin = false; air = 1; boatIn = 0; swimming = inBoat = byWater = false; fever = feverT = burnRate = 0; deadT = -1; dashT = dashCd = hurtCd = 0; healT = 9; slowT = 0; wipe = Wipe(); newThing.kind = forging.kind = -1; uiSparks.clear(); craftOpen = mapOpen = buildOn = false; craftAnim = mapAnim = 0; meteorWait = 200; goalFlash = 0; goalShown = 0; earthTexOld = true; for (float& c : chipPulse) c = 0; for (double& q : resWhen) q = 0; }
+extern bool pfFresh; void pfTick(double dt); void pfWrite(FILE* f), pfRead(const char* n, double v), pfSave(), pfLoad(), pfOnline(), drawProfileChip(float u, float e); // profile.h
+void clearWorld(){ pfFresh = true; lostGuns.clear(); planet = PL_EARTH; for (auto& g : globes) g = Globe(); planetRows = 0; earthSeenN = 0; mapKind = 0; shipSel = -1; makeEarth(); tooHard = Hard(); lands.clear(); packs.clear(); packAge.clear(); tiles.clear(); claims.clear(); anySafe = false; wandOn = claimStart = false; forges = 0; SV = Survival(); SV.seen.assign(EW*EH, 0); SV.city.assign(NCITY, 0); SV.mark.assign(NMARK, 0); drowned = cleanWin = false; air = 1; boatIn = 0; swimming = inBoat = byWater = false; fever = feverT = burnRate = 0; deadT = -1; dashT = dashCd = hurtCd = 0; healT = 9; slowT = 0; wipe = Wipe(); newThing.kind = forging.kind = -1; uiSparks.clear(); craftOpen = mapOpen = buildOn = false; craftAnim = mapAnim = 0; meteorWait = 200; goalFlash = 0; goalShown = 0; earthTexOld = true; for (float& c : chipPulse) c = 0; for (double& q : resWhen) q = 0; }
 void growWorld(int old, Vector2& at){ // the earth became bigger: everything you made moves to the new place. the land itself is made new
     { std::error_code ec; std::string copy = G.savePath + ".old"; if (!fs::exists(copy, ec)) fs::copy_file(G.savePath, copy, ec); } // keep the old file, just in case
     const float f = DEG/(float)old; const int OW = 360*old; auto far = [&](int ax, int bx){ int d = ((ax - bx)%OW + OW)%OW; return d > OW/2 ? d - OW : d; }; const int hx = (int)((8.6f+180)*old) + 22, hy = (int)((90-48.95f)*old) + 14; std::vector<Camp> was = SV.camps, now; if (was.empty()) was.push_back({hx, hy});
@@ -4073,7 +4074,7 @@ void stepCruise(float dt){
     if (n > 12) jolt(0.07f); if (cruise > 0.85f && frand() < dt*70) addPuff(P_FIRE, G.pos - d*6 + rndDir()*3, d*-26 + rndDir()*8, 0.3f + 0.2f*frand(), 3.4f, 1, 1, 0.55f);
 }
 void survivalUpdate(float dt){ // once per frame, after the physics
-    claimsTick(dt); stepCruise(dt);
+    claimsTick(dt); stepCruise(dt); pfTick(uiDt);
     SV.time += dt; coolFire = SV.bosses>>3 & 1; wildT = A.fire || dashT > 0 ? 0 : wildT + dt; streamWorld(dt); stepWipe(dt); stepShip(dt); stepPlanetMap(flying() ? 0.006 : 0.0025); stepLater(dt); stepLoot(dt); stepHard(dt); stepBombs(dt); stepShots(dt); stepMobs(dt); stepFight(dt); stepSea(dt); stepLife(dt); if (!wipe.on || (wipe.moved && !flying())){ lookAround(dt); checkGoals(dt); } ambient(dt); soundLevels(dt);
     { static float lastX = 0; Vector2 e = earthPos(G.pos); float d = wrapD(e.x - lastX); lastX = e.x; if (fabsf(d) < 40 && !wipe.on){ if (!planet) SV.lonTrip += d; SV.stat[ST_FLOWN] += len(G.vel)*dt; } }
     if (dashT > 0){ Vector2 back = G.pos - dashDir*4; for (int k = 0; k < 3; k++) if (frand() < dt*400) addPuff(P_FIRE, back + rndDir()*3, dashDir*-20 + rndDir()*14, 0.35f + 0.3f*frand(), 4, 2, 1.5f, 0.6f); int t = G.equipped, tier = WEAPONS[t].tier; scorch(G.pos + dashDir*4, 7, dt*(260 + WEAPONS[t].power*0.25f), tier, dashDir*40, (uint8_t)WEAPONS[t].pal); scorchGround(G.pos, 4, 2); hurtMobs(G.pos, 9, 1 + (frand() < dt*240 ? 1 : 0)); }
@@ -4129,11 +4130,13 @@ void saveChars(){ // a small text file: name, best number, unlocked. it belongs 
     const char *path = "saves/characters.txt", *tmp = "saves/characters.txt.new"; FILE* f = fopen(tmp, "w"); if (!f) return; fprintf(f, "wearing %d %d\n", skin, 1); // the 1 = these achievements are from after the old sandbox mode
     for (int k = 1; k < NCHAR; k++) fprintf(f, "%s %.4f %d\n", charKey(k), achs[k].best, (int)achs[k].open);
     for (auto& u : userNames) fprintf(f, "@%s %.0f %d\n", u.second.name.c_str(), u.second.when, u.first); // old versions of the game jump over these lines
+    pfWrite(f); pfSave();
     bool ok = !ferror(f); ok = fclose(f) == 0 && ok; std::error_code ec; if (ok) fs::rename(tmp, path, ec);
 }
 void loadChars(const char* path = "saves/characters.txt", int join = 0){ // join: 1, 2 = add what another device has, never lose anything. 2 = keep wearing this one (if you chose one)
     FILE* f = fopen(path, "r"); if (!f) return; char n[32]; double v; int o, wear = 0, ver = 0, lines = 0;
     while (fscanf(f, "%31s %lf %d", n, &v, &o) == 3){ if (!strcmp(n, "wearing")){ wear = v >= 0 && v < NCHAR ? (int)v : 0; ver = o; } if (!ver && !o && (!strcmp(n, "coin") || !strcmp(n, "asteroid"))) v = 0; // these two had another task before
+        if (n[0] == '+'){ pfRead(n, v); continue; }
         if (n[0] == '@'){ std::string s = cleanUser(n+1); UserName& u = userNames[o]; if (!s.empty() && v > u.when && v < 1e12) u = {s, v}; if (u.name.empty()) userNames.erase(o); continue; }
         for (int k = 1; k < NCHAR; k++) if (!strcmp(n, charKey(k))){ v = v >= 0 && v < 1e15 ? v : 0; achs[k].best = join ? std::max(achs[k].best, v) : v; achs[k].open = o != 0 || (join && achs[k].open); lines++; } } fclose(f);
     if (!lines && wear){ achs[wear].open = true; achs[wear].best = ACHS[wear].need; } // one old version forgot to write the list. you can only wear a character that you have, so this one is yours
@@ -4205,9 +4208,10 @@ bool syncName(const std::string& n){ // only these files go online, and only the
 struct Account { std::string email, id, access, refresh; double until = 0; bool in() const { return !refresh.empty(); } } acc;
 struct Known { long long rev = 0; std::string hash; bool del = false; long long mtime = 0, size = 0; }; std::map<std::string, Known> known; // how every file was when it was the same here and online
 struct Mine { std::string hash, data; long long mtime = 0, size = 0; }; // a file on this pc
-enum { J_SEND, J_CODE, J_SYNC, J_OUT, J_WIPE }; enum { ACT_SAME, ACT_GET, ACT_ASK, ACT_GONE, ACT_FORGET };
+enum { J_SEND, J_CODE, J_SYNC, J_OUT, J_WIPE, J_RPC }; enum { RPC_FIND, RPC_MINE, RPC_SEND, RPC_HIDE }; struct Rpc { int what; std::string path, body; }; std::vector<Rpc> rpcs; // questions about profiles that wait for their turn
+ enum { ACT_SAME, ACT_GET, ACT_ASK, ACT_GONE, ACT_FORGET };
 struct Act { int kind; std::string name; Known k; std::string data, when; bool both = false; };
-struct Job { int kind = J_SYNC; std::string url, key, email, code; Account acc; std::map<std::string, Known> known; std::map<std::string, Mine> mine; std::vector<Act> acts; std::string err; bool ok = false, lost = false, again = false; std::atomic<bool> done{false}; };
+struct Job { int kind = J_SYNC, what = 0, status = 0; std::string url, key, email, code, path, body, reply; Account acc; std::map<std::string, Known> known; std::map<std::string, Mine> mine; std::vector<Act> acts; std::string err; bool ok = false, lost = false, again = false; std::atomic<bool> done{false}; };
 std::string onlineUrl = ONLINE_URL, onlineKey = ONLINE_KEY; std::unique_ptr<Job> job; std::thread worker; bool syncWant = false; double syncNext = 0, syncLast = -1, codeSent = -100; std::string onlineMsg; bool onlineBad = false;
 struct Ask { std::string name, when; long long rev; }; std::vector<Ask> asks; // both changed: you have to choose
 
@@ -4247,8 +4251,10 @@ void syncJob(Job& j){
         if (!ok) return; }
     j.err = trouble; j.ok = trouble.empty();
 }
+void rpcResult(Job& j);
 void runJob(Job* jp){ Job& j = *jp; try {
     if (j.kind == J_SYNC) syncJob(j);
+    else if (j.kind == J_RPC){ if (!j.acc.in() || freshAccess(j)){ NetReply r = talk(j, "POST", j.path, j.body); j.status = r.status; j.reply = r.body; j.ok = r.status == 200 || r.status == 204; if (r.status == 401) j.acc.access.clear(); } }
     else if (j.kind == J_SEND){ NetReply r = talk(j, "POST", "/auth/v1/otp", "{\"email\":" + quote(j.email) + ",\"create_user\":true}"); j.ok = r.status == 200; if (!j.ok) j.err = r.body.find("not authorized") != std::string::npos || r.body.find("not_authorized") != std::string::npos ? "this email can't get codes yet" : r.status == 400 || r.status == 422 ? "this email does not work" : whyNot(r.status); }
     else if (j.kind == J_CODE){ NetReply r = talk(j, "POST", "/auth/v1/verify", "{\"type\":\"email\",\"email\":" + quote(j.email) + ",\"token\":" + quote(j.code) + "}"); j.acc.email = j.email; j.ok = r.status == 200 && takeSession(j, r.body); if (!j.ok) j.err = r.status >= 400 && r.status < 429 ? "wrong or old code" : whyNot(r.status); }
     else if (j.kind == J_OUT){ if (freshAccess(j)) talk(j, "POST", "/auth/v1/logout?scope=local", "{}"); j.ok = true; }
@@ -4272,7 +4278,7 @@ int nameKey(){ return (int)(strtoull(hashOf(acc.id).c_str(), 0, 16) & 0x3fffffff
 std::string myName(){ auto u = userNames.find(nameKey()); return acc.in() && u != userNames.end() ? u->second.name : ""; }
 void setName(const std::string& s){ UserName& u = userNames[nameKey()]; u.when = std::max((double)time(0), u.when + 1); u.name = s; saveChars(); syncWant = true; syncNext = 0; }
 void onlineResult(){
-    Job& j = *job; if (j.kind != J_SEND){ if (j.acc.in() && !j.lost) acc = j.acc; } onlineMsg = j.err; onlineBad = !j.err.empty();
+    Job& j = *job; if (j.kind != J_SEND){ if (j.acc.in() && !j.lost) acc = j.acc; } if (j.kind == J_RPC){ rpcResult(j); if (!j.lost) return; } onlineMsg = j.err; onlineBad = !j.err.empty();
     if (j.kind == J_CODE && j.ok){ loadKnown(); saveKnown(); asks.clear(); syncLast = -1; syncWant = true; syncNext = 0; sfx(SX_WIN, 0.7f); }
     if (j.kind == J_SEND && j.ok) codeSent = clockSec();
     if (j.lost || j.kind == J_OUT || (j.kind == J_WIPE && j.ok)){ if (j.kind == J_WIPE && j.ok){ userNames.erase(nameKey()); saveChars(); } acc = Account(); saveAccount(acc); asks.clear(); syncWant = false; codeSent = -100; if (j.kind == J_WIPE){ known.clear(); std::error_code ec; fs::remove("saves/online.txt", ec); onlineMsg = "your account is deleted. your worlds are still on this device"; } }
@@ -4288,6 +4294,7 @@ void onlineResult(){
 }
 void onlineUpdate(){ // every frame
     if (job && job->done){ worker.join(); onlineResult(); job.reset(); }
+    pfOnline(); if (!job && !rpcs.empty() && !onlineUrl.empty()){ Rpc r = rpcs.front(); rpcs.erase(rpcs.begin()); startJob(J_RPC); job->what = r.what; job->path = r.path; job->body = r.body; launch(); }
     if (acc.in() && syncLast >= 0 && clockSec() - syncLast > 300) syncWant = true; if (!job && acc.in() && syncWant && clockSec() >= syncNext && !(screen == S_GAME && G.mode == MODE_SURVIVAL && busyNow())){ syncWant = false; startJob(J_SYNC); launch(); } }
 void onlineStart(){ if (onlineUrl.empty()) return; std::string z; if (!readAll("saves/account.dat", z)) return; z = netUnlock(z); size_t a = z.find('\n'), b = a == std::string::npos ? a : z.find('\n', a+1); if (b == std::string::npos) return; acc.email = z.substr(0, a); acc.id = z.substr(a+1, b-a-1); acc.refresh = z.substr(b+1); if (acc.in()){ loadKnown(); syncWant = true; } }
 
@@ -4336,6 +4343,8 @@ void drawMe(Rectangle r){ // on top of the characters: your name and your accoun
 void onlineSaved(){ if (acc.in()){ syncWant = true; syncNext = 0; } }
 std::string onlineLine(){ return acc.in() ? onlineState() : ""; }
 #include <unordered_set>
+#include <array>
+#include "profile.h"
 #include "friends.h"
 #include <deque>
 #include "mods.h"
@@ -4354,7 +4363,7 @@ Font loadFont(const unsigned char* data, int size, int px){ // mipmaps keep smal
 void loadAll(){
     fUI = loadFont(ui_ttf, ui_ttf_len, 72); fReg = loadFont(uireg_ttf, uireg_ttf_len, 48); fTitle = loadFont(title_ttf, title_ttf_len, 64);
     for (int k=0;k<400;k++) stars.push_back({frand(), frand()});
-    startMods(); initEffects(); fs::create_directories("saves"); loadChars(); loadSkin(); loadLocalName(); initSound(); makeEarth(); onlineStart();
+    startMods(); initEffects(); fs::create_directories("saves"); pfLoad(); loadChars(); loadSkin(); loadLocalName(); initSound(); makeEarth(); onlineStart();
 }
 void phoneEvent(int what){ // the phone shows another app or a message: stop, save, be quiet
     if (soundOn){ if (what) PauseAudioStream(soundOutS); else ResumeAudioStream(soundOutS); } if (!what || !charTex.id) return; bool game = screen == S_GAME || (inChars() && charsBack == S_GAME); if (game && !craftOpen && !mapOpen && screen == S_GAME) paused = true;
@@ -4413,7 +4422,7 @@ int main(){
         if (!PHONE && keyHit(KEY_F11)){ full = !full; goFull(full); }
         bool inGame = screen == S_GAME; if (inGame){ gameUpdate(dt); renderEffects(); }
         BeginDrawing(); ClearBackground(Color{8,9,16,255});
-        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_FRIENDS) drawFriendsPage(); else if (screen == S_MODS) drawModsPage(); else if (screen == S_CHARS) drawChars(); else if (screen == S_SKIN) drawSkinPage(); else drawSaves();
+        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_FRIENDS) drawFriendsPage(); else if (screen == S_MODS) drawModsPage(); else if (screen == S_CHARS) drawChars(); else if (screen == S_SKIN) drawSkinPage(); else if (screen == S_PROFILE) drawProfilePage(); else drawSaves();
         // force framebuffer alpha to opaque so the transparent splash window never shows the desktop in-game
         rlSetBlendFactorsSeparate(0 /*ZERO*/, 1 /*ONE*/, 1 /*ONE*/, 0 /*ZERO*/, 0x8006, 0x8006);
         BeginBlendMode(BLEND_CUSTOM_SEPARATE); DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,255}); EndBlendMode();

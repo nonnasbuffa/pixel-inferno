@@ -11,6 +11,10 @@ jobs:
           sudo systemctl start postgresql; sudo -u postgres createdb t; sed "s/WRITE YOUR EMAIL HERE/boss@test/" supabase/mods.sql > m.sql
           sed "/^-- START/,\$d" tools/test_mods.sql > a.sql; sed -n "/^-- START/,\$p" tools/test_mods.sql > b.sql
           (echo "begin;"; cat m.sql; echo "commit;") > m1.sql; cat a.sql m1.sql m1.sql b.sql > all.sql; sudo -u postgres psql -v ON_ERROR_STOP=1 -d t -f - < all.sql
+      - run: | # and the rules of the profiles
+          sudo -u postgres psql -c "drop database t" -c "drop role anon" -c "drop role authenticated" -c "create database p"
+          sed "/^-- START/,\$d" tools/test_profiles.sql > a.sql; sed -n "/^-- START/,\$p" tools/test_profiles.sql > b.sql
+          cat a.sql supabase/profiles.sql supabase/profiles.sql b.sql > all.sql; sudo -u postgres psql -v ON_ERROR_STOP=1 -d p -f - < all.sql
   build:
     runs-on: ubuntu-latest
     container: ubuntu:20.04
