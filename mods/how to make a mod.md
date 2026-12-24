@@ -1,12 +1,13 @@
 # how to make a mod
 
-a mod is one folder with one text file in it. you don't need to know how to code.
+a mod is one text file. you don't need to know how to code.
 
-1. open the folder `mods` (in the launcher: "open the folder", then `mods`)
-2. make a new folder, for example `my first mod`
-3. make a file in it called `mod.txt` (you can use notepad)
-4. write in it what you want to change
-5. open "mods" in the game or in the launcher and click on "off" to turn it on
+1. open "mods" in the game or in the launcher and click "open the mods folder"
+2. make a text file there, for example `my first mod.txt` (you can use notepad)
+3. write in it what you want to change, and save it
+4. look at "mods" in the game again: your mod is there and it is on. after a change, turn it off and on again
+
+a name can have a-z, 0-9, spaces, - and _.
 
 if something is wrong in your file, the mods page tells you what.
 
@@ -70,4 +71,4 @@ deep sea, sea, shallow sea, beach, grass, savanna, steppe, tundra, flowers, autu
 
 ## share your mod
 
-give your folder to a friend: they put it in their `mods` folder. or share it with everybody: https://nonnasbuffa.github.io/pixel-inferno (somebody looks at every mod before it is online).
+give your file to a friend: they drag it into their `mods` folder. or share it with everybody: https://nonnasbuffa.github.io/pixel-inferno (somebody looks at every mod before it is online).
