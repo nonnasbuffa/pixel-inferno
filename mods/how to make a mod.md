@@ -67,10 +67,6 @@ deep sea, sea, shallow sea, beach, grass, savanna, steppe, tundra, flowers, autu
 - you keep your worlds when you turn a mod off. weapons from a mod come back when you turn it on again
 - when you play with friends, everybody uses their own mods
 
-## show your mod to everybody
+## share your mod
 
-the mods in "more mods" are in the folder `mods` of the github project. to add yours, make a pull request with your folder and one new line in `list.txt`:
-
-```
-folder|name|by|version|about
-```
+give your folder to a friend: they put it in their `mods` folder. a website with mods for everybody comes later.

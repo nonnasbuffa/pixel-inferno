@@ -2,7 +2,7 @@
 # it copies ONLY the files in SEND to the github project (the whole game, public, the owner's wish: everybody can read what is sent), waits, and brings "pixel inferno.ipa" back. needs git and gh (signed in)
 import os, sys, shutil, subprocess, json, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); BOX = os.path.expanduser('~/ios_tools'); REPO = os.path.join(BOX, 'repo'); NAME = 'pixel-inferno'
-SEND = ['README.md', 'src', 'launcher', 'mods', 'assets', 'android', 'ios', 'supabase', 'raylib', 'tools', 'build.bat', 'raylib.dll']   # the whole game, the owner's wish. never saves/, never keys
+SEND = ['README.md', 'src', 'launcher', 'mods', 'assets', 'android', 'ios', 'linux', 'supabase', 'raylib', 'tools', 'build.bat', 'build.sh', 'raylib.dll']   # the whole game, the owner's wish. never saves/, never keys
 def run(*a, cwd=REPO, ok=False):
     p = subprocess.run(a, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if p.returncode and not ok: sys.exit(f'{" ".join(a)[:200]}\n{p.stdout}\n{p.stderr}')
@@ -16,12 +16,12 @@ for f in os.listdir(REPO):
     if f != '.git': p = os.path.join(REPO, f); shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 for f in SEND:
     a, b = os.path.join(ROOT, f), os.path.join(REPO, f); os.makedirs(os.path.dirname(b), exist_ok=True); shutil.copytree(a, b, ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'on.txt', 'saves')) if os.path.isdir(a) else shutil.copy(a, b)
-os.makedirs(REPO + '/.github/workflows'); shutil.move(REPO + '/ios/build.yml', REPO + '/.github/workflows/build.yml')
-git('add', '-A'); git('-c', 'user.name=' + me['login'], '-c', 'user.email=' + mail, 'commit', '--allow-empty', '-m', 'build the iphone version\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'); git('push', '-u', 'origin', 'main'); sha = git('rev-parse', 'HEAD')
+os.makedirs(REPO + '/.github/workflows'); shutil.move(REPO + '/ios/build.yml', REPO + '/.github/workflows/build.yml'); shutil.move(REPO + '/linux/build.yml', REPO + '/.github/workflows/linux.yml')
+git('add', '-A'); git('-c', 'user.name=' + me['login'], '-c', 'user.email=' + mail, 'commit', '--allow-empty', '-m', 'build the iphone version\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'); git('push', *(['-f', 'origin', 'HEAD:linux-test'] if '--linux' in sys.argv else ['-u', 'origin', 'main'])); sha = git('rev-parse', 'HEAD')
 print('sent', len(git('ls-files').splitlines()), 'files to the github project', NAME)
-if '--sendonly' in sys.argv: sys.exit()
+if '--sendonly' in sys.argv or '--linux' in sys.argv: sys.exit()   # --linux: only a linux test on its own branch
 R = None
-while not R: time.sleep(4); R = json.loads(run('gh', 'run', 'list', '-R', FULL, '-c', sha, '--json', 'databaseId'))
+while not R: time.sleep(4); R = json.loads(run('gh', 'run', 'list', '-R', FULL, '-w', 'iphone', '-c', sha, '--json', 'databaseId'))
 R = str(R[0]['databaseId']); print('building, number', R, flush=True); last = None
 while True:
     s = json.loads(run('gh', 'run', 'view', R, '-R', FULL, '--json', 'status,conclusion,jobs')); now = ', '.join(f'{j["name"]}: {j["conclusion"] or j["status"]}' for j in s['jobs'])

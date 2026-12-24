@@ -1,0 +1,13 @@
+pixel inferno for linux (mint, debian, arch, gentoo and others with glibc 2.31 or newer, 64 bit intel or amd)
+
+1. unpack this folder anywhere in your home folder
+2. double click on "pixel inferno launcher", or type in a terminal:   ./"pixel inferno launcher"
+   ("pixel inferno" is only the game, without the launcher)
+
+your worlds are in the folder "saves", next to the game.
+
+if it does not start, install the graphics driver of your card and these libraries:
+  mint, debian:  sudo apt install libgl1 libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libcurl4
+  arch:          sudo pacman -S --needed libgl libx11 libxrandr libxinerama libxcursor libxi curl
+  gentoo:        sudo emerge --noreplace media-libs/libglvnd x11-libs/libX11 x11-libs/libXrandr x11-libs/libXinerama x11-libs/libXcursor x11-libs/libXi net-misc/curl
+(on debian 13 and newer the last one is called libcurl4t64. on wayland you also need xwayland, most desktops have it)

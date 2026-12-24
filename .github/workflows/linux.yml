@@ -1,0 +1,32 @@
+name: linux
+on: { push: { branches: [main, linux-test] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:11
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq g++ make git ca-certificates libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev > /dev/null
+      - uses: actions/checkout@v4
+      - run: bash build.sh && g++ -std=c++17 -w linux/test_net.cpp src/net_linux.cpp launcher/get_linux.cpp -o test_net -static-libstdc++ -static-libgcc -lpthread -ldl
+      - run: |
+          mkdir -p "p/pixel inferno/mods"; cp "pixel inferno" "pixel inferno launcher" "linux/read me.txt" "p/pixel inferno/"; cp mods/*.md "p/pixel inferno/mods/"
+          tar -C p --owner=0 --group=0 --format=ustar -czf pixel-inferno-linux.tar.gz "pixel inferno"; tar -tzvf pixel-inferno-linux.tar.gz; ldd "pixel inferno"; objdump -T "pixel inferno" | grep -o "GLIBC_[0-9.]*" | sort -V | tail -1
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "pixel-inferno-linux.tar.gz\ntest_net", retention-days: 5 }
+  play:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ d: mint, i: "linuxmintd/mint22-amd64" }, { d: mint21, i: "linuxmintd/mint21-amd64" }, { d: debian, i: "debian:12" }, { d: debian13, i: "debian:13" }, { d: arch, i: "archlinux:latest" }, { d: gentoo, i: "gentoo/stage3:latest" }] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux }
+      - run: bash linux/play.sh "${{ matrix.d }}" "${{ matrix.i }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "play-${{ matrix.d }}", path: out, retention-days: 5 }

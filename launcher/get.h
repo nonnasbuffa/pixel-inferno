@@ -1,4 +1,4 @@
-// what the launcher needs from windows. apart from launcher.cpp, because windows.h and raylib.h use the same names
+// what the launcher needs from the system. windows: get.cpp (apart, because windows.h and raylib.h use the same names), linux: get_linux.cpp
 #pragma once
 #include <string>
 #include <atomic>
