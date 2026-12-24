@@ -1,12 +1,39 @@
 # a pretend supabase for tests: same addresses and answers as the real one
-import json,sys,uuid,time,re,base64,hashlib,struct; from http.server import *; from urllib.parse import *
+import os,json,sys,uuid,time,re,base64,hashlib,struct; from http.server import *; from urllib.parse import *
 U={};TOK={};REF={};DB={};LOG=[];CTL={"down":0,"slow":0}
-ROOMS={}; WS=dict(joined=0,msgs=0)
+UP={}; MODS={}; SITE=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"website"); ROOMS={}; WS=dict(joined=0,msgs=0)
 class H(BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
     def log_message(s,*a): pass
     def out(s,c,o):
         b=b"" if o is None else json.dumps(o).encode(); s.send_response(c); s.send_header("Content-Length",str(len(b))); s.end_headers(); s.wfile.write(b)
+    def site(s,p): # the website, but it talks to this server
+        f=os.path.normpath(os.path.join(SITE,unquote(p)[6:] or "index.html"))
+        if not f.startswith(SITE) or not os.path.isfile(f): return s.out(404,{})
+        b=open(f,"rb").read()
+        if f.endswith("config.js"): b=b'const URL_ = location.origin, KEY = "sb_publishable_test";'
+        s.send_response(200); s.send_header("Content-Type",dict(html="text/html",js="text/javascript",css="text/css",png="image/png",ttf="font/ttf").get(f.split(".")[-1],"text/plain")); s.send_header("Content-Length",str(len(b))); s.end_headers(); s.wfile.write(b)
+    def mods(s,p,q,j,me): # does what supabase/mods.sql does (the real rules are tested with tools/test_mods.sql)
+        fn=p.split("/")[-1]; no=lambda t:s.out(400,dict(message=t,code="P0001")); boss=me==U.get("boss@test")
+        if s.command=="GET":
+            L=MODS if fn=="mods" else {k:v for k,v in UP.items() if v["user"]==me or boss}; r=[v for v in L.values() if all(str(v[k])==q[k][3:] for k in ("folder","state") if k in q)]
+            return s.out(200,[{c:v[c] for c in q["select"].split(",")} for v in r])
+        if fn=="is_mod_boss": return s.out(200,boss)
+        f=j["p_folder"]
+        if fn=="remove_mod":
+            for L in (MODS,UP):
+                if f in L and (boss or L[f]["user"]==me): del L[f]
+            return s.out(204,None)
+        if fn=="send_mod":
+            if f in UP and UP[f]["user"]!=me: return no("this name is taken")
+            w=lambda k:(re.findall(r"(?m)^\s*"+k+r"\s*=\s*(.*?)\s*$",j["p_body"])+[""])[0].lower(); UP[f]=dict(folder=f,user=me,name=w("name"),maker=w("by"),about=w("about"),version=w("version"),body=j["p_body"],state="waiting",note="",rev=str(uuid.uuid4())); return s.out(204,None)
+        if fn=="judge_mod":
+            if not boss: return no("only the boss can do this")
+            if UP.get(f,{}).get("rev")!=j["p_rev"]: return no("this mod has changed. load the page again")
+            UP[f].update(state="yes" if j["p_yes"] else "no",note=j["p_note"])
+            if j["p_yes"]: MODS[f]=dict(UP[f])
+            return s.out(204,None)
+        return s.out(404,{})
     def sess(s,u):
         a,r="A"+uuid.uuid4().hex,"R"+uuid.uuid4().hex; TOK[a]=u; REF[r]=u; return dict(access_token=a,refresh_token=r,expires_in=3600,token_type="bearer",user=dict(id=U[u],email=u))
     def line(s): # lobbies: a websocket that gives every message to the others in the same room
@@ -35,6 +62,8 @@ class H(BaseHTTPRequestHandler):
     def go(s):
         if s.headers.get("Upgrade","").lower()=="websocket": return s.line()
         n=int(s.headers.get("Content-Length") or 0); b=s.rfile.read(n); p=urlparse(s.path); q=dict(parse_qsl(p.query)); j=json.loads(b) if b else {}; LOG.append(s.command+" "+p.path)
+        if p.path.startswith("/site/"): return s.site(p.path)
+        if p.path=="/ctl" and "mod" in q: MODS[q["mod"]]=dict(folder=q["mod"],user="x",name=q["mod"],maker="anna",about="a mod from a player",version="1",body="name = "+q["mod"]+"\nby = anna\nabout = a mod from a player\n[rules]\nspeed = x1.5\n")
         if p.path=="/ctl": CTL.update({k:float(v) for k,v in q.items() if k in CTL}); 
         if p.path=="/ctl" and "expire" in q: TOK.clear(); REF.clear() 
         if p.path=="/ctl": return s.out(200,dict(rows={k[1]:dict(rev=v["rev"],deleted=v["deleted"],n=len(v["data"])) for k,v in DB.items()},users=len(U),log=len(LOG),lobby=WS))
@@ -47,12 +76,14 @@ class H(BaseHTTPRequestHandler):
             U.setdefault(j["email"],str(uuid.uuid4())); return s.out(200,s.sess(j["email"]))
         if p.path=="/auth/v1/token":
             u=REF.pop(j["refresh_token"],None); return s.out(200,s.sess(u)) if u else s.out(400,{})
+        if p.path=="/rest/v1/mods": return s.mods(p.path,q,j,None)
         a=(s.headers.get("Authorization") or "")[7:]; u=TOK.get(a)
         if not u: return s.out(401,{})
         if p.path=="/auth/v1/logout": return s.out(204,None)
         if p.path=="/rest/v1/rpc/delete_my_account":
             for k in [k for k in DB if k[0]==U[u]]: del DB[k]
             del U[u]; return s.out(204,None)
+        if p.path=="/rest/v1/mod_uploads" or p.path.split("/")[-1] in ("is_mod_boss","send_mod","judge_mod","remove_mod"): return s.mods(p.path,q,j,U[u])
         if p.path!="/rest/v1/saves": return s.out(404,{})
         me=U[u]; nm=q.get("name","")[3:]; rows=[v for k,v in DB.items() if k[0]==me and (not nm or k[1]==nm) and ("rev" not in q or str(v["rev"])==q["rev"][3:])]
         pick=lambda v:{c:v[c] for c in q["select"].split(",")}

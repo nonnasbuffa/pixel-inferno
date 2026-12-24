@@ -447,7 +447,7 @@ const float TIER_POWER[5] = {320, 3000, 14500, 37000, 76000}; const int TIER_WEA
 inline bool isWep(int k){ return k >= 0 && k < NW && WEAPONS[k].name[0]; } int allWeps(){ int n = 0; for (int k = 0; k < NW; k++) n += isWep(k); return n; } // the places for mods can be empty
 int byId(int id){ for (int k = 0; k < NW; k++) if (WEAPONS[k].id == id) return k; return 0; } // from the number in a save file to the place in the list
 const char* GAME_VERSION = "1.5"; // the launcher and the main menu show it
-struct Rules { float speed = 1, health = 1, loot = 1, reach = 1, light = 1, swim = 1, monsters = 1, heat = 1; } RULE; // mods can change these (mods.h)
+struct Rules { float speed = 1, health = 1, loot = 1, reach = 1, light = 1, swim = 1, monsters = 1, heat = 1, draw = 0; } RULE; // mods can change these (mods.h)
 const int NU = 3; // G.upg: 0 fuel tank, 1 coolant, 2 not used anymore (but old limitless files have it)
 
 // ---------------- world ----------------
@@ -1719,6 +1719,10 @@ CharArt CHARS[] = {
     {"champion",{122,72,6,255},{255,250,200,255},{255,216,60,255},{236,160,24,255},0,0,INK}, {"tinkerer",{58,64,84,255},{255,228,196,255},{242,188,140,255},{204,146,102,255},0,0,INKD}, {"mayor",{104,58,34,255},{255,232,204,255},{244,198,152,255},{212,154,110,255},0,0,INKD}, {"buddy",{14,66,120,255},{210,246,255,255},{110,200,255,255},{66,150,224,255},0,0,INKD}, {"glitch",{12,14,22,255},{170,255,190,255},{38,60,54,255},{24,38,38,255},1,0,{90,255,140,255}},
 };
 const int NCHAR = (int)(sizeof CHARS/sizeof *CHARS), CHW = 21; int skin = 0; Texture2D charTex{}; // skin = the character you play with. 21 x 21 pixels for each: the head starts at 4,7
+/* your own drawing (the mod "draw your own skin", skin.h). it works like one more character: drawHead(DRAWN, ...). place 0 is yours, 1 to 4 are from friends */
+const int DRAWN = 1000; struct Drawn { Color px[CHW*CHW] = {}; CharArt art = {"my skin",{122,72,6,255},{255,250,200,255},{255,206,70,255},{236,150,30,255},0,0,INK}; Texture2D tex{}; bool have = false, fresh = true; } drawn[5]; bool wearDrawn = false; // have = there is enough on it to see it
+const CharArt& artOf(int c){ return c >= DRAWN ? drawn[c-DRAWN].art : CHARS[c]; }
+int myHead(){ return RULE.draw > 0 && wearDrawn && drawn[0].have ? DRAWN : skin; } // what you look like now
 const char* SHAPES[3][13] = {
     { "....ooooo....", "..oowwyyyoo..", ".oywwyyyyyyo.", ".oywyyyyyyyo.", "oyyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyso", "oyyyyyyyyyyso", ".oyyyyyyyyso.", ".osyyyyyssso.", "..oosssssoo..", "....ooooo...." },
     { "ooooooooooooo", "owwwyyyyyyyyo", "owwyyyyyyyyyo", "owyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyyo", "oyyyyyyyyyyso", "oyyyyyyyyyyso", "oyyyyyyyyysso", "ossssssssssso", "ooooooooooooo" },
@@ -1800,18 +1804,23 @@ template<class P, class I> void charExtra(int c, P p, I in){ // p = pixels anywh
         case 63: in(2,3,1,1,white); in(10,2,1,1,{255,190,230,255}); in(9,10,1,1,{150,230,255,255}); in(3,10,1,1,{255,230,150,255}); in(6,2,1,1,{190,255,220,255}); p(-3,3,1,1,white); p(15,8,1,1,{255,190,230,255}); p(5,-4,3,1,{255,240,170,255}); p(6,-5,1,3,{255,240,170,255}); p(13,-2,1,1,{150,230,255,255}); break;
     }
 }
+void charPixels(int c, Color* b){ // the 21 x 21 pixels of a character, without the face
+    const CharArt& a = CHARS[c]; for (int y = 0; y < 13; y++) for (int x = 0; x < 13; x++) switch (SHAPES[a.shape][y][x]){ case 'o': b[(y+7)*CHW+x+4] = a.o; break; case 'w': b[(y+7)*CHW+x+4] = a.w; break; case 'y': b[(y+7)*CHW+x+4] = a.y; break; case 's': b[(y+7)*CHW+x+4] = a.s; break; }
+    auto put = [&](int x, int y, int w, int h, Color k, bool inside){ for (int v = y; v < y+h; v++) for (int u = x; u < x+w; u++){ if (u < -4 || v < -7 || u > 16 || v > 13) continue; if (inside && (u < 0 || v < 0 || u > 12 || v > 12 || SHAPES[a.shape][v][u] == '.' || SHAPES[a.shape][v][u] == 'o')) continue; b[(v+7)*CHW+u+4] = k; } };
+    charExtra(c, [&](int x, int y, int w, int h, Color k){ put(x, y, w, h, k, false); }, [&](int x, int y, int w, int h, Color k){ put(x, y, w, h, k, true); });
+}
+void threePics(const Color* b, Color* row){ for (int y = 0; y < CHW; y++) for (int x = 0; x < CHW; x++){ Color q = b[y*CHW+x]; if (!q.a) continue; Color* o = &row[y*CHW*3 + x]; o[0] = q; o[CHW] = lerpC(q, Color{255,60,44,255}, q.r+q.g+q.b < 260 ? 0.25f : 0.6f); o[2*CHW] = WHITE; } }
 void makeChars(){ // three pictures side by side: normal, hot, white shape. one row for each character
     std::vector<Color> px(CHW*3*CHW*NCHAR, Color{0,0,0,0});
     for (int c = 0; c < NCHAR; c++){
-        Color b[CHW*CHW] = {}; const CharArt& a = CHARS[c]; for (int y = 0; y < 13; y++) for (int x = 0; x < 13; x++) switch (SHAPES[a.shape][y][x]){ case 'o': b[(y+7)*CHW+x+4] = a.o; break; case 'w': b[(y+7)*CHW+x+4] = a.w; break; case 'y': b[(y+7)*CHW+x+4] = a.y; break; case 's': b[(y+7)*CHW+x+4] = a.s; break; }
-        auto put = [&](int x, int y, int w, int h, Color k, bool inside){ for (int v = y; v < y+h; v++) for (int u = x; u < x+w; u++){ if (u < -4 || v < -7 || u > 16 || v > 13) continue; if (inside && (u < 0 || v < 0 || u > 12 || v > 12 || SHAPES[a.shape][v][u] == '.' || SHAPES[a.shape][v][u] == 'o')) continue; b[(v+7)*CHW+u+4] = k; } };
-        charExtra(c, [&](int x, int y, int w, int h, Color k){ put(x, y, w, h, k, false); }, [&](int x, int y, int w, int h, Color k){ put(x, y, w, h, k, true); });
-        for (int y = 0; y < CHW; y++) for (int x = 0; x < CHW; x++){ Color q = b[y*CHW+x]; if (!q.a) continue; Color* o = &px[(c*CHW+y)*CHW*3 + x]; o[0] = q; o[CHW] = lerpC(q, Color{255,60,44,255}, q.r+q.g+q.b < 260 ? 0.25f : 0.6f); o[2*CHW] = WHITE; } }
+        Color b[CHW*CHW] = {}; charPixels(c, b); threePics(b, &px[c*CHW*CHW*3]); }
     Image im = { px.data(), CHW*3, CHW*NCHAR, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 }; charTex = LoadTextureFromImage(im); SetTextureFilter(charTex, TEXTURE_FILTER_POINT); SetTextureWrap(charTex, TEXTURE_WRAP_CLAMP);
 }
-void drawCharPic(int c, int pic, Vector2 o, float sx, float sy, Color tint){ if (!charTex.id) makeChars(); DrawTexturePro(charTex, {(float)pic*CHW, (float)c*CHW, (float)CHW, (float)CHW}, {o.x - 4*sx, o.y - 7*sy, CHW*sx, CHW*sy}, {0,0}, 0, tint); } // o = where the 13 x 13 head starts, sx sy = size of one pixel
+void drawnPic(Drawn& d){ std::vector<Color> px(CHW*3*CHW, Color{0,0,0,0}); threePics(d.px, px.data()); if (!d.tex.id){ Image im = { px.data(), CHW*3, CHW, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8 }; d.tex = LoadTextureFromImage(im); SetTextureFilter(d.tex, TEXTURE_FILTER_POINT); SetTextureWrap(d.tex, TEXTURE_WRAP_CLAMP); } else UpdateTexture(d.tex, px.data()); d.fresh = false; }
+void drawCharPic(int c, int pic, Vector2 o, float sx, float sy, Color tint){ if (c >= DRAWN){ Drawn& d = drawn[c-DRAWN]; if (d.fresh) drawnPic(d); DrawTexturePro(d.tex, {(float)pic*CHW, 0, (float)CHW, (float)CHW}, {o.x - 4*sx, o.y - 7*sy, CHW*sx, CHW*sy}, {0,0}, 0, tint); return; } if (!charTex.id) makeChars(); DrawTexturePro(charTex, {(float)pic*CHW, (float)c*CHW, (float)CHW, (float)CHW}, {o.x - 4*sx, o.y - 7*sy, CHW*sx, CHW*sy}, {0,0}, 0, tint); } // o = where the 13 x 13 head starts, sx sy = size of one pixel
+bool faceOnly = false; // the page where you draw your skin shows the eyes and the mouth over it
 void drawHead(int c, Vector2 o, float sx, float sy, int lx, int ly, int face, bool blink, float hot, Color tint = WHITE){ // face: 0 calm, 1 focused, 2 too hot, 3 hurt, 4 happy
-    const CharArt& a = CHARS[c]; drawCharPic(c, 0, o, sx, sy, tint); if (hot > 0) drawCharPic(c, 1, o, sx, sy, fade(tint, hot));
+    const CharArt& a = artOf(c); if (!faceOnly){ drawCharPic(c, 0, o, sx, sy, tint); if (hot > 0) drawCharPic(c, 1, o, sx, sy, fade(tint, hot)); }
     auto T = [&](Color k){ return Color{ (unsigned char)(k.r*tint.r/255), (unsigned char)(k.g*tint.g/255), (unsigned char)(k.b*tint.b/255), tint.a }; }; Color ink = T(a.ink), glint = T(a.ink.r+a.ink.g > 280 ? Color{255,255,255,255} : WHITE);
     auto px = [&](int x, int y, int w, int h, Color k){ DrawRectangleRec({o.x + (x+lx)*sx, o.y + (y+ly)*sy, w*sx, h*sy}, k); };
     if (a.eyes == 3){ if (blink || face == 2) px(3, 6, 7, 1, ink); else { px(3, 3, 7, 6, T({240,246,255,255})); px(4, 2, 5, 8, T({240,246,255,255})); px(5, 4, 3, 4, T(face == 3 ? Color{230,60,90,255} : Color{130,70,220,255})); px(6, 5, 1, 2, ink); px(5, 4, 1, 1, T(WHITE)); if (face == 1) px(3, 2, 7, 1, ink); if (face == 4) px(3, 7, 7, 3, T(a.y)); } return; } // the big eye has no mouth
@@ -1835,13 +1844,13 @@ void drawHead(int c, Vector2 o, float sx, float sy, int lx, int ly, int face, bo
 void drawPlayer(){
     float t = gameTime, hot = G.overheated ? 1.f : clamp01((G.heat-0.55f)*1.6f);
     for (auto& g : A.trail){ float q = g.age/0.4f, r = 12*(1 - q*0.5f); if (len(g.p - G.pos) < 6) continue; // a dash leaves a short trail that cools down like embers
-        drawCharPic(skin, 2, {g.p.x-r/2, g.p.y-r/2}, r/13, r/13, fade(hotColor(0.66f*(1-q) + 0.10f, 0), 0.6f*(1-q))); }
+        drawCharPic(myHead(), 2, {g.p.x-r/2, g.p.y-r/2}, r/13, r/13, fade(hotColor(0.66f*(1-q) + 0.10f, 0), 0.6f*(1-q))); }
     Vector2 c = { G.pos.x, G.pos.y + A.bob }, dir = { cosf(A.gun), sinf(A.gun) }; 
     drawGun(true); if (dir.y < -0.35f) drawGun(false); // when aiming up the gun is behind the face
     float sq = std::clamp(A.squash.x*0.4f, -0.08f, 0.08f), sx = 1 + sq, sy = 1 - sq; Vector2 o = { c.x - 6.5f*sx, c.y - 6.5f*sy };
     int lx = (int)roundf(dir.x*1.3f), ly = (int)roundf(dir.y*1.2f); // he looks where you aim
     int face = A.hurt > 0 ? 3 : (A.happy > 0 ? 4 : (G.overheated ? 2 : (A.fire ? 1 : 0)));
-    drawHead(skin, o, sx, sy, lx, ly, face, A.blink < A.blinkLen, hot);
+    drawHead(myHead(), o, sx, sy, lx, ly, face, A.blink < A.blinkLen, hot);
     if (dir.y >= -0.35f) drawGun(false);
     if (A.pickup > 0.02f){ float r = 7 + (1-A.pickup)*7; DrawRing(c, r, r + 0.9f*A.pickup, 0, 360, 28, fade(Color{255,232,130,255}, A.pickup*0.8f)); }
 }
@@ -1928,7 +1937,7 @@ void bar(Rectangle r, float v, Color c){
 }
 
 // ---------------- screens ----------------
-enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT, S_FRIENDS, S_MODS };
+enum Screen { S_MENU, S_SAVES, S_GAME, S_CHARS, S_ACCOUNT, S_FRIENDS, S_MODS, S_SKIN };
 Screen screen = S_MENU; Mode menuMode = MODE_SURVIVAL;
 float fadeA = 1, menuT = 0, pauseAnim = 0, toastAge = 0;
 bool paused = false, wantQuit = false; int deleteArmed = -1; float toast = 0; std::string toastMsg;
@@ -1979,8 +1988,8 @@ void drawMenu(){
     { static float hot = 0; static bool was = false; float e = easeOut(menuT*2.f - 0.5f), cx = bx - 178*u - (1-e)*200*u, cy = by + gap*1.15f; Vector2 m = mouseAt(); Rectangle area = {cx - 125*u, cy - 125*u, 250*u, 290*u};
       bool on = e > 0.5f && CheckCollisionPointRec(m, area); if (on && !was) sfx(SX_TICK, 0.4f); was = on; hot += ((on ? 1.f : 0.f) - hot)*approach(14, uiDt);
       float s = (12 + 1.6f*hot)*u, y = cy + sinf(t*(on ? 7.f : 2.2f))*(on ? 5 : 8)*u; Vector2 d = nobody(m) ? Vector2{0,0} : norm(m - Vector2{cx, y}); BeginBlendMode(BLEND_ADDITIVE); DrawCircleGradient((int)cx, (int)y, (130 + 60*hot)*u, fade(Color{255,130,40,255}, (0.16f + 0.34f*hot)*e), Color{0,0,0,0}); EndBlendMode();
-      if (e > 0) drawHead(skin, {cx - 6.5f*s, y - 6.5f*s}, s, s, (int)roundf(d.x*1.3f), (int)roundf(d.y*1.2f), on ? 4 : 0, fmodf(t, 3.4f) < 0.12f, 0, fade(WHITE, e));
-      std::string l1 = friendName().empty() ? CHARS[skin].name : friendName(), l2 = on ? "name, account, character" : needSignIn() ? "sign in + characters" : TextFormat("%d / %d characters", charsOpen(), NCHAR); float f1 = 30*u, f2 = std::max(12.f, 20*u), w = std::max(tw(l1.c_str(), f1), tw(l2.c_str(), f2)) + 36*u, py = cy + 104*u; panel({cx - w/2, py, w, f1 + f2 + 24*u}, e);
+      if (e > 0) drawHead(myHead(), {cx - 6.5f*s, y - 6.5f*s}, s, s, (int)roundf(d.x*1.3f), (int)roundf(d.y*1.2f), on ? 4 : 0, fmodf(t, 3.4f) < 0.12f, 0, fade(WHITE, e));
+      std::string l1 = friendName().empty() ? artOf(myHead()).name : friendName(), l2 = on ? "name, account, character" : needSignIn() ? "sign in + characters" : TextFormat("%d / %d characters", charsOpen(), NCHAR); float f1 = 30*u, f2 = std::max(12.f, 20*u), w = std::max(tw(l1.c_str(), f1), tw(l2.c_str(), f2)) + 36*u, py = cy + 104*u; panel({cx - w/2, py, w, f1 + f2 + 24*u}, e);
       txt(l1.c_str(), cx - tw(l1.c_str(), f1)/2, py + 8*u, f1, fade(on ? ACC : RAYWHITE, e)); txtR(l2.c_str(), cx - tw(l2.c_str(), f2)/2, py + 14*u + f1, f2, fade(on ? Color{255,214,150,255} : Color{216,190,176,255}, e));
       if ((on && tapped()) || keyHit(KEY_C)) openChars(S_MENU); }
     drawModsChip(u, easeOut(menuT*2.f - 0.8f));
@@ -3067,7 +3076,7 @@ const float AIR = 9;    // seconds you can swim without a boat
 Texture2D boatTex{};
 void die(){
     SV.hp = 0; deadT = 0; SV.stat[ST_DEATHS]++; sfx(SX_DIE); jolt(0.9f); A.fire = false;
-    for (int k = 0; k < 130; k++) addBit(B_CHIP, G.pos + rndDir()*(6*frand()), rndDir()*(20 + 150*frand()), 1 + 1.4f*frand(), 1, k%4 ? CHARS[skin].y : CHARS[skin].s); rings.push_back({G.pos, 4, 70, 6, Color{255,220,90,255}});
+    for (int k = 0; k < 130; k++) addBit(B_CHIP, G.pos + rndDir()*(6*frand()), rndDir()*(20 + 150*frand()), 1 + 1.4f*frand(), 1, k%4 ? artOf(myHead()).y : artOf(myHead()).s); rings.push_back({G.pos, 4, 70, 6, Color{255,220,90,255}});
 }
 void splash(int n){ for (int k = 0; k < n; k++) addBit(B_DROP, G.pos + rndDir()*(4 + 5*frand()), rndDir()*(20 + 60*frand()), 0.4f + 0.3f*frand(), 1, k%3 ? Color{150,215,250,255} : WHITE); rings.push_back({G.pos, 4, 26, 3, Color{190,232,255,255}}); sfx(SX_SOFT, 0.7f, -5); }
 void stepSea(float dt){
@@ -3105,7 +3114,7 @@ void drawAir(float u){ // bubbles over his head
 // ---------------- getting hurt, healing, coming back ----------------
 void hurtPlayer(float dmg, Vector2 from){
     if (G.free || hurtCd > 0 || safeT > 0 || deadT >= 0 || dashT > 0 || wipe.on) return; dmg *= (1 - 0.13f*SV.gear[GE_ARMOR])*RULE.monsters; SV.hp -= dmg; fightHits++; hurtCd = 0.7f; healT = 0; A.hurt = 0.35f; A.squash.v += 6; jolt(0.35f); sfx(SX_HURT); G.vel = G.vel + norm(G.pos - from)*150;
-    for (int k = 0; k < 14; k++) addBit(B_CHIP, G.pos + rndDir()*4, rndDir()*(30 + 60*frand()), 0.4f + 0.4f*frand(), 1, k%3 ? CHARS[skin].y : CHARS[skin].s);
+    for (int k = 0; k < 14; k++) addBit(B_CHIP, G.pos + rndDir()*4, rndDir()*(30 + 60*frand()), 0.4f + 0.4f*frand(), 1, k%3 ? artOf(myHead()).y : artOf(myHead()).s);
     if (SV.hp > 0) return; byWater = false; die();
 }
 void resetFight();
@@ -3717,7 +3726,7 @@ void drawMap(){
     if (!planet && !earthDone() && EW*EH - SV.seenN < 9000){ float s = std::max(EW*EH - SV.seenN < 400 ? 13*u : 4*u, r.width/EW), g = 0.5f + 0.5f*sinf((float)GetTime()*6); for (int i = 0; i < EW*EH; i++) if (!SV.seen[i]) DrawRectangleRec({r.x + (i%EW)*r.width/EW - s/2, r.y + (i/EW)*r.height/EH - s/2, s, s}, fade(Color{90,210,255,255}, (0.45f + 0.55f*g)*e)); } // almost done: the last dark dots blink
     int camp = -1; float cb = (TC.on ? 40 : 24)*u; for (int k = 0; k < (int)SV.camps.size(); k++){ Vector2 p = mapSpot(r, {(float)SV.camps[k].x, (float)SV.camps[k].y}); float d = len(m-p); if (d < cb){ cb = d; camp = k; } }
     for (int k = 0; k < (int)SV.camps.size(); k++){ Vector2 p = mapSpot(r, {(float)SV.camps[k].x, (float)SV.camps[k].y}); float s = (k == camp ? 40 : 30)*u*(1 + 0.05f*sinf((float)GetTime()*6 + k)); DrawCircleGradient((int)p.x, (int)p.y, s*1.1f, Color{255,150,40,110}, Color{255,120,30,0}); icon(IC_CAMP, p.x - s/2, p.y - s*0.6f, s); }
-    Vector2 me = mapSpot(r, earthPos(G.pos)); float s = 26*u + 3*u*sinf((float)GetTime()*5); DrawCircleV(me, s*0.72f, Color{0,0,0,150}); drawHead(skin, {me.x-s/2, me.y-s/2}, s/13, s/13, 0, 0, 0, false, 0);
+    Vector2 me = mapSpot(r, earthPos(G.pos)); float s = 26*u + 3*u*sinf((float)GetTime()*5); DrawCircleV(me, s*0.72f, Color{0,0,0,150}); drawHead(myHead(), {me.x-s/2, me.y-s/2}, s/13, s/13, 0, 0, 0, false, 0);
     if (camp >= 0){ Vector2 e2 = {(float)SV.camps[camp].x, (float)SV.camps[camp].y}; tag = "travel to: " + whereAmI(e2); tagAt = mapSpot(r, e2); if (mapOpen && tapped() && !wipe.on && fight.boss < 0){ mapOpen = false; SV.home = camp; travelTo({e2.x, e2.y + 14}, whereAmI(e2)); } }
     else if (G.free && mapOpen && tapped() && !wipe.on && fight.boss < 0 && CheckCollisionPointRec(m, r)){ Vector2 to = { (m.x - r.x)/r.width*WW, std::clamp((m.y - r.y)/r.height*WH, 40.f, WH - 40.f) }; mapOpen = false; travelTo(to, whereAmI(to)); }
     if (planet && tag.empty() && CheckCollisionPointRec(m, r)){ Vector2 ep = { (m.x - r.x)/r.width*WW, (m.y - r.y)/r.height*WH }; std::string nm = whereAmI(ep); const std::vector<int>& v = PLANETS[planet].res; float w = tw(nm.c_str(), 21*u); for (int k : v) w = std::max(w, 34*u + tw(RES[k].name, 18*u)); w += 28*u; float hh = (40 + v.size()*28)*u; Rectangle q = { std::clamp(TC.on ? m.x - w/2 : m.x + 18*u, 8.f, sw - w - 8.f), TC.on ? std::max(8.f, m.y - hh - 40*u) : std::clamp(m.y + 18*u, 8.f, sh - hh - 8.f), w, hh }; panel(q); txt(nm.c_str(), q.x + 14*u, q.y + 9*u, 21*u, RAYWHITE); for (int k = 0; k < (int)v.size(); k++){ icon(v[k], q.x + 14*u, q.y + (37 + k*28)*u, 23*u); txtR(RES[v[k]].name, q.x + 46*u, q.y + (39 + k*28)*u, 18*u, RES[v[k]].col); } }
@@ -3754,7 +3763,7 @@ void drawRocket(Vector2 b, float s, uint32_t parts, float flame){ // b = the gro
     part = 1; R(-8,6,16,14,O); R(-7,6,14,13,Color{246,150,52,255}); R(-7,6,4,13,Color{255,196,106,255}); R(4,6,3,13,Color{204,104,34,255}); for (int k = 0; k < 3; k++) R(-7,9.f + k*4,14,1,Color{214,116,40,255});
     part = 2; R(-8,19,16,12,O); R(-7,19,14,12,W1); R(-7,19,4,12,WHITE); R(4,19,3,12,W3); R(-7,21,14,3,RD); R(4,21,3,3,RD2); R(-4,26,8,3,W2);
     part = 5; R(-5,26,10,4,O); R(-4,27,8,2,Color{40,90,150,255}); for (int k = 0; k < 4; k++) R(-4.f + k*2,27,1,2,fmodf(T*1.7f + k*0.37f, 1) < 0.5f ? Color{120,255,190,255} : Color{60,150,220,255});
-    part = 4; R(-8,31,16,10,O); R(-7,31,14,10,W1); R(4,31,3,10,W3); R(-5,32,10,8,Color{128,72,40,255}); R(-4,32.5f,8,7,O); R(-3.5f,33,7,6,parts>>4 & 1 ? Color{96,190,240,255} : W2); if ((parts>>4 & 1) && flame > 0) drawHead(skin, {b.x - 3.25f*s, b.y - 39.3f*s}, s*0.5f, s*0.5f, 0, 0, 0, false, 0); else R(-3,36,2,2,WHITE);
+    part = 4; R(-8,31,16,10,O); R(-7,31,14,10,W1); R(4,31,3,10,W3); R(-5,32,10,8,Color{128,72,40,255}); R(-4,32.5f,8,7,O); R(-3.5f,33,7,6,parts>>4 & 1 ? Color{96,190,240,255} : W2); if ((parts>>4 & 1) && flame > 0) drawHead(myHead(), {b.x - 3.25f*s, b.y - 39.3f*s}, s*0.5f, s*0.5f, 0, 0, 0, false, 0); else R(-3,36,2,2,WHITE);
     part = 3; R(-7,41,14,3,O); R(-6,41,12,3,RD); R(-6,44,12,2,O); R(-5,44,10,2,RD); R(-5,46,10,2,O); R(-4,46,8,2,RD); R(-3,48,6,3,O); R(-2,48,4,2,RD); R(-6,41,3,3,Color{255,120,96,255}); R(-4,44,2,4,Color{255,120,96,255}); R(-7,30,14,1.2f,Color{60,52,70,255}); part = 5; R(-0.5f,51,1,4,O); R(-1,55,2,2,sinf(T*5) > 0 ? RED : MAROON);
 }
 void swapGlobeData(int p){ // puts away the planet you are on and takes out another one. the pieces of land must be packed before
@@ -3814,7 +3823,7 @@ void drawShip(){ // the window of the rocket: first the parts you have to build,
     for (int p = 0; p < PL_COUNT; p++){ const PlanetInfo& I = PLANETS[p]; dia[p] = I.size*1.9f*std::min(big, W3/1840); at[p] = {x0 + I.orbit*W3, mid + (p == PL_SUN ? 0 : sinf(p*2.3f + 0.6f)*34*big)}; } dia[PL_SUN] = 330*big; at[PL_SUN].x = x0 + dia[PL_SUN]*0.10f;
     for (int p = PL_EARTH; p < PL_SUN; p++){ float R = at[p].x - at[PL_SUN].x; for (int k = -30; k <= 30; k++){ float an = k*0.03f; Vector2 q = {at[PL_SUN].x + cosf(an)*R, mid + sinf(an)*R}; if (q.y > top - 10*u && q.y < low && k%2) DrawRectangleRec({q.x, q.y, 2*u, 2*u}, fade(Color{120,130,190,255}, 0.5f*e)); } }
     for (int p = 0; p < PL_COUNT; p++) if (len(m - at[p]) < std::max(dia[p]*0.5f, 26*u) + 6*u && !(p == PL_SUN && m.x > at[p].x + dia[p]*0.55f)) over = p; if (over >= 0 && live && tapped()){ shipSel = over; sfx(SX_TICK); } if (shipSel < 0 || shipSel >= PL_COUNT) shipSel = planet == PL_EARTH ? PL_MARS : PL_EARTH;
-    for (int p = 0; p < PL_COUNT; p++){ float d = dia[p]*(p == over ? 1.10f : 1.f); drawBall(p, at[p], d, e); if (p == shipSel) DrawRing(at[p], d*0.5f + (p == PL_SATURN ? d*0.66f : 7*u), d*0.5f + (p == PL_SATURN ? d*0.66f : 7*u) + 3*u, T*40, T*40 + 290, 60, fade(ACC, e)); const char* n = PLANETS[p].name; float f = 20*u, ny = std::min(at[p].y + dia[p]*0.5f + 14*u, low - 30*u), nx = p == PL_SUN ? x0 + 14*u : at[p].x - tw(n, f)/2; txtO(n, std::max(x0, std::min(nx, sw - x0 - tw(n, f))), ny, f, fade(p == shipSel ? ACC : RAYWHITE, e)); if (p == planet){ float s = 26*u; drawHead(skin, {at[p].x - s/2 + (p == PL_SUN ? dia[p]*0.2f : 0), at[p].y - s/2 + 2*u*sinf(T*4)}, s/13, s/13, 0, 0, 0, false, 0); } }
+    for (int p = 0; p < PL_COUNT; p++){ float d = dia[p]*(p == over ? 1.10f : 1.f); drawBall(p, at[p], d, e); if (p == shipSel) DrawRing(at[p], d*0.5f + (p == PL_SATURN ? d*0.66f : 7*u), d*0.5f + (p == PL_SATURN ? d*0.66f : 7*u) + 3*u, T*40, T*40 + 290, 60, fade(ACC, e)); const char* n = PLANETS[p].name; float f = 20*u, ny = std::min(at[p].y + dia[p]*0.5f + 14*u, low - 30*u), nx = p == PL_SUN ? x0 + 14*u : at[p].x - tw(n, f)/2; txtO(n, std::max(x0, std::min(nx, sw - x0 - tw(n, f))), ny, f, fade(p == shipSel ? ACC : RAYWHITE, e)); if (p == planet){ float s = 26*u; drawHead(myHead(), {at[p].x - s/2 + (p == PL_SUN ? dia[p]*0.2f : 0), at[p].y - s/2 + 2*u*sinf(T*4)}, s/13, s/13, 0, 0, 0, false, 0); } }
     const PlanetInfo& I = PLANETS[shipSel]; Rectangle r = {x0, low + up, W3, bh}; panel(r, e); drawBall(shipSel, {r.x + 92*u, r.y + bh/2}, shipSel == PL_SATURN ? 76*u : shipSel == PL_SUN ? 100*u : 124*u, e); float tx = r.x + 190*u; txt(I.name, tx, r.y + 14*u, 32*u, fade(RAYWHITE, e)); bool been = shipSel == PL_EARTH || (SV.landed>>shipSel & 1); int seen = shipSel == planet ? SV.seenN : shipSel == PL_EARTH ? earthSeen() : been ? countSeen(globes[shipSel].seen) : 0;
     const char* st = shipSel == planet ? "you are here" : been ? TextFormat("%.1f%% seen", floor(seen*1000.0/(EW*EH))/10) : "new!"; txtR(st, tx + tw(I.name, 32*u) + 18*u, r.y + 25*u, 19*u, fade(been ? Color{170,172,192,255} : Color{255,210,90,255}, e)); txtR(I.text, tx, r.y + 54*u, 20*u, fade(LIGHTGRAY, e)); float cx = tx; for (int k : I.res){ icon(k, cx, r.y + 92*u, 28*u, e); txtR(RES[k].name, cx + 34*u, r.y + 96*u, 18*u, fade(RES[k].col, e)); cx += 54*u + tw(RES[k].name, 18*u); }
     { txtR("danger in the caves", tx, r.y + 136*u, 17*u, fade(GRAY, e)); float dx = tx + tw("danger in the caves", 17*u) + 14*u; for (int k = 0; k < 5; k++) icon(IC_SKULL, dx + k*27*u, r.y + 132*u, 23*u, k < I.danger ? e : 0.15f*e); }
@@ -4086,7 +4095,7 @@ void drawFriends(); void drawFriendNames(); void drawFriendChip(); void drawFrie
 void drawSurvival(){
     BeginMode2D(FX.cam); if (!skyTex.id) lightTick(); drawFloor(); drawThings(true); drawSolids(); drawMobs(); drawGems(); drawRoof(); drawFlames(); drawThings(false); drawBits(); drawSpecials(); drawClaims(); drawTileGhost(); EndMode2D();
     addBlend(); DrawTexturePro(FX.light.texture, {0,0,(float)FX.light.texture.width,-(float)FX.light.texture.height}, {0,0,(float)FX.sw,(float)FX.sh}, {0,0}, 0, Color{64,64,64,0}); EndBlendMode();
-    BeginMode2D(FX.cam); drawGate(); drawRocketWorld(false); drawFriends(); if (deadT < 0 && !flying()){ drawBoat(); drawPlayer(); drawSwim(); } drawRocketWorld(true); if (hurtCd > 0.35f && deadT < 0 && fmodf(gameTime*14, 1) < 0.4f) drawCharPic(skin, 2, {G.pos.x-6.5f, G.pos.y-6.5f+A.bob}, 1, 1, Color{255,255,255,150}); EndMode2D(); drawPots();
+    BeginMode2D(FX.cam); drawGate(); drawRocketWorld(false); drawFriends(); if (deadT < 0 && !flying()){ drawBoat(); drawPlayer(); drawSwim(); } drawRocketWorld(true); if (hurtCd > 0.35f && deadT < 0 && fmodf(gameTime*14, 1) < 0.4f) drawCharPic(myHead(), 2, {G.pos.x-6.5f, G.pos.y-6.5f+A.bob}, 1, 1, Color{255,255,255,150}); EndMode2D(); drawPots();
 }
 void survivalScreen(float dt){ // hud and menus
     if (flying()){ drawFlight(); return; } if (mapAnim < 0.6f){ drawFriendNames(); drawHud(dt); drawFriendChip(); } if (craftAnim > 0.02f) drawCraft(); if (mapAnim > 0.02f){ if (mapKind) drawShip(); else drawMap(); } drawNewThing(); for (auto& s : uiSparks){ float q = 1 - s.age/s.life; DrawRectangleRec({s.p.x - s.s/2*uS(), s.p.y - s.s/2*uS(), s.s*uS(), s.s*uS()}, fade(s.c, q)); } drawWipe();
@@ -4112,7 +4121,7 @@ const Achievement ACHS[] = { // number 0 is the smiley, you always have him
     {MODE_SURVIVAL,"beat all 8 bosses",8,[]{ int n = 0; for (int k = 0; k < NBOSS; k++) n += SV.bosses>>k & 1; return (double)n; }}, {MODE_SURVIVAL,"craft 50 weapons",50,[]{ return (double)weaponsMade(); }}, {MODE_SURVIVAL,"visit 150 cities",150,[]{ return countOf(SV.city, NCITY); }}, {MODE_SURVIVAL,"play with a friend",1,[]{ return (double)(together() && friendsHere() > 0); }}, {MODE_SURVIVAL,"play with a mod",1,[]{ return (double)(modsOn() > 0); }},
 };
 static_assert(sizeof ACHS/sizeof *ACHS == sizeof CHARS/sizeof *CHARS, "every character needs an achievement");
-struct AchState { bool open = false; double best = 0; } achs[NCHAR]; std::vector<int> achNews; float achT = 0; Screen charsBack = S_MENU; // achNews = the ones that still have to be shown
+struct AchState { bool open = false; double best = 0; } achs[NCHAR]; std::vector<int> achNews; float achT = 0; Screen charsBack = S_MENU; bool inChars(){ return screen == S_CHARS || screen == S_SKIN; } // achNews = the ones that still have to be shown
 int charsOpen(){ int n = 1; for (int k = 1; k < NCHAR; k++) n += achs[k].open; return n; }
 struct UserName { std::string name; double when = 0; }; std::map<int, UserName> userNames; // the username of each account that was used here. the number comes from the account (nameKey), the newest name wins
 std::string cleanUser(const std::string& s){ std::string r; for (unsigned char c : s) if (c < 127 && (isalnum(c) || c == '_' || c == '-') && r.size() < 16) r += (char)tolower(c); return r; }
@@ -4141,15 +4150,20 @@ void drawAchNews(){ // slides in from the right: you have a new character
     panel(r, 1); DrawRectangleRoundedLinesEx(r, 0.16f, 10, 2.5f, fade(ACC, 0.6f + 0.4f*sinf(achT*7))); float s = 4.6f*(1 + 0.25f*std::max(0.f, 1 - achT*2)); DrawCircleGradient((int)(r.x + 62), (int)(r.y + 62), 66, Color{255,150,40,110}, Color{255,120,30,0}); drawHead(k, {r.x + 62 - 6.5f*s, r.y + 64 - 6.5f*s}, s, s, 0, 0, fmodf(achT, 1.6f) < 0.9f ? 4 : 0, false, 0);
     txtR("achievement! new character:", r.x + 128, r.y + 14, 18, Color{255,206,150,255}); txt(CHARS[k].name, r.x + 128, r.y + 36, 32, ACC); txtR(ACHS[k].text, r.x + 128, r.y + 72, 18, RAYWHITE); txtR(says("press c to see it"), r.x + 128, r.y + 92, 15, Color{196,166,150,255});
 }
-void drawMe(Rectangle r); std::string friendName();
+void drawMe(Rectangle r); std::string friendName(); void saveSkin(); void openSkin(); void netSkin();
 void drawChars(){ // the page with all characters
     float k = TC.on ? std::min(GetScreenHeight()/700.f, GetScreenWidth()/1170.f) : std::min(GetScreenHeight()/1080.f, GetScreenWidth()/1720.f); int fw = GetScreenWidth(), fh0 = GetScreenHeight(); float T = (float)GetTime(); menuT += uiDt; float fh = menuFire.h*(float)fw/menuFire.w; menuFire.step(uiDt, 0.45f); menuFire.draw({0, fh0-fh, (float)fw, fh}, 0.45f); drawEmbers(uiDt, fw, fh0, 8);
-    UiZoom z(k); float sw = fw/k, sh = fh0/k, e = easeOut(menuT*3); const int COLS = TC.on ? 4 : 6; const float cw = 270, ch = 132, gx = 12, gy = 12; const bool me = charsBack == S_MENU; float x0 = sw/2 - (COLS*(cw+gx) - gx)/2, y0 = me ? 214 : 124; Vector2 m = mouseUi(); const float most = std::max(0.f, ((NCHAR + COLS-1)/COLS)*(ch+gy) - (sh - y0 - 24)); static float roll = 0, want = 0; if (menuT < 0.05f) roll = want = 0; want = std::clamp(want - wheel()*110 + dragIn({0, (y0-8)*k, (float)fw, (float)fh0})/k, 0.f, most); roll += (want - roll)*approach(14, uiDt); // the mouse wheel moves the page
+    UiZoom z(k); float sw = fw/k, sh = fh0/k, e = easeOut(menuT*3); const int COLS = TC.on ? 4 : 6; const float cw = 270, ch = 132, gx = 12, gy = 12; const bool me = charsBack == S_MENU; const int own = RULE.draw > 0; float x0 = sw/2 - (COLS*(cw+gx) - gx)/2, y0 = me ? 214 : 124; Vector2 m = mouseUi(); const float most = std::max(0.f, ((NCHAR + own + COLS-1)/COLS)*(ch+gy) - (sh - y0 - 24)); static float roll = 0, want = 0; if (menuT < 0.05f) roll = want = 0; want = std::clamp(want - wheel()*110 + dragIn({0, (y0-8)*k, (float)fw, (float)fh0})/k, 0.f, most); roll += (want - roll)*approach(14, uiDt); // the mouse wheel moves the page
     txt("characters", x0, 36 - (1-e)*20, 46, fade(ACC, e)); const char* tip = TextFormat(say("%d of %d.  every achievement gives you a new one. click to play with it", "%d of %d. every achievement gives you a new one"), charsOpen(), NCHAR); txtR(tip, x0 + 290, 56, 21, fade(Color{216,190,176,255}, e));
     if (most > 0){ float hh = sh - y0 - 24, bh = hh*hh/(hh + most); DrawRectangleRounded({x0 + COLS*(cw+gx) + 4, y0, 8, hh}, 1, 6, Color{60,34,30,(unsigned char)(200*e)}); DrawRectangleRounded({x0 + COLS*(cw+gx) + 4, y0 + (hh - bh)*roll/most, 8, bh}, 1, 6, fade(ACC, e)); }
     BeginScissorMode(0, (int)((y0-8)*k), fw, (int)((sh - y0 - 8)*k));
+    if (own && easeOut(menuT*3) > 0){ /* the first place: your own drawing */
+        const float q = easeOut(menuT*3); Rectangle r = { x0, y0 + (1-q)*40 - roll, cw, ch }, edit = { r.x + 118, r.y + 80, 134, 40 }; const bool have = drawn[0].have, on = myHead() == DRAWN, seen = r.y + ch > y0 - 8, in = seen && m.y > y0 - 8, hov = in && CheckCollisionPointRec(m, r), onEdit = CheckCollisionPointRec(m, edit);
+        if (seen){ panel(r, q); if (on || hov) DrawRectangleRoundedLinesEx(r, 0.14f, 10, on ? 3.f : 1.6f, fade(on ? ACC : Color{255,210,150,255}, q)); if (on) DrawCircleGradient((int)(r.x+58), (int)(r.y+70), 60, Color{255,150,40,120}, Color{255,120,30,0}); float s = 4.4f; Vector2 d = nobody(mouseAt()) ? Vector2{0,0} : norm(m - Vector2{r.x+58, r.y+72}); if (have) drawHead(DRAWN, {r.x + 58 - 6.5f*s, r.y + 72 - 6.5f*s + (hov ? sinf(T*7)*3 : 0)}, s, s, (int)roundf(d.x*1.3f), (int)roundf(d.y*1.2f), hov ? 4 : 0, fmodf(T, 3.7f) < 0.12f, 0, fade(WHITE, q)); else txt("?", r.x + 46, r.y + 44, 52, fade(ACC, q));
+            txt("my skin", r.x + 118, r.y + 14, 23, fade(on ? ACC : RAYWHITE, q)); txtR(on ? "playing" : have ? says("click to play") : "draw your own", r.x + 118, r.y + 46, 17, fade(on ? Color{140,230,120,255} : Color{255,190,110,255}, q));
+            if (button(edit, have ? "change it" : "draw", in, 19)) openSkin(); else if (hov && !onEdit && !on && tapped()){ if (!have) openSkin(); else { wearDrawn = true; saveSkin(); netSkin(); sfx(SX_GOAL, 0.6f); A.happy = 1.5f; A.squash.v += 6; } } } }
     for (int c = 0; c < NCHAR; c++){
-        float q = easeOut(menuT*3 - (c%COLS + c/COLS*2)*0.03f); if (q <= 0) continue; bool open = c == 0 || achs[c].open, on = skin == c; Rectangle r = { x0 + (c%COLS)*(cw+gx), y0 + (c/COLS)*(ch+gy) + (1-q)*40 - roll, cw, ch }; if (r.y > sh || r.y + ch < y0 - 8) continue; bool hov = m.y > y0 - 8 && m.y < sh - 16 && CheckCollisionPointRec(m, r);
+        const int at = c + own; float q = easeOut(menuT*3 - (at%COLS + at/COLS*2)*0.03f); if (q <= 0) continue; bool open = c == 0 || achs[c].open, on = myHead() == c; Rectangle r = { x0 + (at%COLS)*(cw+gx), y0 + (at/COLS)*(ch+gy) + (1-q)*40 - roll, cw, ch }; if (r.y > sh || r.y + ch < y0 - 8) continue; bool hov = m.y > y0 - 8 && m.y < sh - 16 && CheckCollisionPointRec(m, r);
         panel(r, q); if (on || (hov && open)) DrawRectangleRoundedLinesEx(r, 0.14f, 10, on ? 3.f : 1.6f, fade(on ? ACC : Color{255,210,150,255}, q)); if (on) DrawCircleGradient((int)(r.x+58), (int)(r.y+70), 60, Color{255,150,40,120}, Color{255,120,30,0});
         float s = 4.4f, bob = hov && open ? sinf(T*7)*3 : 0; Vector2 o = { r.x + 58 - 6.5f*s, r.y + 72 - 6.5f*s + bob }, d = nobody(mouseAt()) ? Vector2{0,0} : norm(m - Vector2{r.x+58, r.y+72}); drawHead(c, o, s, s, open ? (int)roundf(d.x*1.3f) : 0, open ? (int)roundf(d.y*1.2f) : 0, hov && open ? 4 : 0, open && fmodf(T + c*0.37f, 3.7f) < 0.12f, 0, fade(open ? WHITE : Color{62,46,48,255}, q));
         float tx = r.x + 118, w = cw - 130; txt(CHARS[c].name, tx, r.y + 16, 23, fade(open ? (on ? ACC : RAYWHITE) : Color{170,146,140,255}, q));
@@ -4157,7 +4171,7 @@ void drawChars(){ // the page with all characters
         if (on) txt("playing", tx, r.y + 98, 17, fade(Color{140,230,120,255}, q)); else if (open) txtR(says("click to play"), tx, r.y + 98, 17, fade(Color{255,190,110,255}, q));
         else if (ACHS[c].need > 1){ double v = c == 30 ? charsOpen()-1 : achs[c].best; // the phoenix counts all the others
             bar({tx, r.y + 92, w, 8}, (float)(v/ACHS[c].need), Color{255,140,40,255}); txtR((fmt(v) + " / " + fmt(ACHS[c].need)).c_str(), tx, r.y + 105, 15, tc); } else txtR("locked", tx, r.y + 98, 17, tc);
-        if (hov && open && !on && tapped()){ skin = c; sfx(SX_GOAL, 0.6f); A.happy = 1.5f; A.squash.v += 6; saveChars(); } }
+        if (hov && open && !on && tapped()){ skin = c; if (wearDrawn){ wearDrawn = false; saveSkin(); } sfx(SX_GOAL, 0.6f); A.happy = 1.5f; A.squash.v += 6; saveChars(); } }
     EndScissorMode();
     if (me) drawMe({x0, 104, COLS*(cw+gx) - gx, 88});
     if (button({x0 + COLS*(cw+gx) - gx - 200, 32, 200, 60}, charsBack == S_GAME ? "back to game" : "back", true, 24) || keyHit(KEY_ESCAPE) || (charsBack == S_GAME && menuT > 0.1f && keyHit(KEY_C))){ saveChars(); go(charsBack); }
@@ -4251,7 +4265,7 @@ void startJob(int kind){
     if (kind == J_SYNC){ saveChars(); job->known = known; std::error_code ec; for (auto& e : fs::directory_iterator("saves", ec)) try { std::string n = e.path().filename().string(); Mine m; if (!syncName(n) || !fileInfo(n, m.mtime, m.size) || m.size <= 0 || m.size > 60000000) continue; auto k = known.find(n);
             if (k != known.end() && k->second.mtime == m.mtime && k->second.size == m.size && !k->second.hash.empty()) m.hash = k->second.hash; else { if (!readAll("saves/" + n, m.data) || m.data.empty()){ job.reset(); syncNext = clockSec() + 5; return; } m.hash = hashOf(m.data); } job->mine[n] = std::move(m); } catch (...) {} } }
 void launch(){ if (job) worker = std::thread(runJob, job.get()); }
-bool playing(const std::string& n){ return (screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME)) && G.savePath == "saves/" + n; }
+bool playing(const std::string& n){ return (screen == S_GAME || (inChars() && charsBack == S_GAME)) && G.savePath == "saves/" + n; }
 bool putAway(const std::string& n){ std::error_code ec; fs::create_directories("saves/deleted", ec); std::string s = n.substr(0, n.size()-4), to; int k = 1; do to = "saves/deleted/" + s + (k > 1 ? " " + std::to_string(k) : "") + ".sav"; while (k++ < 9999 && fs::exists(to, ec)); fs::rename("saves/" + n, to, ec); return !ec; } // never really deleted
 void onlineDeleted(const std::string& path){ if (!acc.in()) return; Known& k = known[fs::path(path).filename().string()]; k.del = true; k.mtime = 0; saveKnown(); syncWant = true; }
 int nameKey(){ return (int)(strtoull(hashOf(acc.id).c_str(), 0, 16) & 0x3fffffff); }
@@ -4325,6 +4339,7 @@ std::string onlineLine(){ return acc.in() ? onlineState() : ""; }
 #include "friends.h"
 #include <deque>
 #include "mods.h"
+#include "skin.h"
 bool screenAsk(){ return !asks.empty() && acc.in() && (screen == S_MENU || screen == S_SAVES || screen == S_ACCOUNT); }
 
 // ================ 8. main ================
@@ -4339,10 +4354,10 @@ Font loadFont(const unsigned char* data, int size, int px){ // mipmaps keep smal
 void loadAll(){
     fUI = loadFont(ui_ttf, ui_ttf_len, 72); fReg = loadFont(uireg_ttf, uireg_ttf_len, 48); fTitle = loadFont(title_ttf, title_ttf_len, 64);
     for (int k=0;k<400;k++) stars.push_back({frand(), frand()});
-    startMods(); initEffects(); fs::create_directories("saves"); loadChars(); loadLocalName(); initSound(); makeEarth(); onlineStart();
+    startMods(); initEffects(); fs::create_directories("saves"); loadChars(); loadSkin(); loadLocalName(); initSound(); makeEarth(); onlineStart();
 }
 void phoneEvent(int what){ // the phone shows another app or a message: stop, save, be quiet
-    if (soundOn){ if (what) PauseAudioStream(soundOutS); else ResumeAudioStream(soundOutS); } if (!what || !charTex.id) return; bool game = screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME); if (game && !craftOpen && !mapOpen && screen == S_GAME) paused = true;
+    if (soundOn){ if (what) PauseAudioStream(soundOutS); else ResumeAudioStream(soundOutS); } if (!what || !charTex.id) return; bool game = screen == S_GAME || (inChars() && charsBack == S_GAME); if (game && !craftOpen && !mapOpen && screen == S_GAME) paused = true;
     if (what == 2){ if (lobby) closeLobby("the lobby was closed because you left the game"); if (game){ saveGame(); onlineSaved(); } saveChars(); }
 }
 int main(){
@@ -4398,14 +4413,14 @@ int main(){
         if (!PHONE && keyHit(KEY_F11)){ full = !full; goFull(full); }
         bool inGame = screen == S_GAME; if (inGame){ gameUpdate(dt); renderEffects(); }
         BeginDrawing(); ClearBackground(Color{8,9,16,255});
-        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_FRIENDS) drawFriendsPage(); else if (screen == S_MODS) drawModsPage(); else if (screen == S_CHARS) drawChars(); else drawSaves();
+        if (inGame) gameDraw(dt); else if (screenAsk()) drawAsk(); else if (screen == S_MENU) drawMenu(); else if (screen == S_ACCOUNT) drawAccount(); else if (screen == S_FRIENDS) drawFriendsPage(); else if (screen == S_MODS) drawModsPage(); else if (screen == S_CHARS) drawChars(); else if (screen == S_SKIN) drawSkinPage(); else drawSaves();
         // force framebuffer alpha to opaque so the transparent splash window never shows the desktop in-game
         rlSetBlendFactorsSeparate(0 /*ZERO*/, 1 /*ONE*/, 1 /*ONE*/, 0 /*ZERO*/, 0x8006, 0x8006);
         BeginBlendMode(BLEND_CUSTOM_SEPARATE); DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,255}); EndBlendMode();
         if (fadeA > 0){ DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{8,9,16,(unsigned char)(255*fadeA)}); fadeA = std::max(0.f, fadeA - dt*3.5f); }
         EndDrawing();
     }
-    if (lobby) closeLobby(""); if (screen == S_GAME || (screen == S_CHARS && charsBack == S_GAME)) saveGame(); saveChars();
+    if (lobby) closeLobby(""); if (screen == S_GAME || (inChars() && charsBack == S_GAME)) saveGame(); saveChars();
     if (acc.in() && !(PHONE && WindowShouldClose())){ // the last changes go online before the window closes. a click or esc skips it
         screen = S_MENU; wantQuit = false; syncWant = true; syncNext = 0; double end = clockSec() + 12, from = clockSec(); bool stop = WindowShouldClose();
         while ((job || (syncWant && !onlineBad)) && clockSec() < end && (stop || !WindowShouldClose())){ uiDt = std::min(GetFrameTime(), 1/30.f); touchFrame(0, uiDt); onlineUpdate(); if (clockSec() - from > 0.5 && (keyHit(KEY_ESCAPE) || tapped())) break;

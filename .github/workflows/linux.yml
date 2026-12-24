@@ -2,6 +2,15 @@ name: linux
 on: { push: { branches: [main, linux-test] } }
 permissions: { contents: read }
 jobs:
+  sql: # the rules of the mods website, on a real postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo systemctl start postgresql; sudo -u postgres createdb t; sed "s/WRITE YOUR EMAIL HERE/boss@test/" supabase/mods.sql > m.sql
+          sed "/^-- START/,\$d" tools/test_mods.sql > a.sql; sed -n "/^-- START/,\$p" tools/test_mods.sql > b.sql
+          (echo "begin;"; cat m.sql; echo "commit;") > m1.sql; cat a.sql m1.sql m1.sql b.sql > all.sql; sudo -u postgres psql -v ON_ERROR_STOP=1 -d t -f - < all.sql
   build:
     runs-on: ubuntu-latest
     container: ubuntu:20.04
