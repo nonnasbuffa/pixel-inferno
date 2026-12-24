@@ -1993,7 +1993,7 @@ void drawMenu(){
       txt(l1.c_str(), cx - tw(l1.c_str(), f1)/2, py + 8*u, f1, fade(on ? ACC : RAYWHITE, e)); txtR(l2.c_str(), cx - tw(l2.c_str(), f2)/2, py + 14*u + f1, f2, fade(on ? Color{255,214,150,255} : Color{216,190,176,255}, e));
       if ((on && tapped()) || keyHit(KEY_C)) openChars(S_MENU); }
     drawModsChip(u, easeOut(menuT*2.f - 0.8f));
-    const char* beta = say("1.5 beta  -  f11 fullscreen", "1.5 beta"); float f = std::max(14.f, 20*u); float by2 = sh - 92*u; panel({20*u, by2 - f*2.0f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 20*u + 0.8f*f, by2 - f*1.6f, f, Color{220,196,180,220});
+    const std::string betaText = std::string(GAME_VERSION) + (TC.on ? " beta" : " beta  -  f11 fullscreen"); const char* beta = betaText.c_str(); float f = std::max(14.f, 20*u); float by2 = sh - 92*u; panel({20*u, by2 - f*2.0f, tw(beta, f) + 1.6f*f, f*1.8f}); txtR(beta, 20*u + 0.8f*f, by2 - f*1.6f, f, Color{220,196,180,220});
 }
 // ---- the name of a world is the name of its file
 std::string namePath(Mode m, const std::string& name){ return "saves/" + std::string(MODE_PREFIX[m]) + name + ".sav"; }
