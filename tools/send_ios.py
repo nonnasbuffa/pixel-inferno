@@ -16,10 +16,12 @@ for f in os.listdir(REPO):
     if f != '.git': p = os.path.join(REPO, f); shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 for f in SEND:
     a, b = os.path.join(ROOT, f), os.path.join(REPO, f); os.makedirs(os.path.dirname(b), exist_ok=True); shutil.copytree(a, b, ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'on.txt', 'saves')) if os.path.isdir(a) else shutil.copy(a, b)
+for f in os.listdir(REPO + '/mods'):   # only the guide. the mods that the owner uses stay on this pc
+    if not f.endswith('.md'): q = os.path.join(REPO, 'mods', f); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
 os.makedirs(REPO + '/.github/workflows'); shutil.move(REPO + '/ios/build.yml', REPO + '/.github/workflows/build.yml'); shutil.move(REPO + '/linux/build.yml', REPO + '/.github/workflows/linux.yml')
-git('add', '-A'); git('-c', 'user.name=' + me['login'], '-c', 'user.email=' + mail, 'commit', '--allow-empty', '-m', 'build the iphone version\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'); git('push', *(['-f', 'origin', 'HEAD:linux-test'] if '--linux' in sys.argv else ['-u', 'origin', 'main'])); sha = git('rev-parse', 'HEAD')
+git('add', '-A'); git('-c', 'user.name=' + me['login'], '-c', 'user.email=' + mail, 'commit', '--allow-empty', '-m', ('no build [skip ci]' if '--nobuild' in sys.argv else 'build the iphone version') + '\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'); git('push', *(['-f', 'origin', 'HEAD:linux-test'] if '--linux' in sys.argv else ['-u', 'origin', 'main'])); sha = git('rev-parse', 'HEAD')
 print('sent', len(git('ls-files').splitlines()), 'files to the github project', NAME)
-if '--sendonly' in sys.argv or '--linux' in sys.argv: sys.exit()   # --linux: only a linux test on its own branch
+if '--sendonly' in sys.argv or '--nobuild' in sys.argv or '--linux' in sys.argv: sys.exit()   # --linux: only a linux test on its own branch
 R = None
 while not R: time.sleep(4); R = json.loads(run('gh', 'run', 'list', '-R', FULL, '-w', 'iphone', '-c', sha, '--json', 'databaseId'))
 R = str(R[0]['databaseId']); print('building, number', R, flush=True); last = None
