@@ -5,6 +5,7 @@ a pixel destruction game. burn everything.
 - **survival**: the whole earth is your map. start with a lighter, collect things, craft 56 weapons, beat 8 bosses, visit 269 cities, build a rocket and fly to the other planets
 - **sandbox: limitless**: the same earth, but everything is free
 - **play with friends**: open a lobby and give your friends the code (up to 5 players)
+- **profiles**: your character, play time, bosses and monsters. put your profile online and other players can find you
 - **mods**: new weapons, colors and rules. a mod is one small text file. get mods from everybody on the [mods website](https://nonnasbuffa.github.io/pixel-inferno). [how to make a mod](mods/how%20to%20make%20a%20mod.md)
 - **claim wand**: mark an area and nobody can burn what you built there
 - windows, linux, android and iphone, with the same account
