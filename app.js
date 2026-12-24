@@ -89,17 +89,10 @@ function changes(body) {
 }
 function drawMod(folder) {
   const s = $("page-mod"), m = mods.find(m => m.folder === folder); if (!m) { s.replaceChildren(el("p", { textContent: mods.length ? "this mod is not here (anymore)." : "looking for the mod ..." }), el("a", { href: "#mods", textContent: "all mods" })); return; }
-  const get = el("button", { textContent: "download (zip)" }); get.onclick = () => save(m.folder + ".zip", zip(m.folder + "/mod.txt", m.body));
+  const get = el("button", { textContent: "download" }); get.onclick = () => save((m.folder === "on" ? "on mod" : m.folder) + ".txt", m.body);
   s.replaceChildren(el("h1", { textContent: m.name }), el("div", { className: "big" }, picture(m.body, m.folder)), el("p", { textContent: m.about }), el("p", { className: "soft", textContent: "by " + (m.maker || "somebody") + (m.version ? ", version " + m.version : "") }), get, el("a", { className: "button plain", href: "#help", textContent: "how to use it" }), el("h2", { textContent: "what it changes" }), changes(m.body), el("details", {}, el("summary", { textContent: "show the text" }), el("pre", { textContent: m.body })));
 }
 
-// ---- a zip with one file in it (not packed smaller, it is only text)
-function zip(name, text) {
-  const e = new TextEncoder(), n = e.encode(name), d = e.encode(text); let crc = ~0; for (const b of d) { crc ^= b; for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 ? 0xEDB88320 : 0); } crc = ~crc >>> 0;
-  const out = new Uint8Array(30 + n.length + d.length + 46 + n.length + 22), v = new DataView(out.buffer); let a = 0; const w2 = q => { v.setUint16(a, q, true); a += 2; }, w4 = q => { v.setUint32(a, q, true); a += 4; }, put = q => { out.set(q, a); a += q.length; };
-  const both = () => { w2(20); w2(0); w2(0); w2(0); w2(0x5A21); w4(crc); w4(d.length); w4(d.length); w2(n.length); w2(0); };
-  w4(0x04034b50); both(); put(n); put(d); const c = a; w4(0x02014b50); w2(20); both(); w2(0); w2(0); w2(0); w4(0); w4(0); put(n); const size = a - c; w4(0x06054b50); w2(0); w2(0); w2(1); w2(1); w4(size); w4(c); w2(0); return out;
-}
 function save(name, data) { const u = URL.createObjectURL(new Blob([data])), a = el("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9999); }
 
 // ---- sign in and send
