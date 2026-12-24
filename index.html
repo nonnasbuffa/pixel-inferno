@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ovdtwfrebfskellueguw.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="mods for pixel inferno: new fires, new worlds, new weapons. free, and safe for your device.">
+<title>pixel inferno mods</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <canvas id="fire" width="200" height="48" aria-hidden="true"></canvas>
+  <div class="wrap top">
+    <a class="logo" href="#mods"><img src="logo.png" alt="pixel inferno" width="300"></a>
+    <nav aria-label="pages">
+      <a href="#mods">mods</a><a href="#upload">share a mod</a><a href="#help">help</a><a href="#check" id="checkLink" hidden>check</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="page-mods">
+    <div class="head"><h1>mods</h1><input id="search" type="search" placeholder="search" aria-label="search for a mod"></div>
+    <div id="list" class="grid" aria-live="polite"></div>
+    <p id="listNote" class="soft"></p>
+  </section>
+
+  <section id="page-mod" hidden></section>
+
+  <section id="page-upload" hidden>
+    <h1>share a mod</h1>
+    <div id="signin" class="box">
+      <p>sign in with the same email as in the game. no password, you get a code.</p>
+      <form id="mailForm"><label>your email<input id="mail" type="email" autocomplete="email" required maxlength="200"></label><button>send me a code</button></form>
+      <form id="codeForm" hidden><label>the code from the email<input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="10"></label><button>sign in</button><button type="button" class="plain" id="otherMail">other email</button></form>
+      <p id="signMsg" class="msg" role="status"></p>
+    </div>
+    <div id="sender" hidden>
+      <p class="soft">somebody looks at every mod before it is online. <a href="#help">how to make a mod</a></p>
+      <form id="modForm" class="box">
+        <label>mod.txt<input id="file" type="file" accept=".txt,text/plain"></label>
+        <label>or write it here<textarea id="body" rows="14" spellcheck="false" maxlength="20000"></textarea></label>
+        <label>folder name<input id="folder" maxlength="40" placeholder="my first mod"></label>
+        <ul id="problems" class="msg"></ul>
+        <div id="preview"></div>
+        <button id="send">send it</button>
+        <p id="sendMsg" class="msg" role="status"></p>
+      </form>
+      <h2>your mods</h2><div id="mine"></div>
+      <button class="plain" id="signOut">sign out</button>
+    </div>
+  </section>
+
+  <section id="page-check" hidden><h1>mods that wait for you</h1><div id="waiting"></div></section>
+
+  <section id="page-help" hidden>
+    <h1>help</h1>
+    <h2>use a mod</h2>
+    <p><b>in the game or in the launcher (1.6 or newer):</b> click "mods", then "more mods", then "get it".</p>
+    <p><b>by hand (windows and linux):</b> download the zip here. unpack it in the folder "mods" next to the game, so you have <code>mods/candy world/mod.txt</code>. then click "mods" in the game and turn it on.</p>
+    <p>a mod can only change colors, numbers and names. it can't run programs. your worlds stay when you turn a mod off.</p>
+    <h2>make a mod</h2>
+    <p>a mod is one text file, <code>mod.txt</code>. you can write it in notepad:</p>
+    <pre>name = my first mod
+by = me
+about = a lighter that is very strong
+version = 1
+
+[weapon]
+of = lighter
+power = x10
+fire = blue</pre>
+    <p>open any mod on this website and click "show the text" to see how it is made. <a href="https://github.com/nonnasbuffa/pixel-inferno/blob/main/mods/how%20to%20make%20a%20mod.md" rel="noopener">all the words you can use</a></p>
+    <h2>get the game</h2>
+    <p>it is free, for windows, linux, android and iphone: <a href="https://github.com/nonnasbuffa/pixel-inferno/releases/latest" rel="noopener">download pixel inferno</a></p>
+  </section>
+</main>
+<footer class="wrap soft">pixel inferno. when you share a mod, everybody can see its text and the name you write after "by". you can delete it at any time.</footer>
+<script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>

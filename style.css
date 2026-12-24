@@ -1,0 +1,54 @@
+@font-face { font-family: title; src: url(title.ttf); font-display: swap }
+@font-face { font-family: ui; src: url(uireg.ttf); font-weight: 400; font-display: swap }
+@font-face { font-family: ui; src: url(ui.ttf); font-weight: 600; font-display: swap }
+:root { --night: #08090f; --coal: #1c1010; --coal2: #2c1a18; --line: #5a2c1c; --fire: #ff9628; --hot: #ffd68a; --text: #f6eae2; --soft: #cbb2a6; --good: #96e682; --bad: #ff8c64 }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 18px/1.55 ui, system-ui, sans-serif }
+.wrap { width: min(1080px, 100% - 32px); margin-inline: auto }
+header { position: relative; border-bottom: 4px solid var(--line); overflow: hidden }
+#fire { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .7 }
+.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 0 }
+.logo img { display: block; width: min(300px, 70vw); height: auto }
+nav { display: flex; flex-wrap: wrap; gap: 8px }
+nav a { padding: 8px 16px; background: var(--coal); border: 3px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600 }
+nav a[aria-current] { border-color: var(--fire); color: var(--fire) }
+nav a:hover { border-color: var(--hot) }
+a { color: var(--fire) }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px }
+main { padding: 32px 0 48px; min-height: 60vh }
+h1 { font: 400 30px/1.2 title, sans-serif; color: var(--fire); margin: 0 0 20px; overflow-wrap: anywhere }
+h2 { font-size: 23px; margin: 36px 0 8px; color: var(--hot) }
+p { max-width: 65ch; margin: 0 0 14px }
+.soft { color: var(--soft) }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 20px }
+.head h1 { margin: 0 }
+.head input { margin: 0 }
+.head input { width: 240px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px }
+.card { display: flex; flex-direction: column; background: var(--coal); border: 3px solid var(--line); color: inherit; text-decoration: none }
+.card:hover { border-color: var(--fire) }
+.card canvas, .big canvas { display: block; width: 100%; image-rendering: pixelated }
+.card div { padding: 12px 16px 16px }
+.card b { font-size: 21px; font-weight: 600; display: block; overflow-wrap: anywhere }
+.card p { margin: 6px 0 0; line-height: 1.4; overflow-wrap: anywhere }
+.big { max-width: 760px; border: 3px solid var(--line); margin-bottom: 24px }
+.box { background: var(--coal); border: 3px solid var(--line); padding: 20px; margin-bottom: 20px; max-width: 760px }
+label { display: block; margin-bottom: 14px; color: var(--soft) }
+input, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; background: #0e0a0c; color: var(--text); border: 2px solid var(--line); font: inherit; border-radius: 0 }
+input:focus, textarea:focus { border-color: var(--fire); outline: 0 }
+textarea, pre { font: 15px/1.5 ui-monospace, Consolas, monospace }
+pre { background: #0e0a0c; border: 2px solid var(--line); padding: 14px; overflow-x: auto; max-width: 760px; white-space: pre-wrap; overflow-wrap: anywhere }
+button, .button { display: inline-block; font: 600 18px/1.2 ui, sans-serif; padding: 12px 22px; margin: 4px 10px 4px 0; background: var(--fire); color: #1c0c06; border: 3px solid var(--hot); cursor: pointer; text-decoration: none }
+button:hover, .button:hover { background: var(--hot) }
+button:disabled { background: var(--coal2); color: var(--soft); border-color: var(--line); cursor: default }
+.plain { background: transparent; color: var(--text); border-color: var(--line) }
+.plain:hover { background: var(--coal2) }
+.msg { color: var(--bad); margin: 10px 0 0; padding: 0; list-style: none; min-height: 1em }
+.msg.good { color: var(--good) }
+.changes { list-style: none; padding: 0; margin: 0 0 20px; max-width: 760px }
+.changes li { padding: 8px 0; border-bottom: 2px solid var(--coal2); overflow-wrap: anywhere }
+.dot { display: inline-block; width: 18px; height: 18px; margin: 0 6px -3px 0; border: 2px solid var(--line) }
+code { color: var(--hot); overflow-wrap: anywhere }
+summary { cursor: pointer; margin: 16px 0; color: var(--fire) }
+footer { border-top: 4px solid var(--line); padding: 20px 0 40px; font-size: 16px }

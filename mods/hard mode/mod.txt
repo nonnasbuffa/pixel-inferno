@@ -1,0 +1,11 @@
+name = hard mode
+by = pixel inferno
+about = strong monsters, hot weapons, short breath. good luck
+version = 1
+
+[rules]
+monsters = 2.5
+heat = 1.6
+swim = 0.6
+health = 0.6
+light = 0.8

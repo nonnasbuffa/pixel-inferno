@@ -1,0 +1,10 @@
+name = draw your own skin
+by = pixel inferno
+about = draw your own character, pixel by pixel. needs version 1.6
+version = 1
+
+# turn this mod on, then click on your character in the main menu
+# and on "draw my skin". needs pixel inferno 1.6 or newer
+
+[rules]
+draw = 1
