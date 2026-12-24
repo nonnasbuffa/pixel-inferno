@@ -39,7 +39,7 @@ open(F, 'w', encoding='utf-8').write(s)
 ABIS = {'arm64-v8a': 'aarch64-linux-android'}
 if TEST: ABIS['x86_64'] = 'x86_64-linux-android'
 def compile_abi(abi, triple):
-    o = os.path.join(OUT, 'obj_' + abi); os.makedirs(o); lib = os.path.join(OUT, 'lib', abi); os.makedirs(lib); T = f'--target={triple}{MIN}'; base = [T, '-O2', '-fPIC', '-w', '-DPLATFORM_ANDROID', '-I' + SRC, '-I' + GLUE, '-ffunction-sections', '-fdata-sections']
+    o = os.path.join(OUT, 'obj_' + abi); os.makedirs(o); lib = os.path.join(OUT, 'lib', abi); os.makedirs(lib); T = f'--target={triple}{MIN}'; base = [T, '-O2', '-ffile-prefix-map=' + OUT + '=.', '-ffile-prefix-map=' + ROOT + '=.', '-fPIC', '-w', '-DPLATFORM_ANDROID', '-I' + SRC, '-I' + GLUE, '-ffunction-sections', '-fdata-sections']
     jobs = [(os.path.join(SRC, f + '.c'), f) for f in ('rcore', 'rshapes', 'rtextures', 'rtext', 'raudio', 'utils')] + [(os.path.join(GLUE, 'android_native_app_glue.c'), 'glue')]
     cmds = [[os.path.join(LLVM, 'clang.exe'), *base, '-std=gnu99', '-DGRAPHICS_API_OPENGL_ES3', '-DglDrawBuffersEXT=glDrawBuffers', '-D_GNU_SOURCE', '-I' + os.path.join(SRC, 'external/glfw/include'), '-c', c, '-o', os.path.join(o, n + '.o')] for c, n in jobs]
     cpp = [(os.path.join(ROOT, 'src/main.cpp'), 'main'), (os.path.join(ROOT, 'android/phone.cpp'), 'phone')]; extra = ['-DONLINE_URL="http://127.0.0.1:8123"', '-DONLINE_KEY="sb_publishable_test"'] if TEST and '--real' not in sys.argv else []
